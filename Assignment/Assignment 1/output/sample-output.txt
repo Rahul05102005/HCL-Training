@@ -1,0 +1,46 @@
+﻿=== Complete Student Details ===
+ID: 1001 | Name: Aarav Sharma   | Marks: 86 | Grade: B
+ID: 1002 | Name: Diya Patel     | Marks: 92 | Grade: A
+ID: 1003 | Name: Kabir Singh    | Marks: 74 | Grade: C
+ID: 1004 | Name: Ananya Gupta   | Marks: 48 | Grade: F
+ID: 1005 | Name: Ishaan Verma   | Marks: 67 | Grade: D
+ID: 1006 | Name: Meera Nair     | Marks: 81 | Grade: B
+ID: 1007 | Name: Rohan Das      | Marks: 55 | Grade: E
+ID: 1008 | Name: Sara Khan      | Marks: 39 | Grade: F
+ID: 1009 | Name: Vihaan Reddy   | Marks: 96 | Grade: A
+ID: 1010 | Name: Tara Iyer      | Marks: 73 | Grade: C
+
+=== Passed Students (50 or above) ===
+ID: 1001 | Name: Aarav Sharma   | Marks: 86 | Grade: B
+ID: 1002 | Name: Diya Patel     | Marks: 92 | Grade: A
+ID: 1003 | Name: Kabir Singh    | Marks: 74 | Grade: C
+ID: 1005 | Name: Ishaan Verma   | Marks: 67 | Grade: D
+ID: 1006 | Name: Meera Nair     | Marks: 81 | Grade: B
+ID: 1007 | Name: Rohan Das      | Marks: 55 | Grade: E
+ID: 1009 | Name: Vihaan Reddy   | Marks: 96 | Grade: A
+ID: 1010 | Name: Tara Iyer      | Marks: 73 | Grade: C
+
+=== Class Summary ===
+Total number of passed students: 8
+Highest mark: 96 (Vihaan Reddy, ID 1009)
+Average mark: 71.10
+
+=== Student Search ===
+Found: ID: 1006 | Name: Meera Nair     | Marks: 81 | Grade: B
+Student with ID 9999 was not found.
+
+=== Student Performance Report ===
++----------------+----------------------+-------+-------+
+| Student ID     | Name                 | Marks | Grade |
++----------------+----------------------+-------+-------+
+| 1001           | Aarav Sharma         | 86    | B     |
+| 1002           | Diya Patel           | 92    | A     |
+| 1003           | Kabir Singh          | 74    | C     |
+| 1004           | Ananya Gupta         | 48    | F     |
+| 1005           | Ishaan Verma         | 67    | D     |
+| 1006           | Meera Nair           | 81    | B     |
+| 1007           | Rohan Das            | 55    | E     |
+| 1008           | Sara Khan            | 39    | F     |
+| 1009           | Vihaan Reddy         | 96    | A     |
+| 1010           | Tara Iyer            | 73    | C     |
++----------------+----------------------+-------+-------+
