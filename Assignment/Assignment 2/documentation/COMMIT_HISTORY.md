@@ -13,5 +13,6 @@ The following are actual commits from the existing HCL-Training repository (`mai
 | `b6a77d5` | `main` | Corrected line formatting in the conflict resolution. |
 | `5bbbb46` | `main` | Finalized Java source encoding and ignored the local Maven cache. |
 | `cd76db8` | `main` | Added checks for an empty student ID and non-finite or out-of-range marks. |
+| `19ec188` | `main` | Added the assignment workflow, conflict, commit, and command-output documentation. |
 
-The exact current graph and branch pointers are reproduced in `COMMAND_OUTPUT.md`. Documentation was prepared after these implementation commits.
+The exact implementation graph is reproduced in `COMMAND_OUTPUT.md`; the later evidence update is documented there with the GitHub synchronization output.

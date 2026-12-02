@@ -47,6 +47,8 @@ $ git commit -m "Resolve student menu title conflict"
 
 ## Commit graph
 
+This implementation-history snapshot was captured before the workflow documentation commit.
+
 ```text
 * cd76db8 (HEAD -> main) Validate student IDs and marks
 * 5bbbb46 Finalize Java 21 app and ignore build cache
@@ -102,4 +104,15 @@ $ git log -1 --oneline origin/main
 740f99f Preserve Assignment directory structure
 ```
 
-The push result is recorded after publishing the committed Assignment 2 files.
+The existing branch was published, then a pull check confirmed the local branch matched GitHub:
+
+```text
+$ git push origin main
+To https://github.com/Rahul05102005/HCL-Training.git
+   740f99f..19ec188  main -> main
+
+$ git pull --ff-only origin main
+From https://github.com/Rahul05102005/HCL-Training
+ * branch            main       -> FETCH_HEAD
+Already up to date.
+```
