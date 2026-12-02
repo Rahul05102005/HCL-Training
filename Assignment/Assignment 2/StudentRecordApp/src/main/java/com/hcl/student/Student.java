@@ -1,4 +1,4 @@
-﻿package com.hcl.student;
+package com.hcl.student;
 
 public class Student {
     private final String id;

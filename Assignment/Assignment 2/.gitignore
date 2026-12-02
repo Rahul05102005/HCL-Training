@@ -1,6 +1,7 @@
 ﻿# Maven and Java output
 StudentRecordApp/target/
 **/target/
+StudentRecordApp/.m2-repository/
 *.class
 *.jar
 *.war
