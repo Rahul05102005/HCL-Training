@@ -37,6 +37,10 @@ public class Main {
     private static void addStudent() {
         System.out.print("Student ID: ");
         String id = scanner.nextLine().trim();
+        if (id.isEmpty()) {
+            System.out.println("Student ID cannot be empty.");
+            return;
+        }
         if (findStudent(id) != null) {
             System.out.println("A student with that ID already exists.");
             return;
@@ -52,7 +56,7 @@ public class Main {
         System.out.print("Marks (0-100): ");
         try {
             double marks = Double.parseDouble(scanner.nextLine().trim());
-            if (marks < 0 || marks > 100) {
+            if (!Double.isFinite(marks) || marks < 0 || marks > 100) {
                 System.out.println("Marks must be between 0 and 100.");
                 return;
             }
