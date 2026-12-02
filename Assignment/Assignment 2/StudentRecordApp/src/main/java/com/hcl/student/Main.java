@@ -26,7 +26,8 @@ public class Main {
     }
 
     private static void showMenu() {
-        System.out.println("=== Student Records App ===");`r`n        System.out.println("1. Add student");
+        System.out.println("=== Student Records App ===");
+        System.out.println("1. Add student");
         System.out.println("2. View all students");
         System.out.println("3. Search by ID");
         System.out.println("0. Exit");
