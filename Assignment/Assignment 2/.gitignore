@@ -1,0 +1,26 @@
+﻿# Maven and Java output
+StudentRecordApp/target/
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+
+# IDE settings
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+nbproject/private/
+
+# Logs, temporary files, and OS metadata
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
