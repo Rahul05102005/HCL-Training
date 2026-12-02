@@ -16,7 +16,7 @@ public class Main {
             switch (choice) {
                 case "1" -> addStudent();
                 case "2" -> viewStudents();
-                case "3" -> System.out.println("Search is being added on the feature branch.");
+                case "3" -> searchStudent();
                 case "0" -> running = false;
                 default -> System.out.println("Please choose 0, 1, 2, or 3.");
             }
@@ -70,6 +70,17 @@ public class Main {
         }
         System.out.println("Registered students:");
         for (Student student : students) {
+            System.out.println(student);
+        }
+    }
+
+    private static void searchStudent() {
+        System.out.print("Enter student ID: ");
+        String id = scanner.nextLine().trim();
+        Student student = findStudent(id);
+        if (student == null) {
+            System.out.println("No student found with ID " + id + ".");
+        } else {
             System.out.println(student);
         }
     }
