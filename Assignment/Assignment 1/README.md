@@ -1,15 +1,22 @@
-﻿# Assignment 1 – Modern Java (8–21)
+# Assignment 1 – Functional Interfaces
 
 ## Objective
-Demonstrate modern Java features with a small student marks program, written for Java 21.
+Use Java functional interfaces to filter and display student records in a simple program.
 
-## Java version
-Java 21 (the program uses records, text blocks, switch expressions, and Stream API features).
+## Features implemented
+- A `Student` record containing an ID, name, and marks.
+- A collection containing ten student records.
+- A `Predicate<Student>` to select students with marks of 50 or above.
+- A `Function<Student, String>` to format a student's details.
+- A `Consumer<String>` to print the formatted details.
+
+## Technologies used
+Java 21 and the standard Java Collections and Functional Interface APIs. No external libraries are needed.
 
 ## Project structure
 
 ```text
-Assignment1/
+Assignment 1/
 ├── src/
 │   └── Main.java
 ├── output/
@@ -18,20 +25,14 @@ Assignment1/
 └── EXPLANATION.md
 ```
 
-## Run the program
-Open a terminal in the `Assignment1` folder and run:
+## How the program works
+The program creates ten students in a list, checks each student with the predicate, formats students who passed with the function, and prints each formatted line with the consumer. Students with marks below 50 are skipped.
+
+## Run
+From the `Assignment 1` folder, compile and run:
 
 ```sh
-javac -d out src/Main.java
+mkdir out
+javac --release 21 -d out src/Main.java
 java -cp out Main
 ```
-
-The generated class files are placed in `out/`. The example run is saved in `output/sample-output.txt`.
-
-## Features implemented
-- An immutable `Student` record and ten realistic student examples.
-- `Predicate<Student>`, `Function<Student, String>`, and `Consumer<String>`.
-- Stream pipelines for passed count, highest mark/student, and average mark.
-- `Optional<Student>` searches for both a present and a missing ID.
-- A text block performance report and a switch expression for grades.
-- No external libraries or frameworks.

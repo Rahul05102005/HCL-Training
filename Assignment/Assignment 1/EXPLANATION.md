@@ -1,15 +1,13 @@
-﻿# Explanation of Modern Java Features
+# Explanation: Functional Interfaces
 
-This assignment uses a `Student` record to store a student's ID, name, and marks. A record is a compact Java data type: Java supplies accessors such as `student.name()` and makes its fields final, which suits data that should not change after creation.
+This program stores information about ten students. Each student has an ID, a name, and marks. The `Student` record is a compact way to keep these three related values together. A `List<Student>` holds the sample records so the program can process them one by one.
 
-## Functional interfaces
-A functional interface has one abstract method, so a lambda expression can provide its behavior. `Predicate<Student>` checks a condition and returns `true` or `false`; here, it checks whether marks are at least 50. `Function<Student, String>` accepts a student and produces a formatted display string. `Consumer<String>` accepts a string and performs an action without returning a result; the program uses `System.out::println` to print each formatted student.
+The assignment demonstrates three functional interfaces from `java.util.function`:
 
-## Stream API
-The Stream API processes a sequence of values through readable operations without requiring manual loop bookkeeping. `filter()` keeps only values matching a condition. `count()` returns how many values remain. `max()` finds the greatest element using a comparison rule, which this program bases on marks. `mapToInt()` converts students into integer marks, and `average()` calculates their mean as an `OptionalDouble`; `orElse(0.0)` supplies a safe fallback if there are no values. Streams make it easy to express the passed-student list and class summary as pipelines.
+- `Predicate<Student>` answers a yes-or-no question. The predicate checks whether a student's marks are at least 50. Its `test` method returns `true` for a passing student and `false` otherwise.
+- `Function<Student, String>` takes one student and returns a formatted line of text. The program uses its `apply` method to create the display text.
+- `Consumer<String>` accepts a value and performs an action without returning anything. Here, `System.out::println` is used as the consumer to print each formatted line.
 
-## Optional
-`findFirst()` returns an `Optional<Student>` because a search may find a student or may find nothing. `ifPresentOrElse()` handles both outcomes explicitly. This avoids returning or using a null value and prevents a missing result from causing a `NullPointerException`.
+In `main`, a for-each loop visits the collection. The predicate is tested for each student. When it returns `true`, the program passes that student's formatted information to the printer. Students with marks below 50 are not printed. This makes each step clear: check, convert, and display.
 
-## Text blocks and switch expressions
-A text block uses triple quotes (`"""`) to write multi-line strings with natural line breaks. The report uses one for its table heading, making the layout easier to read in source code. A switch expression evaluates a value and returns a result. The `gradeFor` method uses it to map mark ranges to grades, with grouped cases for A and a default case for marks below 50. Since the sample marks are between 0 and 100, dividing by ten maps each mark to the intended grade range.
+The lambda expressions provide the behavior for the predicate and function. The method reference `System.out::println` provides the consumer. These are concise ways to supply behavior to a functional interface. The program uses a regular loop rather than the Stream API, keeping this assignment focused on predicates, functions, and consumers. The same students are used in Assignment 2, where streams and other modern Java features are demonstrated separately.
