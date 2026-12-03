@@ -1,0 +1,6 @@
+SQLite college schema execution: PASS
+Rows: Student=3, Faculty=2, Course=3, Registration=5
+Foreign-key integrity check: PASS (0 violations)
+Unique student/course constraint: PASS (duplicate rejected)
+Registration foreign key: PASS (orphan student rejected)
+Runtime: Node.js v22.17.0, built-in node:sqlite (experimental API warning emitted)
