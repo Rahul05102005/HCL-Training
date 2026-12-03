@@ -15,7 +15,7 @@ public class StudentRecordApp {
 
     private void run() {
         boolean running = true;
-        System.out.println("Student Record Application - Student Portal");
+        System.out.println("Student Record Application - Student Portal and Directory");
 
         while (running) {
             System.out.println("\n1. Add student");
