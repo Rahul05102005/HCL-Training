@@ -13,6 +13,7 @@ Build a simple Java 21 student record application and demonstrate Git branches, 
 - Add a student, with duplicate ID and marks validation.
 - Display all student records.
 - Search for a student by ID.
+- Show the total number of saved student records.
 - Exit through a simple text menu.
 
 ## Technologies
