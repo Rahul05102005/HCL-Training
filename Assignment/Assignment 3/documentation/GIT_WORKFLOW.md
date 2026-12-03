@@ -1,19 +1,17 @@
-# Git Workflow
+﻿# Git Workflow
 
-This assignment uses the existing HCL-Training Git repository. The project is kept inside that repository; no nested repository is created.
+This assignment uses the existing HCL-Training repository and its `origin` remote. The Maven project is in `Assignment/Assignment 3/StudentRecordApp`; no nested Git repository was created. Work outside Assignment 3 that was already present in the workspace was kept unstaged.
 
 ## Feature branch and merge
 
-The application was added on a separate feature branch. A small record-count feature was implemented and committed there, then the feature branch was merged into the main working branch. The exact branch names, commit IDs, and merge output are recorded in `COMMAND_OUTPUT.md` and `COMMIT_HISTORY.md`.
-
-## Commits
-
-Each commit records one meaningful step. The commit history was generated from Git after the work was committed; it is not a sample or fabricated history. See `COMMIT_HISTORY.md`.
+The branch `feature/assignment-3-student-records` was created from `main`. It received the initial application/documentation commit, then a second commit added a student-count menu option. The feature branch was merged into `main` with a non-fast-forward merge commit. Exact commit IDs and command results are in `COMMAND_OUTPUT.md` and `COMMIT_HISTORY.md`.
 
 ## Conflict demonstration
 
-Two branches were created from the same base. Each changed the same line in a shared project file and committed separately. Merging the branches produced Git conflict markers because Git could not choose between both edits. The conflict was resolved by combining the intended content, then committed. Details and the final resolved code are in `CONFLICT_RESOLUTION.md`.
+Two branches, `conflict/student-portal` and `conflict/student-directory`, were created from the same `main` commit. Each changed the same application title line and committed the change separately. The portal branch was merged first. Merging the directory branch then produced a genuine content conflict in `StudentRecordApp.java`.
+
+The conflict was resolved by keeping both ideas in a combined title. The resolved file was staged and committed after checking that no conflict markers remained. See `CONFLICT_RESOLUTION.md` for the competing lines and final code.
 
 ## GitHub push, pull, and synchronization
 
-The existing `origin` remote was inspected and reused. The local branch was compared with its remote tracking branch, remote updates were fetched, and a fast-forward pull was attempted where applicable. Assignment commits were pushed without force. The recorded command results, including any access or network limitations, are in `COMMAND_OUTPUT.md`.
+The existing `origin` URL was inspected and reused. The workflow fetched from `origin`, checked local and remote branch status, attempted a normal pull if possible, and pushed the new `main` commits without force. Exact outputs are recorded in `COMMAND_OUTPUT.md`. The assignment commits are pushed only if GitHub accepted the normal push; unrelated dirty workspace files were never staged.
