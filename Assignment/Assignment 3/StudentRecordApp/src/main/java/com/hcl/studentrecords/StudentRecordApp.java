@@ -21,7 +21,8 @@ public class StudentRecordApp {
             System.out.println("\n1. Add student");
             System.out.println("2. Display all students");
             System.out.println("3. Search by student ID");
-            System.out.println("4. Exit");
+            System.out.println("4. Show student count");
+            System.out.println("5. Exit");
             System.out.print("Choose an option: ");
 
             String choice = scanner.nextLine().trim();
@@ -29,8 +30,9 @@ public class StudentRecordApp {
                 case "1" -> addStudent();
                 case "2" -> displayStudents();
                 case "3" -> searchStudent();
-                case "4" -> running = false;
-                default -> System.out.println("Please choose an option from 1 to 4.");
+                case "4" -> showStudentCount();
+                case "5" -> running = false;
+                default -> System.out.println("Please choose an option from 1 to 5.");
             }
         }
 
@@ -66,6 +68,10 @@ public class StudentRecordApp {
         for (Student student : students) {
             System.out.println(student);
         }
+    }
+
+    private void showStudentCount() {
+        System.out.println("Total student records: " + students.size());
     }
 
     private void searchStudent() {
