@@ -1,0 +1,7 @@
+target/
+.maven-repository/
+*.class
+*.jar
+.idea/
+*.iml
+.vscode/

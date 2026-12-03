@@ -1,0 +1,26 @@
+﻿JDB session evidence (selected output from the live session):
+
+> stop at com.hcl.assignment4.GradeCalculator:21
+Deferring breakpoint com.hcl.assignment4.GradeCalculator:21.
+> run
+Breakpoint hit: "thread=main", com.hcl.assignment4.GradeCalculator.calculateAverage(), line=21
+21            double average = totalMarks / marks.length;
+> locals
+Method arguments:
+marks = instance of int[3]
+Local variables:
+totalMarks = 245
+> print marks[0]
+marks[0] = 80
+> print marks[1]
+marks[1] = 90
+> print marks[2]
+marks[2] = 75
+> next
+Step completed at line=22: return average;
+> print average
+average = 81.0
+> cont
+Student marks: [80, 90, 75]
+Average marks: 81.00
+The application exited

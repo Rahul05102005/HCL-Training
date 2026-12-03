@@ -1,0 +1,7 @@
+COMMAND: java -cp target/classes com.hcl.assignment4.StackTraceDemo
+
+Exception in thread "main" java.lang.NullPointerException: Cannot invoke "String.length()" because "studentName" is null
+	at com.hcl.assignment4.StackTraceDemo.countNameCharacters(StackTraceDemo.java:10)
+	at com.hcl.assignment4.StackTraceDemo.main(StackTraceDemo.java:6)
+
+EXIT CODE: 1 (expected; this example deliberately throws an exception)
