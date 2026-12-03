@@ -15,7 +15,7 @@ public class StudentRecordApp {
 
     private void run() {
         boolean running = true;
-        System.out.println("Student Record Application");
+        System.out.println("Student Record Application - Student Portal");
 
         while (running) {
             System.out.println("\n1. Add student");
@@ -119,3 +119,4 @@ public class StudentRecordApp {
         }
     }
 }
+
