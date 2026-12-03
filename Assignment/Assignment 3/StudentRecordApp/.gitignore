@@ -1,0 +1,24 @@
+# Maven build output
+target/
+
+# Compiled Java and packaged archives
+*.class
+*.jar
+*.war
+
+# IDE project settings
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# Temporary and operating-system files
+*.tmp
+*.temp
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini
