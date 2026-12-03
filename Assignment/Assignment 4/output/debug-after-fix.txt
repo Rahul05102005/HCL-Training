@@ -1,0 +1,6 @@
+COMMAND: java -cp target/classes com.hcl.assignment4.GradeCalculatorApp
+
+Student marks: [80, 90, 75]
+Average marks: 81.67
+
+EXIT CODE: 0

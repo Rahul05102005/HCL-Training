@@ -1,0 +1,22 @@
+# Maven output and locally cached dependencies
+**/target/
+**/.maven-repository/
+*.class
+*.jar
+
+# IDE configuration
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# Temporary and operating-system files
+*.tmp
+*.temp
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini

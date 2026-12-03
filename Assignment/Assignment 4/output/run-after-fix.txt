@@ -1,0 +1,21 @@
+COMMAND: mvn "-Dmaven.repo.local=.maven-repository" -Dexec.mainClass=com.hcl.assignment4.GradeCalculatorApp exec:java
+INPUT: 1, 80, 90, 75
+
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------< com.hcl.training:assignment4-maven-debugging >------------
+[INFO] Building assignment4-maven-debugging 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- exec:3.5.0:java (default-cli) @ assignment4-maven-debugging ---
+Student marks: [80, 90, 75]
+Average marks: 81.67
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.787 s
+[INFO] Finished at: 2026-12-03T10:31:47+05:30
+[INFO] ------------------------------------------------------------------------
+
+EXIT CODE: 0
