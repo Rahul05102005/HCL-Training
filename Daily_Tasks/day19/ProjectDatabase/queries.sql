@@ -1,6 +1,3 @@
-USE day19_sportx;
-
--- Counts for the seeded core entities.
 SELECT 'sport' AS table_name, COUNT(*) AS row_count FROM sport
 UNION ALL SELECT 'tournament', COUNT(*) FROM tournament
 UNION ALL SELECT 'team', COUNT(*) FROM team
