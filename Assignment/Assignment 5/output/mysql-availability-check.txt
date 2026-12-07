@@ -1,0 +1,20 @@
+MYSQL ENVIRONMENT CHECK
+
+MySQL service status: Running
+MySQL client version command output:
+C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe  Ver 8.0.43 for Win64 on x86_64 (MySQL Community Server - GPL)
+MySQL client version exit code: 0
+
+Read-only passwordless connection probe:
+mysql --protocol=TCP --host=127.0.0.1 --port=3306 --user=root --execute="SELECT VERSION() AS mysql_version, CURRENT_USER() AS connected_account;"
+ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)
+Probe exit code: 1
+
+Conclusion: MySQL 8 is installed and the MySQL80 service is running, but root authentication requires a password. No assignment SQL statements were executed.
+
+STATIC SOURCE CHECK (not SQL execution)
+Students in script: 10
+Courses in script: 5
+Enrollments in script: 15
+Student foreign-key references missing from sample Student rows: 0
+Course foreign-key references missing from sample Course rows: 0
