@@ -1,5 +1,4 @@
--- HCL Java Training - Assignment 5: SQL and Database
--- Target: MySQL 8. This script creates a dedicated database and does not drop tables.
+
 
 CREATE DATABASE IF NOT EXISTS hcl_student_enrollment
     CHARACTER SET utf8mb4
