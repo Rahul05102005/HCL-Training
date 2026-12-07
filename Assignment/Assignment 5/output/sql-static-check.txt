@@ -1,0 +1,6 @@
+STATIC SOURCE CHECK (not SQL execution)
+Students in script: 10
+Courses in script: 5
+Enrollments in script: 15
+Student foreign-key references missing from sample Student rows: 0
+Course foreign-key references missing from sample Course rows: 0
