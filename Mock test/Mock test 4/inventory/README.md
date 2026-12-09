@@ -25,7 +25,7 @@ You can also run the application from your IDE by opening `Main.java` and choosi
 ## What is in the project
 
 ```text
-inventory-management-system/
+inventory/
 ├── pom.xml
 ├── README.md
 └── src/
