@@ -1,0 +1,12 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+sportx:
+  jwt:
+    secret: ${SPORTX_JWT_SECRET}
+
+logging:
+  level:
+    com.sportx: INFO
+    org.springframework.security: WARN
