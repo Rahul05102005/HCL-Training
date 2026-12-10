@@ -1,0 +1,13 @@
+spring:
+  config:
+    activate:
+      on-profile: dev
+sportx:
+  jwt:
+    # Development-only key. Production overrides this with SPORTX_JWT_SECRET.
+    secret: ${SPORTX_JWT_SECRET:U3BvcnRYLWxvY2FsLWRldmVsb3BtZW50LW9ubHkta2V5LTIwMjY=}
+
+logging:
+  level:
+    com.sportx: DEBUG
+    org.springframework.security: INFO

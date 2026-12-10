@@ -23,28 +23,30 @@ SportX is a comprehensive, production-quality sports tournament management platf
 ## 🚀 Quick Start Guide
 
 ### Prerequisites
-- **JDK 21** (Configured in `C:\Users\prahu\.tools\jdk-21.0.6+7`)
-- **Apache Maven 3.9+** (Configured in `C:\Users\prahu\.tools\apache-maven-3.9.6`)
-- **Node.js 20+ & npm 10+** (Available on PATH)
+- **JDK 21**
+- **Apache Maven 3.9+**
+- **MySQL 8.0.16+**
+- **Node.js 20+ & npm 10+**
 
 ---
 
-### 1. Run the Spring Boot Backend (Port 8080)
+### 1. Configure and run the MySQL-backed Spring Boot API (Port 8080)
 
 ```powershell
-cd "c:\Users\prahu\OneDrive\Desktop\Sports tournament\backend"
-$env:JAVA_HOME = "C:\Users\prahu\.tools\jdk-21.0.6+7"
-$env:M2_HOME = "C:\Users\prahu\.tools\apache-maven-3.9.6"
-$env:Path = "$env:JAVA_HOME\bin;$env:M2_HOME\bin;" + $env:Path
-
+cd Sports_tournament\backend
+$env:DB_URL = 'jdbc:mysql://localhost:3306/sportx_db?serverTimezone=UTC'
+$env:DB_USERNAME = '<your-mysql-user>'
+$env:DB_PASSWORD = '<your-mysql-password>'
+$env:SPORTX_JWT_SECRET = '<a-random-secret-of-at-least-32-bytes>'
 mvn spring-boot:run
 ```
 
-The backend starts with the **`dev`** profile using an in-memory H2 database with automatic schema creation and Indian collegiate demo data seeding.
+Create the database first with `..\database\create-database.sql`. Flyway applies the schema migration at startup; Hibernate validates entity mappings and does not create or modify tables. The development profile seeds BCrypt-hashed demo data.
 - **REST API Base URL**: `http://localhost:8080/api/v1`
 - **Swagger UI / OpenAPI Documentation**: `http://localhost:8080/swagger-ui.html`
 - **OpenAPI JSON Spec**: `http://localhost:8080/v3/api-docs`
-- **H2 Web Console**: `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:sportxdb`, User: `sa`, Password: *empty*)
+
+See [`database/README.md`](database/README.md) for environment variables, migration workflow, and existing-database safety notes. Copy `.env.example` as a reference; Spring Boot does not load `.env` automatically.
 
 ---
 
@@ -61,7 +63,7 @@ Open `http://localhost:5173` in your browser.
 
 ## 🔑 Demo User Credentials
 
-The database is pre-seeded with accounts covering all RBAC roles. You can also use the **One-Click Role Demo Sign-in** buttons on the Login page:
+In `dev` and `test`, the backend seeds accounts with BCrypt-encoded passwords. In development, the shared demo password is `password123`. Do not use these demo accounts in production. You can also use the **One-Click Role Demo Sign-in** buttons on the Login page:
 
 | Role | Username | Password | Permissions |
 | :--- | :--- | :--- | :--- |
