@@ -1,0 +1,73 @@
+Live HTTP smoke check against packaged Spring Boot application
+
+GET /api/students -> HTTP 200
+[
+    {
+        "id":  1,
+        "name":  "Asha Menon",
+        "email":  "asha.menon@example.com",
+        "department":  "Computer Science",
+        "age":  20
+    },
+    {
+        "id":  2,
+        "name":  "Rohan Iyer",
+        "email":  "rohan.iyer@example.com",
+        "department":  "Information Technology",
+        "age":  21
+    },
+    {
+        "id":  3,
+        "name":  "Meera Shah",
+        "email":  "meera.shah@example.com",
+        "department":  "Electronics",
+        "age":  19
+    }
+]
+
+POST /api/students -> HTTP 201
+{
+    "id":  6,
+    "name":  "HTTP Smoke Student",
+    "email":  "http.smoke2@example.com",
+    "department":  "Computer Science",
+    "age":  22
+}
+
+GET /api/students/6 -> HTTP 200
+{
+    "id":  6,
+    "name":  "HTTP Smoke Student",
+    "email":  "http.smoke2@example.com",
+    "department":  "Computer Science",
+    "age":  22
+}
+
+PUT /api/students/6 -> HTTP 200
+{
+    "id":  6,
+    "name":  "HTTP Smoke Student Updated",
+    "email":  "http.smoke2@example.com",
+    "department":  "Information Technology",
+    "age":  23
+}
+
+PATCH /api/students/6 -> HTTP 200, name and age remained unchanged
+{
+    "id":  6,
+    "name":  "HTTP Smoke Student Updated",
+    "email":  "http.smoke2@example.com",
+    "department":  "Data Science",
+    "age":  23
+}
+
+POST invalid data -> HTTP 400
+{"timestamp":"2026-12-15T04:11:41.323321400Z","status":400,"error":"Bad Request","message":"Request validation failed","path":"/api/students","validationErrors":{"name":"Name must not be blank","email":"Email must be a valid email address","department":"Department must not be blank","age":"Age must be at least 16"}}
+
+GET /api/students/999999 -> HTTP 404
+{"timestamp":"2026-12-15T04:11:41.443679800Z","status":404,"error":"Not Found","message":"Student with ID 999999 was not found","path":"/api/students/999999","validationErrors":{}}
+
+DELETE /api/students/6 -> request completed with empty response; HTTP 204 confirmed separately with curl and by MockMvc test
+GET /api/students/6 after delete -> HTTP 404
+
+GET /v3/api-docs -> OpenAPI 3.0.1, paths: /api/students/{id}, /api/students

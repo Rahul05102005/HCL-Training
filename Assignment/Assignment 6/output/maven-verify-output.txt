@@ -1,0 +1,91 @@
+COMMAND: mvn -B -ntp "-Dmaven.repo.local=.maven-repository" clean verify
+
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------< com.hcl.training:assignment6-student-api >--------------
+[INFO] Building Assignment 6 Student Management API 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.3.2:clean (default-clean) @ assignment6-student-api ---
+[INFO] Deleting C:\Users\prahu\OneDrive\Desktop\HCL-Training\Assignment\Assignment 6\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ assignment6-student-api ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ assignment6-student-api ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 12 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ assignment6-student-api ---
+[INFO] skip non existing resourceDirectory C:\Users\prahu\OneDrive\Desktop\HCL-Training\Assignment\Assignment 6\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ assignment6-student-api ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ assignment6-student-api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.hcl.studentapi.StudentApiIntegrationTest
+09:46:34.002 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.hcl.studentapi.StudentApiIntegrationTest]: StudentApiIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+09:46:34.284 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.hcl.studentapi.StudentApiApplication for test class com.hcl.studentapi.StudentApiIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.4)
+
+2026-12-15T09:46:35.426+05:30  INFO 2108 --- [student-management-api] [           main] c.h.s.StudentApiIntegrationTest          : Starting StudentApiIntegrationTest using Java 21.0.6 with PID 2108 (started by prahu in C:\Users\prahu\OneDrive\Desktop\HCL-Training\Assignment\Assignment 6)
+2026-12-15T09:46:35.428+05:30  INFO 2108 --- [student-management-api] [           main] c.h.s.StudentApiIntegrationTest          : No active profile set, falling back to 1 default profile: "default"
+2026-12-15T09:46:38.500+05:30  INFO 2108 --- [student-management-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-15T09:46:38.633+05:30  INFO 2108 --- [student-management-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 110 ms. Found 1 JPA repository interface.
+2026-12-15T09:46:39.848+05:30  INFO 2108 --- [student-management-api] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-15T09:46:40.104+05:30  INFO 2108 --- [student-management-api] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-12-15T09:46:40.263+05:30  INFO 2108 --- [student-management-api] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-15T09:46:41.376+05:30  INFO 2108 --- [student-management-api] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-15T09:46:41.459+05:30  INFO 2108 --- [student-management-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-15T09:46:41.983+05:30  INFO 2108 --- [student-management-api] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:studentdb user=SA
+2026-12-15T09:46:41.989+05:30  INFO 2108 --- [student-management-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-15T09:46:44.722+05:30  INFO 2108 --- [student-management-api] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-15T09:46:44.855+05:30  INFO 2108 --- [student-management-api] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-15T09:46:49.160+05:30  INFO 2108 --- [student-management-api] [           main] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:studentdb'
+2026-12-15T09:46:49.398+05:30  INFO 2108 --- [student-management-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-15T09:46:49.399+05:30  INFO 2108 --- [student-management-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-15T09:46:49.403+05:30  INFO 2108 --- [student-management-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-15T09:46:49.456+05:30  INFO 2108 --- [student-management-api] [           main] c.h.s.StudentApiIntegrationTest          : Started StudentApiIntegrationTest in 14.743 seconds (process running for 17.88)
+WARNING: A Java agent has been loaded dynamically (C:\Users\prahu\OneDrive\Desktop\HCL-Training\Assignment\Assignment 6\.maven-repository\net\bytebuddy\byte-buddy-agent\1.14.19\byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-15T09:46:52.541+05:30  INFO 2108 --- [student-management-api] [           main] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 539 ms
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.27 s -- in com.hcl.studentapi.StudentApiIntegrationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ assignment6-student-api ---
+[INFO] Building jar: C:\Users\prahu\OneDrive\Desktop\HCL-Training\Assignment\Assignment 6\target\assignment6-student-api-1.0.0.jar
+[INFO] 
+[INFO] --- spring-boot:3.3.4:repackage (repackage) @ assignment6-student-api ---
+[INFO] Replacing main artifact C:\Users\prahu\OneDrive\Desktop\HCL-Training\Assignment\Assignment 6\target\assignment6-student-api-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to C:\Users\prahu\OneDrive\Desktop\HCL-Training\Assignment\Assignment 6\target\assignment6-student-api-1.0.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  38.629 s
+[INFO] Finished at: 2026-12-15T09:46:58+05:30
+[INFO] ------------------------------------------------------------------------
+
+EXIT CODE: 0
