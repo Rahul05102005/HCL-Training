@@ -1,0 +1,6 @@
+app:
+  welcome-message: Development Environment
+
+logging:
+  level:
+    com.hcl.domainservice: DEBUG
