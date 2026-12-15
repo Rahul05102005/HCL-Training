@@ -1,0 +1,12 @@
+app:
+  welcome-message: Production Environment
+
+spring:
+  devtools:
+    restart:
+      enabled: false
+    add-properties: false
+
+logging:
+  level:
+    com.hcl.domainservice: INFO
