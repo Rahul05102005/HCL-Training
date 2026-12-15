@@ -39,7 +39,7 @@ export const loginUser = createAsyncThunk(
 
 export const loginWithGoogle = createAsyncThunk(
   'auth/googleLogin',
-  async (googleData: { email: string; name?: string; googleId?: string; avatarUrl?: string }, { rejectWithValue }) => {
+  async (googleData: { credential: string }, { rejectWithValue }) => {
     try {
       const response = await api.post('/auth/google', googleData);
       const data: AuthResponse = response.data.data;
