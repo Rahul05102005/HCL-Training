@@ -41,7 +41,7 @@ public class StandingService {
                         .scoreAgainst(s.getScoreAgainst())
                         .goalDifference(s.getGoalDifference())
                         .points(s.getPoints())
-                        .formGuide(s.getFormGuide())
+                        .formGuide(s.getRecentFormGuide())
                         .rank(rankCounter.getAndIncrement())
                         .build())
                 .collect(Collectors.toList());
@@ -53,14 +53,14 @@ public class StandingService {
                 .orElseGet(() -> standingRepository.save(StandingEntity.builder()
                         .tournament(tournament)
                         .team(homeTeam)
-                        .played(0).won(0).drawn(0).lost(0).points(0).scoreFor(0).scoreAgainst(0).goalDifference(0).formGuide("")
+                        .played(0).won(0).drawn(0).lost(0).points(0).scoreFor(0).scoreAgainst(0)
                         .build()));
 
         StandingEntity awayStanding = standingRepository.findByTournamentIdAndTeamId(tournament.getId(), awayTeam.getId())
                 .orElseGet(() -> standingRepository.save(StandingEntity.builder()
                         .tournament(tournament)
                         .team(awayTeam)
-                        .played(0).won(0).drawn(0).lost(0).points(0).scoreFor(0).scoreAgainst(0).goalDifference(0).formGuide("")
+                        .played(0).won(0).drawn(0).lost(0).points(0).scoreFor(0).scoreAgainst(0)
                         .build()));
 
         homeStanding.setPlayed(homeStanding.getPlayed() + 1);
@@ -71,42 +71,32 @@ public class StandingService {
         awayStanding.setScoreFor(awayStanding.getScoreFor() + awayScore);
         awayStanding.setScoreAgainst(awayStanding.getScoreAgainst() + homeScore);
 
-        String homeForm = homeStanding.getFormGuide() != null ? homeStanding.getFormGuide() : "";
-        String awayForm = awayStanding.getFormGuide() != null ? awayStanding.getFormGuide() : "";
-
         if (homeScore > awayScore) {
             homeStanding.setWon(homeStanding.getWon() + 1);
             homeStanding.setPoints(homeStanding.getPoints() + 3);
             awayStanding.setLost(awayStanding.getLost() + 1);
 
-            homeStanding.setFormGuide(appendForm(homeForm, "W"));
-            awayStanding.setFormGuide(appendForm(awayForm, "L"));
+            homeStanding.recordFormResult("W");
+            awayStanding.recordFormResult("L");
         } else if (awayScore > homeScore) {
             awayStanding.setWon(awayStanding.getWon() + 1);
             awayStanding.setPoints(awayStanding.getPoints() + 3);
             homeStanding.setLost(homeStanding.getLost() + 1);
 
-            homeStanding.setFormGuide(appendForm(homeForm, "L"));
-            awayStanding.setFormGuide(appendForm(awayForm, "W"));
+            homeStanding.recordFormResult("L");
+            awayStanding.recordFormResult("W");
         } else {
             homeStanding.setDrawn(homeStanding.getDrawn() + 1);
             homeStanding.setPoints(homeStanding.getPoints() + 1);
             awayStanding.setDrawn(awayStanding.getDrawn() + 1);
             awayStanding.setPoints(awayStanding.getPoints() + 1);
 
-            homeStanding.setFormGuide(appendForm(homeForm, "D"));
-            awayStanding.setFormGuide(appendForm(awayForm, "D"));
+            homeStanding.recordFormResult("D");
+            awayStanding.recordFormResult("D");
         }
 
         standingRepository.save(homeStanding);
         standingRepository.save(awayStanding);
     }
 
-    private String appendForm(String currentForm, String outcome) {
-        String updated = currentForm + outcome;
-        if (updated.length() > 5) {
-            return updated.substring(updated.length() - 5);
-        }
-        return updated;
-    }
 }

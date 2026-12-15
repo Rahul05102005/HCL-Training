@@ -17,21 +17,24 @@ public interface MatchRepository extends JpaRepository<MatchEntity, Long> {
 
     Optional<MatchEntity> findByFixtureId(Long fixtureId);
 
-    @Query("SELECT m FROM MatchEntity m WHERE m.fixture.tournament.id = :tournamentId ORDER BY m.fixture.scheduledTime ASC")
-    @EntityGraph(attributePaths = {"fixture", "fixture.tournament", "fixture.homeTeam", "fixture.awayTeam", "fixture.venue", "fixture.referee", "winnerTeam"})
-    List<MatchEntity> findByTournamentId(@Param("tournamentId") Long tournamentId);
-
     @Query("SELECT m FROM MatchEntity m WHERE m.fixture.tournament.id = :tournamentId")
-    @EntityGraph(attributePaths = {"fixture", "fixture.tournament", "fixture.homeTeam", "fixture.awayTeam", "fixture.venue", "fixture.referee", "winnerTeam"})
+    @EntityGraph(attributePaths = {"fixture", "fixture.tournament", "fixture.homeTeam", "fixture.awayTeam", "fixture.venue", "fixture.referee"})
     Page<MatchEntity> findByTournamentId(@Param("tournamentId") Long tournamentId, Pageable pageable);
 
     @Query("SELECT m FROM MatchEntity m WHERE m.matchStatus = 'LIVE'")
-    @EntityGraph(attributePaths = {"fixture", "fixture.tournament", "fixture.homeTeam", "fixture.awayTeam", "fixture.venue", "fixture.referee", "winnerTeam"})
+    @EntityGraph(attributePaths = {"fixture", "fixture.tournament", "fixture.homeTeam", "fixture.awayTeam", "fixture.venue", "fixture.referee"})
     List<MatchEntity> findLiveMatches();
 
-    @EntityGraph(attributePaths = {"fixture", "fixture.tournament", "fixture.homeTeam", "fixture.awayTeam", "fixture.venue", "fixture.referee", "winnerTeam"})
+    @EntityGraph(attributePaths = {"fixture", "fixture.tournament", "fixture.homeTeam", "fixture.awayTeam", "fixture.venue", "fixture.referee"})
     Page<MatchEntity> findByMatchStatus(String matchStatus, Pageable pageable);
 
-    @Query("SELECT m FROM MatchEntity m WHERE m.fixture.tournament.id = :tournamentId AND m.matchStatus = 'COMPLETED'")
-    List<MatchEntity> findCompletedMatchesByTournament(@Param("tournamentId") Long tournamentId);
+    long countByFixtureTournamentId(Long tournamentId);
+
+    long countByFixtureTournamentIdAndMatchStatus(Long tournamentId, String matchStatus);
+
+    @EntityGraph(attributePaths = {"fixture", "fixture.tournament", "fixture.homeTeam", "fixture.awayTeam", "fixture.venue", "fixture.referee"})
+    List<MatchEntity> findTop5ByFixtureTournamentIdAndMatchStatusOrderByFixtureScheduledTimeAsc(Long tournamentId, String matchStatus);
+
+    @EntityGraph(attributePaths = {"fixture", "fixture.tournament", "fixture.homeTeam", "fixture.awayTeam", "fixture.venue", "fixture.referee"})
+    List<MatchEntity> findTop5ByFixtureTournamentIdAndMatchStatusOrderByIdDesc(Long tournamentId, String matchStatus);
 }

@@ -19,13 +19,13 @@ public class PlayerCreateRequest {
     @PositiveOrZero(message = "Jersey number cannot be negative")
     private Integer jerseyNumber;
 
-    @Size(max = 80, message = "Position must not exceed 80 characters")
+    @Size(max = 50, message = "Position must not exceed 50 characters")
     private String position;
     @Size(max = 50, message = "Student roll number must not exceed 50 characters")
     private String studentRollNo;
 
     @Email(message = "Contact email must be a valid email address")
-    @Size(max = 254, message = "Contact email must not exceed 254 characters")
+    @Size(max = 100, message = "Contact email must not exceed 100 characters")
     private String contactEmail;
     private Boolean isCaptain;
 }

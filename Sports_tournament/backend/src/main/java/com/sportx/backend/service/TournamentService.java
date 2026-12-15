@@ -1,7 +1,6 @@
 package com.sportx.backend.service;
 
 import com.sportx.backend.dto.match.MatchResponseDto;
-import com.sportx.backend.dto.standing.StandingResponseDto;
 import com.sportx.backend.dto.tournament.*;
 import com.sportx.backend.entity.*;
 import com.sportx.backend.exception.BadRequestException;
@@ -15,12 +14,11 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.Locale;
 import java.util.Set;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -31,12 +29,10 @@ public class TournamentService {
     private final UserRepository userRepository;
     private final TeamRepository teamRepository;
     private final FixtureRepository fixtureRepository;
-    private final MatchRepository matchRepository;
-    private final VenueRepository venueRepository;
     private final AnnouncementRepository announcementRepository;
+    private final FixtureGenerationService fixtureGenerationService;
+    private final TournamentPulseService tournamentPulseService;
     private final StandingRepository standingRepository;
-    private final StandingService standingService;
-    private final MatchService matchService;
 
     @Transactional
     public TournamentResponseDto createTournament(TournamentCreateRequest request, Authentication authentication) {
@@ -90,8 +86,10 @@ public class TournamentService {
             list = tournamentRepository.findAllBy();
         }
 
+        Map<Long, Long> teamCounts = loadTeamCounts(list.stream().map(TournamentEntity::getId).toList());
         return list.stream()
-                .map(this::mapToTournamentResponseDto)
+                .map(tournament -> mapToTournamentResponseDto(tournament,
+                        teamCounts.getOrDefault(tournament.getId(), 0L)))
                 .collect(Collectors.toList());
     }
 
@@ -108,7 +106,10 @@ public class TournamentService {
         } else {
             tournaments = tournamentRepository.findAllBy(pageRequest);
         }
-        return tournaments.map(this::mapToTournamentResponseDto);
+        Map<Long, Long> teamCounts = loadTeamCounts(tournaments.getContent().stream()
+                .map(TournamentEntity::getId).toList());
+        return tournaments.map(tournament -> mapToTournamentResponseDto(tournament,
+                teamCounts.getOrDefault(tournament.getId(), 0L)));
     }
 
     @Transactional
@@ -204,134 +205,19 @@ public class TournamentService {
 
     @Transactional
     public List<MatchResponseDto> generateFixtures(Long tournamentId) {
-        TournamentEntity tournament = tournamentRepository.findById(tournamentId)
-                .orElseThrow(() -> new ResourceNotFoundException("Tournament not found: " + tournamentId));
-
-        List<TeamEntity> approvedTeams = teamRepository.findApprovedTeamsByTournamentId(tournamentId);
-        if (approvedTeams.size() < 2) {
-            throw new BadRequestException("Need at least 2 approved teams to generate fixtures. Currently: " + approvedTeams.size());
-        }
-
-        // Get available venues
-        List<VenueEntity> venues = venueRepository.findByStatus("AVAILABLE");
-        if (venues.isEmpty()) {
-            venues = venueRepository.findAll();
-        }
-
-        LocalDateTime matchTime = tournament.getStartDate().atTime(9, 30);
-        int venueIndex = 0;
-        int roundNumber = 1;
-
-        List<MatchResponseDto> generatedMatches = new ArrayList<>();
-
-        // Generate Round Robin pairings
-        int n = approvedTeams.size();
-        for (int i = 0; i < n; i++) {
-            for (int j = i + 1; j < n; j++) {
-                TeamEntity home = approvedTeams.get(i);
-                TeamEntity away = approvedTeams.get(j);
-
-                VenueEntity venue = venues.isEmpty() ? null : venues.get(venueIndex % venues.size());
-                venueIndex++;
-
-                FixtureEntity fixture = FixtureEntity.builder()
-                        .tournament(tournament)
-                        .homeTeam(home)
-                        .awayTeam(away)
-                        .venue(venue)
-                        .scheduledTime(matchTime)
-                        .roundName("Round " + roundNumber)
-                        .status("SCHEDULED")
-                        .build();
-
-                fixture = fixtureRepository.save(fixture);
-
-                MatchEntity match = MatchEntity.builder()
-                        .fixture(fixture)
-                        .homeScore(0)
-                        .awayScore(0)
-                        .matchStatus("SCHEDULED")
-                        .build();
-                match = matchRepository.save(match);
-
-                generatedMatches.add(matchService.mapToMatchResponseDto(match));
-
-                // Advance match time by 3.5 hours for realistic team rest and venue turnover
-                matchTime = matchTime.plusHours(3).plusMinutes(30);
-                if (matchTime.getHour() >= 19) {
-                    matchTime = matchTime.plusDays(1).withHour(9).withMinute(30);
-                    roundNumber++;
-                }
-            }
-        }
-
-        tournament.setStatus("ONGOING");
-        tournamentRepository.save(tournament);
-
-        return generatedMatches;
+        return fixtureGenerationService.generate(tournamentId);
     }
 
     @Transactional(readOnly = true)
     public TournamentPulseDto getTournamentPulse(Long tournamentId) {
-        TournamentEntity tournament = tournamentRepository.findById(tournamentId)
-                .orElseThrow(() -> new ResourceNotFoundException("Tournament not found: " + tournamentId));
-
-        int totalTeams = (int) teamRepository.countByTournamentId(tournamentId);
-        List<MatchEntity> allMatches = matchRepository.findByTournamentId(tournamentId);
-
-        int totalFixtures = allMatches.size();
-        int completed = (int) allMatches.stream().filter(m -> "COMPLETED".equals(m.getMatchStatus())).count();
-        int live = (int) allMatches.stream().filter(m -> "LIVE".equals(m.getMatchStatus())).count();
-
-        double completion = totalFixtures > 0 ? (double) completed / totalFixtures * 100.0 : 0.0;
-
-        List<StandingResponseDto> standings = standingService.getStandingsByTournament(tournamentId);
-        StandingResponseDto leader = standings.isEmpty() ? null : standings.get(0);
-
-        List<MatchResponseDto> liveMatches = allMatches.stream()
-                .filter(m -> "LIVE".equals(m.getMatchStatus()))
-                .map(matchService::mapToMatchResponseDto)
-                .collect(Collectors.toList());
-
-        List<MatchResponseDto> upcomingMatches = allMatches.stream()
-                .filter(m -> "SCHEDULED".equals(m.getMatchStatus()))
-                .limit(5)
-                .map(matchService::mapToMatchResponseDto)
-                .collect(Collectors.toList());
-
-        List<MatchResponseDto> recentResults = allMatches.stream()
-                .filter(m -> "COMPLETED".equals(m.getMatchStatus()))
-                .sorted((a, b) -> b.getId().compareTo(a.getId()))
-                .limit(5)
-                .map(matchService::mapToMatchResponseDto)
-                .collect(Collectors.toList());
-
-        List<String> announcements = announcementRepository.findByTournamentIdOrderByCreatedAtDesc(tournamentId)
-                .stream()
-                .map(a -> "[" + a.getPriority() + "] " + a.getTitle() + " - " + a.getContent())
-                .limit(4)
-                .collect(Collectors.toList());
-
-        return TournamentPulseDto.builder()
-                .tournamentId(tournament.getId())
-                .tournamentName(tournament.getName())
-                .sportName(tournament.getSport().getName())
-                .status(tournament.getStatus())
-                .totalTeams(totalTeams)
-                .totalFixtures(totalFixtures)
-                .completedMatches(completed)
-                .liveMatchesCount(live)
-                .completionPercentage(Math.round(completion * 10.0) / 10.0)
-                .leaderTeam(leader)
-                .liveMatches(liveMatches)
-                .upcomingMatches(upcomingMatches)
-                .recentResults(recentResults)
-                .recentAnnouncements(announcements)
-                .build();
+        return tournamentPulseService.getPulse(tournamentId);
     }
 
     private TournamentResponseDto mapToTournamentResponseDto(TournamentEntity t) {
-        long currentTeamsCount = teamRepository.countByTournamentId(t.getId());
+        return mapToTournamentResponseDto(t, teamRepository.countByTournamentId(t.getId()));
+    }
+
+    private TournamentResponseDto mapToTournamentResponseDto(TournamentEntity t, long currentTeamsCount) {
         return TournamentResponseDto.builder()
                 .id(t.getId())
                 .name(t.getName())
@@ -345,9 +231,18 @@ public class TournamentService {
                 .status(t.getStatus())
                 .minTeams(t.getMinTeams())
                 .maxTeams(t.getMaxTeams())
-                .currentTeamsCount((int) currentTeamsCount)
+                .currentTeamsCount(Math.toIntExact(currentTeamsCount))
                 .description(t.getDescription())
                 .createdAt(t.getCreatedAt())
                 .build();
+    }
+
+    private Map<Long, Long> loadTeamCounts(List<Long> tournamentIds) {
+        if (tournamentIds.isEmpty()) {
+            return Map.of();
+        }
+        return teamRepository.countTeamsByTournamentIds(tournamentIds).stream()
+                .collect(Collectors.toMap(TournamentTeamCountProjection::getTournamentId,
+                        TournamentTeamCountProjection::getTeamCount));
     }
 }

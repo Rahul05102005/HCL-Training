@@ -61,5 +61,9 @@ class MatchServiceTest {
         List<StandingResponseDto> standings = standingService.getStandingsByTournament(tournamentId);
         assertNotNull(standings);
         assertFalse(standings.isEmpty());
+        assertTrue(standings.stream().anyMatch(standing ->
+                standing.getTeamId().equals(finalized.getHomeTeamId()) && standing.getFormGuide().endsWith("W")));
+        assertTrue(standings.stream().anyMatch(standing ->
+                standing.getTeamId().equals(finalized.getAwayTeamId()) && standing.getFormGuide().endsWith("L")));
     }
 }

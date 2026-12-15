@@ -1,12 +1,11 @@
 package com.sportx.backend.dto.tournament;
 
-import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
@@ -19,7 +18,7 @@ import java.time.LocalDate;
 public class TournamentCreateRequest {
 
     @NotBlank(message = "Tournament name is required")
-    @Size(max = 150, message = "Tournament name must not exceed 150 characters")
+    @Size(max = 120, message = "Tournament name must not exceed 120 characters")
     private String name;
 
     @NotNull(message = "Sport ID is required")

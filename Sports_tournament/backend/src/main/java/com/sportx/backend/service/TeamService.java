@@ -64,7 +64,10 @@ public class TeamService {
     public Page<TeamResponseDto> getTeamsByTournament(Long tournamentId, Pageable pageable) {
         Page<TeamEntity> teams = teamRepository.findByTournamentId(tournamentId, pageable);
         List<Long> teamIds = teams.getContent().stream().map(TeamEntity::getId).toList();
-        java.util.Map<Long, Long> playerCounts = playerRepository.countPlayersByTeamIds(teamIds).stream()
+        List<TeamPlayerCountProjection> counts = teamIds.isEmpty()
+                ? List.of()
+                : playerRepository.countPlayersByTeamIds(teamIds);
+        java.util.Map<Long, Long> playerCounts = counts.stream()
                 .collect(Collectors.toMap(TeamPlayerCountProjection::getTeamId, TeamPlayerCountProjection::getPlayerCount));
         return teams.map(team -> mapToTeamResponseDto(team, playerCounts.getOrDefault(team.getId(), 0L)));
     }

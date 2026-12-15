@@ -24,7 +24,7 @@ public class VenueEntity {
 
     private Integer capacity;
 
-    @Column(length = 30)
+    @Column(nullable = false, length = 30)
     @Builder.Default
     private String status = "AVAILABLE"; // AVAILABLE, UNDER_MAINTENANCE, BOOKED
 

@@ -27,7 +27,7 @@ public class AnnouncementEntity {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
-    @Column(length = 30)
+    @Column(nullable = false, length = 30)
     @Builder.Default
     private String priority = "NORMAL"; // LOW, NORMAL, HIGH, URGENT
 
@@ -35,7 +35,7 @@ public class AnnouncementEntity {
     @JoinColumn(name = "author_id", nullable = false)
     private UserEntity author;
 
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @PrePersist
