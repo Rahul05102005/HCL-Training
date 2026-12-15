@@ -3,26 +3,29 @@ package com.sportx.backend.controller;
 import com.sportx.backend.dto.common.ApiResponse;
 import com.sportx.backend.dto.match.*;
 import com.sportx.backend.service.MatchService;
+import com.sportx.backend.util.PaginationSupport;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1")
+@RequestMapping(path = "/api/v1", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_PROBLEM_JSON_VALUE})
 @RequiredArgsConstructor
 @Tag(name = "Matches & Scoring", description = "Endpoints for fixture scheduling, live score updates, timeline events, and match finalization")
 public class MatchController {
 
     private final MatchService matchService;
 
-    @PostMapping("/fixtures")
+    @PostMapping(path = "/fixtures", consumes = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN', 'ORGANIZER')")
     @Operation(summary = "Schedule Fixture", description = "Schedule a fixture with conflict detection (rest periods and venue availability)")
     public ResponseEntity<ApiResponse<FixtureResponseDto>> createFixture(@Valid @RequestBody FixtureCreateRequest request) {
@@ -32,16 +35,31 @@ public class MatchController {
 
     @GetMapping("/tournaments/{tournamentId}/matches")
     @Operation(summary = "List Tournament Matches", description = "Retrieve all scheduled, live, and completed matches for a tournament")
-    public ResponseEntity<ApiResponse<List<MatchResponseDto>>> getMatchesByTournament(@PathVariable Long tournamentId) {
-        List<MatchResponseDto> matches = matchService.getMatchesByTournament(tournamentId);
-        return ResponseEntity.ok(ApiResponse.ok("Matches retrieved", matches));
+    public ResponseEntity<ApiResponse<List<MatchResponseDto>>> getMatchesByTournament(
+            @PathVariable Long tournamentId,
+            @Parameter(description = "Zero-based page index") @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Page size (1–100)") @RequestParam(defaultValue = "20") int size,
+            @Parameter(description = "Sort field: fixture.scheduledTime, matchStatus, or id")
+            @RequestParam(defaultValue = "fixture.scheduledTime") String sort,
+            @Parameter(description = "Sort direction: asc or desc") @RequestParam(defaultValue = "asc") String direction) {
+        var matches = matchService.getMatchesByTournament(tournamentId,
+                PaginationSupport.request(page, size, sort, direction,
+                        "fixture.scheduledTime", "matchStatus", "id"));
+        return new ResponseEntity<>(ApiResponse.ok("Matches retrieved", matches.getContent()),
+                PaginationSupport.headers(matches), HttpStatus.OK);
     }
 
     @GetMapping("/matches/live")
     @Operation(summary = "Get Live Matches", description = "Retrieve all matches that are currently in LIVE status")
-    public ResponseEntity<ApiResponse<List<MatchResponseDto>>> getLiveMatches() {
-        List<MatchResponseDto> matches = matchService.getLiveMatches();
-        return ResponseEntity.ok(ApiResponse.ok("Live matches retrieved", matches));
+    public ResponseEntity<ApiResponse<List<MatchResponseDto>>> getLiveMatches(
+            @Parameter(description = "Zero-based page index") @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Page size (1–100)") @RequestParam(defaultValue = "20") int size,
+            @Parameter(description = "Sort field: id, currentMinute, or homeScore") @RequestParam(defaultValue = "id") String sort,
+            @Parameter(description = "Sort direction: asc or desc") @RequestParam(defaultValue = "asc") String direction) {
+        var matches = matchService.getLiveMatches(PaginationSupport.request(page, size, sort, direction,
+                "id", "currentMinute", "homeScore"));
+        return new ResponseEntity<>(ApiResponse.ok("Live matches retrieved", matches.getContent()),
+                PaginationSupport.headers(matches), HttpStatus.OK);
     }
 
     @GetMapping("/matches/{id}")
@@ -51,7 +69,7 @@ public class MatchController {
         return ResponseEntity.ok(ApiResponse.ok("Match retrieved", match));
     }
 
-    @PostMapping("/matches/{id}/score-events")
+    @PostMapping(path = "/matches/{id}/score-events", consumes = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN', 'ORGANIZER', 'REFEREE')")
     @Operation(summary = "Log Score Event", description = "Log a goal, point, or card; updates running score and match status to LIVE")
     public ResponseEntity<ApiResponse<ScoreEventResponseDto>> addScoreEvent(
@@ -64,12 +82,20 @@ public class MatchController {
 
     @GetMapping("/matches/{id}/score-events")
     @Operation(summary = "Get Score Events", description = "Retrieve chronological timeline events for a match")
-    public ResponseEntity<ApiResponse<List<ScoreEventResponseDto>>> getScoreEvents(@PathVariable Long id) {
-        List<ScoreEventResponseDto> events = matchService.getScoreEvents(id);
-        return ResponseEntity.ok(ApiResponse.ok("Match events retrieved", events));
+    public ResponseEntity<ApiResponse<List<ScoreEventResponseDto>>> getScoreEvents(
+            @PathVariable Long id,
+            @Parameter(description = "Zero-based page index") @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Page size (1–100)") @RequestParam(defaultValue = "20") int size,
+            @Parameter(description = "Sort field: minuteOccurred, createdAt, or id")
+            @RequestParam(defaultValue = "minuteOccurred") String sort,
+            @Parameter(description = "Sort direction: asc or desc") @RequestParam(defaultValue = "asc") String direction) {
+        var events = matchService.getScoreEvents(id,
+                PaginationSupport.request(page, size, sort, direction, "minuteOccurred", "createdAt", "id"));
+        return new ResponseEntity<>(ApiResponse.ok("Match events retrieved", events.getContent()),
+                PaginationSupport.headers(events), HttpStatus.OK);
     }
 
-    @PostMapping("/matches/{id}/finalize")
+    @PostMapping(path = "/matches/{id}/finalize", consumes = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN', 'ORGANIZER', 'REFEREE')")
     @Operation(summary = "Finalize Match", description = "Finalizes the match, locks the scores, marks the winner, and updates standings tables atomically in an ACID transaction")
     public ResponseEntity<ApiResponse<MatchResponseDto>> finalizeMatch(

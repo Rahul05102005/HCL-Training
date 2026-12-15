@@ -8,25 +8,25 @@
 
 **What is a Spring bean? What scope does SportX use?** A bean is an object managed by Spring. Stateless controllers/services use the default singleton scope so one instance can serve many requests safely.
 
-**How does a bean lifecycle hook appear here?** `DataSeeder` implements `CommandLineRunner`, so its `run` method executes after application startup in dev/test profiles.
+**How does a bean lifecycle hook appear here?** `DataSeeder` implements `CommandLineRunner`, so its `run` method executes after application startup under the configured profiles and seed properties. Beans do not own unmanaged resources needing custom destroy hooks.
 
 ## Spring Boot and configuration
 
 **What does auto-configuration do?** It configures common beans based on the classpath and settings; SportX uses starters for Web, JPA, Security, Validation, and testing.
 
-**How does SportX keep environments separate?** Shared settings live in `application.yml`; dev/prod profiles override behavior; tests use H2 via `application-test.yml`. DB credentials and production JWT secret come from environment variables.
+**How does SportX keep environments separate?** Shared settings live in `application.yml`; dev/prod profiles override behavior; tests use H2 via `application-test.yml`. Database credentials and JWT secret are externalized; the development seed password is configurable with `SPORTX_DEMO_PASSWORD`.
 
 **Why use Flyway with Hibernate validate?** Flyway applies versioned schema migrations. Hibernate verifies entity/schema compatibility without silently changing production tables.
 
 ## REST and DTOs
 
-**What is the difference between POST and PUT?** POST creates a subordinate resource or executes a command. PUT replaces a resource representation idempotently. SportX uses POST for match finalization because it is an explicit business action.
+**What is the difference between POST, PUT, and PATCH?** POST creates or runs a domain command, PUT replaces editable tournament fields, and PATCH changes only supplied fields. SportX uses POST for match finalization because it also updates standings.
 
 **Why return 201 when creating a user/team/tournament?** The request creates a resource; 201 communicates creation. Reads and completed actions return 200.
 
 **Why use DTOs?** They define a stable API contract, avoid exposing persistence fields, and prevent entity serialization from traversing relationships indefinitely.
 
-**Why are there no generic delete endpoints?** Current SportX flows do not require deletion. Adding one only to demonstrate a verb would create an unsupported product capability.
+**How is deletion protected?** Tournament deletion requires owner/admin access and is rejected with 409 while teams, fixtures, standings, or announcements reference it.
 
 ## Validation and errors
 
@@ -36,7 +36,7 @@
 
 **Why is a generic 500 message important?** It prevents implementation details, database errors, or secrets from reaching API clients while full exceptions remain in server logs.
 
-**Does SportX use RFC Problem Details?** It uses its existing `ApiErrorResponse` envelope for frontend compatibility. It has similar status/title/detail/path information but is not the RFC media type.
+**Does SportX use RFC Problem Details?** Yes. Errors are `application/problem+json` with RFC members; `message` and `details` extensions preserve the frontend's existing error display needs.
 
 ## OpenAPI
 
@@ -52,7 +52,7 @@
 
 **Why is match finalization transactional?** The match result and standings must succeed or roll back together, so the database cannot retain a completed match with stale standings.
 
-**How does pagination work for tournaments?** The repository returns a `Page`, the API sorts by start date, caps page size, and sends metadata headers while preserving the list response expected by existing clients.
+**How does pagination work?** Large tournament/team/player/match/event list queries return a Spring Data `Page`, cap size at 100, whitelist sort properties, and send metadata headers while retaining an array in the established response envelope.
 
 ## Architecture and security
 

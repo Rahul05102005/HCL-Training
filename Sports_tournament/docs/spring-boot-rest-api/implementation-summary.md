@@ -14,15 +14,19 @@ SportX already used Spring Boot 3.3.4 and Java 21, a layered REST/JPA backend, J
 - CORS origins are trimmed so comma-separated environment values do not accidentally include spaces.
 - Unexpected 500 responses use a generic message instead of exposing Java exception text. Malformed JSON, type mismatch, and constraint violations now return 400.
 - Added meaningful bounds and positivity checks to tournament, team, player, fixture, score-event, and final-result request DTOs. Tournament date ordering and team-count ordering are checked in the business service.
-- Added opt-in database pagination for tournament lists. Calls without `page`/`size` preserve the existing response body. Paginated calls keep `ApiResponse.data` as an array and include `X-Total-Count`, `X-Page`, `X-Page-Size`, and `X-Total-Pages` headers.
-- Added regression coverage for role escalation, malformed JSON, duplicate registration, pagination compatibility, and invalid pagination.
+- Added database pagination and sort allowlists for tournament, team, roster, match, live-match, and score-event lists. Responses retain arrays in `ApiResponse.data` and expose page metadata headers.
+- Added tournament PUT/PATCH/DELETE routes with owner/admin authorization and a referential-use guard for deletion.
+- Standardized application and security errors on RFC Problem Details (`application/problem+json`) while retaining `message` and validation `details` extensions used by clients. JSON content negotiation now returns 406 for unsupported representations.
+- Expanded OpenAPI customization for DTOs, security, common error/success responses, Problem Details, and pagination headers.
+- Changed list-heavy JPA associations to lazy loading, added entity graphs for DTO mapping, and replaced per-team player counts with a grouped query.
+- Removed the development JWT signing-key fallback and made the dev seeder password configurable with `SPORTX_DEMO_PASSWORD`.
+- Added regression coverage for role escalation, malformed JSON, duplicate registration, pagination, tournament updates/deletion, OpenAPI responses, and content negotiation.
 
 ## Known limits
 
-- Teams, player, match, and score-event list endpoints do not yet support pagination.
-- Many OpenAPI operation descriptions exist, but error response annotations are not exhaustive.
-- RFC Problem Details was not introduced because the frontend already depends on the API's `ApiErrorResponse` shape. The documented shape contains comparable fields but is not RFC 9457 media type.
-- No generic PUT/PATCH/DELETE endpoint was added because the current product has no corresponding user flow; match finalization remains an explicit state-changing command.
+- Large user-facing collections are paginated; small catalog and standings results remain ordinary lists.
+- Google sign-in requires configured Google client IDs and network access to Google's token verification endpoint.
+- The integration tests use H2; live MySQL startup still requires the operator's local `sportx_db` and configured database credentials.
 
 ## Files changed/added
 

@@ -1,13 +1,13 @@
 package com.sportx.backend.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sportx.backend.dto.common.ApiErrorResponse;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -38,15 +38,13 @@ public class ApiSecurityErrorHandler implements AuthenticationEntryPoint, Access
 
     private void writeError(HttpServletRequest request, HttpServletResponse response,
                             HttpStatus status, String error, String message) throws IOException {
-        ApiErrorResponse body = ApiErrorResponse.builder()
-                .timestamp(LocalDateTime.now())
-                .status(status.value())
-                .error(error)
-                .message(message)
-                .path(request.getRequestURI())
-                .build();
+        ProblemDetail body = ProblemDetail.forStatusAndDetail(status, message);
+        body.setTitle(error);
+        body.setInstance(java.net.URI.create(request.getRequestURI()));
+        body.setProperty("message", message);
+        body.setProperty("timestamp", LocalDateTime.now().toString());
         response.setStatus(status.value());
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         objectMapper.writeValue(response.getOutputStream(), body);
     }
 }

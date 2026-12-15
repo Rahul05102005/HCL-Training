@@ -8,6 +8,8 @@ import com.sportx.backend.exception.ResourceNotFoundException;
 import com.sportx.backend.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -100,10 +102,8 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
-    public List<MatchResponseDto> getMatchesByTournament(Long tournamentId) {
-        return matchRepository.findByTournamentId(tournamentId).stream()
-                .map(this::mapToMatchResponseDto)
-                .collect(Collectors.toList());
+    public Page<MatchResponseDto> getMatchesByTournament(Long tournamentId, Pageable pageable) {
+        return matchRepository.findByTournamentId(tournamentId, pageable).map(this::mapToMatchResponseDto);
     }
 
     @Transactional(readOnly = true)
@@ -118,6 +118,11 @@ public class MatchService {
         return matchRepository.findLiveMatches().stream()
                 .map(this::mapToMatchResponseDto)
                 .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public Page<MatchResponseDto> getLiveMatches(Pageable pageable) {
+        return matchRepository.findByMatchStatus("LIVE", pageable).map(this::mapToMatchResponseDto);
     }
 
     @Transactional
@@ -176,9 +181,15 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
-    public List<ScoreEventResponseDto> getScoreEvents(Long matchId) {
-        return scoreEventRepository.findByMatchIdOrderByMinuteOccurredAsc(matchId).stream()
-                .map(event -> ScoreEventResponseDto.builder()
+    public Page<ScoreEventResponseDto> getScoreEvents(Long matchId, Pageable pageable) {
+        if (!matchRepository.existsById(matchId)) {
+            throw new ResourceNotFoundException("Match not found: " + matchId);
+        }
+        return scoreEventRepository.findByMatchId(matchId, pageable).map(this::mapToScoreEventResponseDto);
+    }
+
+    private ScoreEventResponseDto mapToScoreEventResponseDto(ScoreEventEntity event) {
+        return ScoreEventResponseDto.builder()
                         .id(event.getId())
                         .matchId(event.getMatch().getId())
                         .teamId(event.getTeam().getId())
@@ -190,8 +201,7 @@ public class MatchService {
                         .minuteOccurred(event.getMinuteOccurred())
                         .extraInfo(event.getExtraInfo())
                         .createdAt(event.getCreatedAt())
-                        .build())
-                .collect(Collectors.toList());
+                        .build();
     }
 
     @Transactional

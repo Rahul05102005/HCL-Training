@@ -84,7 +84,8 @@ public class SecurityConfig {
                         // Tournament Administration
                         .requestMatchers(HttpMethod.POST, "/api/v1/tournaments/**").hasAnyRole("ADMIN", "ORGANIZER")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/tournaments/**").hasAnyRole("ADMIN", "ORGANIZER")
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/tournaments/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/tournaments/**").hasAnyRole("ADMIN", "ORGANIZER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/tournaments/**").hasAnyRole("ADMIN", "ORGANIZER")
                         // Referee & Live Match Scoring
                         .requestMatchers("/api/v1/matches/*/score-events").hasAnyRole("ADMIN", "ORGANIZER", "REFEREE")
                         .requestMatchers("/api/v1/matches/*/finalize").hasAnyRole("ADMIN", "ORGANIZER", "REFEREE")

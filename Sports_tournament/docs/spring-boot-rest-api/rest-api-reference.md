@@ -1,6 +1,6 @@
 # SportX REST API reference
 
-Base path: `/api/v1`. Successful endpoints use `{ "success": true, "message": "...", "data": ... }`. Unless marked public, send `Authorization: Bearer <access-token>`. JSON is the supported request/response format.
+Base path: `/api/v1`. Successful endpoints use `{ "success": true, "message": "...", "data": ... }`. Unless marked public, send `Authorization: Bearer <access-token>`. Requests use JSON; success responses are JSON and errors use RFC Problem Details (`application/problem+json`).
 
 ## Authentication
 
@@ -36,10 +36,13 @@ Google sign-in requires `{ "credential": "<Google ID token>" }` and a backend `G
 | `GET /tournaments` | List/filter/search tournaments | Public | 200; array of `TournamentResponseDto` |
 | `GET /tournaments/{id}` | Tournament details | Public | 200 |
 | `POST /tournaments` | Create tournament | Admin or organizer | 201 |
+| `PUT /tournaments/{id}` | Replace editable tournament fields | Tournament owner/admin | 200 |
+| `PATCH /tournaments/{id}` | Update supplied tournament fields | Tournament owner/admin | 200 |
+| `DELETE /tournaments/{id}` | Delete an empty tournament | Tournament owner/admin | 204; 409 when dependent records exist |
 | `POST /tournaments/{id}/fixtures/generate` | Generate fixtures | Tournament owner/admin per method security | 200; match array |
 | `GET /tournaments/{id}/pulse` | Tournament dashboard aggregate | Public | 200 |
 
-List query parameters: optional `status`, `search`; opt-in `page` (zero-based, default 0 when paging is enabled) and `size` (default 20, maximum 100). If `page` or `size` is present, the array stays in `data` and pagination metadata is returned in `X-Total-Count`, `X-Page`, `X-Page-Size`, and `X-Total-Pages`. Without pagination parameters the legacy list response is unchanged.
+List query parameters: optional `status`, `search`, `page` (zero-based), `size` (default 20, maximum 100), `sort` (`startDate`, `endDate`, `name`, `status`), and `direction` (`asc` or `desc`). Paging is enabled by any paging/sort parameter. Results remain arrays in `data`; metadata headers include `X-Total-Elements`, `X-Total-Count` (compatibility alias), `X-Page`, `X-Page-Size`, `X-Total-Pages`, `X-Has-Next`, and `X-Has-Previous`.
 
 Create example:
 
@@ -62,9 +65,11 @@ Create example:
 |---|---|---|---|
 | `POST /teams` | Register a team | Authenticated role permitted by security rules | 201; `TeamResponseDto` |
 | `GET /tournaments/{tournamentId}/teams` | List tournament teams | Public | 200; array |
+| `GET /teams/{id}/players` | List roster | Public | 200; array |
 | `GET /teams/{id}` | Team detail | Public | 200 |
 | `POST /teams/{id}/players` | Add a roster member | Team manager per method security | 201; `PlayerResponseDto` |
-| `GET /teams/{id}/players` | List roster | Public | 200; array |
+
+Team and roster lists accept `page` (zero-based, default 0), `size` (default 20, max 100), `sort` (team `name`/`collegeName`/`createdAt`; roster `fullName`/`jerseyNumber`/`id`), and `direction`. Match, live-match, and score-event lists also accept bounded page/size plus their endpoint-specific sort fields. They return the same pagination headers listed above.
 
 Team creation requires `name`, `collegeName`, and positive `tournamentId`. Player creation requires `fullName`; optional email and jersey number are validated when supplied.
 
@@ -97,3 +102,5 @@ Finalization example:
 - 404: referenced resource was not found.
 - 409: duplicate username/email or scheduling/resource conflict.
 - 500: unexpected server problem; response does not expose internal exception text.
+
+Error bodies follow RFC Problem Details with `type`, `title`, `status`, `detail`, and `instance`, plus SportX-compatible `message`, `timestamp`, and optional `details` extensions.

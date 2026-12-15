@@ -6,6 +6,8 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
+import java.time.LocalDate;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -37,6 +39,26 @@ class TournamentControllerTest {
     }
 
     @Test
+    void teamPlayerAndMatchListsSupportDatabasePaginationAndSorting() throws Exception {
+        mockMvc.perform(get("/api/v1/tournaments/1/teams").param("page", "0").param("size", "1")
+                        .param("sort", "name").param("direction", "asc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(header().string("X-Total-Elements", "4"));
+
+        mockMvc.perform(get("/api/v1/teams/1/players").param("page", "0").param("size", "1")
+                        .param("sort", "jerseyNumber").param("direction", "asc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(header().string("X-Page", "0"));
+
+        mockMvc.perform(get("/api/v1/tournaments/1/matches").param("page", "0").param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(header().string("X-Total-Elements", "3"));
+    }
+
+    @Test
     void invalidPaginationReturnsBadRequest() throws Exception {
         mockMvc.perform(get("/api/v1/tournaments").param("page", "-1"))
                 .andExpect(status().isBadRequest());
@@ -49,8 +71,36 @@ class TournamentControllerTest {
                 .andExpect(jsonPath("$.openapi").value(org.hamcrest.Matchers.startsWith("3.")))
                 .andExpect(jsonPath("$.paths['/api/v1/tournaments']").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/auth/login']").exists());
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(jsonPath("$.paths['/api/v1/tournaments/{id}'].patch.responses['400']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/tournaments/{id}'].patch.parameters[?(@.name=='id')]").exists());
 
         mockMvc.perform(get("/swagger-ui.html"))
                 .andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void unsupportedAcceptHeaderReturnsNotAcceptable() throws Exception {
+        mockMvc.perform(get("/api/v1/tournaments").header("Accept", "application/xml"))
+                .andExpect(status().isNotAcceptable());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void tournamentPatchUpdatesOnlyProvidedFields() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/v1/tournaments/1")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"description\":\"Updated during API test\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.description").value("Updated during API test"));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void tournamentDeleteRejectsResourcesWithRegisteredTeams() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/v1/tournaments/1"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.type").value("about:blank"))
+                .andExpect(jsonPath("$.message").exists());
     }
 }
