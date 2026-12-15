@@ -15,8 +15,8 @@ public interface StandingRepository extends JpaRepository<StandingEntity, Long> 
 
     boolean existsByTournamentId(Long tournamentId);
 
-    @Query("SELECT s FROM StandingEntity s WHERE s.tournament.id = :tournamentId ORDER BY s.points DESC, s.goalDifference DESC, s.scoreFor DESC")
-    @EntityGraph(attributePaths = "team")
+    @Query("SELECT s FROM StandingEntity s WHERE s.tournament.id = :tournamentId ORDER BY s.points DESC, (s.scoreFor - s.scoreAgainst) DESC, s.scoreFor DESC")
+    @EntityGraph(attributePaths = {"team", "formResults"})
     List<StandingEntity> findRankedStandingsByTournamentId(@Param("tournamentId") Long tournamentId);
 
     Optional<StandingEntity> findByTournamentIdAndTeamId(Long tournamentId, Long teamId);

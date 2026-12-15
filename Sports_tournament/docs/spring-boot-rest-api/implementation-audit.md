@@ -22,7 +22,7 @@ Audit scope: `Sports_tournament/backend` Spring Boot application and its API int
 | Auto-configuration and starters | Implemented | Spring Boot 3.3.4 starters in `backend/pom.xml`. |
 | Maven structure and Java version | Implemented | Backend Maven module targets Java 21; project version was preserved. |
 | Externalized config and profiles | Implemented | `application.yml`, `application-dev.yml`, `application-prod.yml`, and `src/test/resources/application-test.yml`. |
-| Database profiles/schema | Implemented | MySQL/Flyway is the app configuration; H2 is isolated to tests. Flyway V1 is the schema source and Hibernate validates it. |
+| Database profiles/schema | Implemented | MySQL/Flyway is the app configuration; H2 is isolated to tests. Flyway V1 and V2 are versioned schema sources and Hibernate validates them. |
 | Secrets outside source | Implemented | Database credentials and JWT signing secret are external properties/environment variables. Dev seed credentials are configurable through `SPORTX_DEMO_PASSWORD`; no production signing-key fallback is present. |
 
 ## Topic 3 — REST principles
@@ -82,6 +82,12 @@ Audit scope: `Sports_tournament/backend` Spring Boot application and its API int
 | Error message safety | Implemented | Catch-all 500 response no longer exposes exception text. |
 | Request validation and pagination | Implemented | Added domain-aligned DTO constraints and optional tournament paging with compatibility headers. |
 | Google identity verification | Implemented | `security/GoogleTokenVerifier.java` verifies the ID token with Google's HTTPS tokeninfo endpoint and checks issuer, configured audience, verified email, and subject. Backend requires `GOOGLE_CLIENT_ID`; the frontend now sends the original credential. |
+
+## Quality follow-up audit
+
+Follow-up work and its limits are documented in `oop-design-review.md`, `database-normalization-3nf.md`, `database-constraints-and-indexes.md`, `jpa-relationships-review.md`, `pagination-implementation.md`, `dto-validation-and-di.md`, `exception-handling-and-http-status-codes.md`, `swagger-openapi-documentation.md`, `github-branch-cleanup.md`, and `final-project-quality-audit.md`.
+
+Flyway V2 migrates the standings form string to normalized rows, removes score-derived columns, tightens existing null/default rules, protects historical records from accidental team deletion, and updates query indexes. The standings count/points totals remain a transactionally maintained read projection. MySQL V2 execution is not yet verified because the supplied local MySQL account was rejected.
 
 ## Source map
 

@@ -2,6 +2,8 @@ package com.sportx.backend.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.time.LocalDateTime;
 
 @Entity
@@ -51,17 +53,40 @@ public class StandingEntity {
     @Builder.Default
     private Integer scoreAgainst = 0;
 
-    @Column(name = "goal_difference", nullable = false)
-    @Builder.Default
-    private Integer goalDifference = 0;
-
     @Column(nullable = false)
     @Builder.Default
     private Integer points = 0;
 
-    @Column(name = "form_guide", length = 20)
+    @OneToMany(mappedBy = "standing", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("sequenceNo ASC")
     @Builder.Default
-    private String formGuide = "";
+    private List<StandingFormResultEntity> formResults = new ArrayList<>();
+
+    @Transient
+    public String getRecentFormGuide() {
+        int firstResult = Math.max(0, formResults.size() - 5);
+        StringBuilder form = new StringBuilder();
+        for (int index = firstResult; index < formResults.size(); index++) {
+            form.append(formResults.get(index).getResultCode());
+        }
+        return form.toString();
+    }
+
+    public void recordFormResult(String resultCode) {
+        int sequence = formResults.isEmpty()
+                ? 1
+                : formResults.get(formResults.size() - 1).getSequenceNo() + 1;
+        formResults.add(StandingFormResultEntity.builder()
+                .standing(this)
+                .sequenceNo(sequence)
+                .resultCode(resultCode)
+                .build());
+    }
+
+    @Transient
+    public int getGoalDifference() {
+        return (scoreFor != null ? scoreFor : 0) - (scoreAgainst != null ? scoreAgainst : 0);
+    }
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
@@ -69,7 +94,6 @@ public class StandingEntity {
     @PrePersist
     @PreUpdate
     protected void onSave() {
-        this.goalDifference = (this.scoreFor != null ? this.scoreFor : 0) - (this.scoreAgainst != null ? this.scoreAgainst : 0);
         this.updatedAt = LocalDateTime.now();
     }
 }

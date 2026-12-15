@@ -28,4 +28,4 @@ Tournament, team, roster, match, live-match, and score-event search/list queries
 
 ## Schema ownership
 
-Flyway owns the application schema through `src/main/resources/db/migration/V1__create_sportx_schema.sql`. Hibernate uses `ddl-auto: validate`. Tests use an isolated in-memory H2 profile with Flyway disabled and test-only schema generation. Do not run Hibernate create/drop against the MySQL database or add a second production schema manager.
+Flyway owns the application schema through `src/main/resources/db/migration/`. Hibernate uses `ddl-auto: validate`. Tests use an isolated in-memory H2 profile with test-only schema generation; `DatabaseMigrationTest` also runs V1 in H2 MySQL mode and verifies the exact V2 form-data copy SQL. Do not run Hibernate create/drop against the MySQL database or add a second production schema manager. MySQL-only DDL remains to be verified against MySQL 8.

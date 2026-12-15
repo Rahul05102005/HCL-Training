@@ -4,6 +4,7 @@ import com.sportx.backend.entity.TeamEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.repository.query.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -22,6 +23,9 @@ public interface TeamRepository extends JpaRepository<TeamEntity, Long> {
     List<TeamEntity> findByManagerId(Long managerId);
 
     long countByTournamentId(Long tournamentId);
+
+    @Query("SELECT t.tournament.id AS tournamentId, COUNT(t) AS teamCount FROM TeamEntity t WHERE t.tournament.id IN :tournamentIds GROUP BY t.tournament.id")
+    java.util.List<TournamentTeamCountProjection> countTeamsByTournamentIds(@Param("tournamentIds") java.util.List<Long> tournamentIds);
 
     boolean existsByTournamentId(Long tournamentId);
 

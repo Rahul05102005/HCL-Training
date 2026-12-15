@@ -20,7 +20,7 @@ import java.time.LocalDate;
 @Schema(description = "Fields to update on a tournament. Omitted fields keep their current values.")
 public class TournamentPatchRequest {
 
-    @Size(min = 1, max = 150, message = "Tournament name must be between 1 and 150 characters")
+    @Size(min = 1, max = 120, message = "Tournament name must be between 1 and 120 characters")
     private String name;
 
     @Positive(message = "Sport ID must be positive")

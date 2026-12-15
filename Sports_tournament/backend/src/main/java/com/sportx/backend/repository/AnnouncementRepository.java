@@ -8,7 +8,7 @@ import java.util.List;
 
 @Repository
 public interface AnnouncementRepository extends JpaRepository<AnnouncementEntity, Long> {
-    List<AnnouncementEntity> findByTournamentIdOrderByCreatedAtDesc(Long tournamentId);
+    List<AnnouncementEntity> findTop4ByTournamentIdOrderByCreatedAtDesc(Long tournamentId);
 
     boolean existsByTournamentId(Long tournamentId);
 }

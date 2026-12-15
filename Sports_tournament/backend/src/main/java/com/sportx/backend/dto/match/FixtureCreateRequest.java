@@ -36,7 +36,7 @@ public class FixtureCreateRequest {
     @FutureOrPresent(message = "Fixture time must be in the future")
     private LocalDateTime scheduledTime;
 
-    @Size(max = 80, message = "Round name must not exceed 80 characters")
+    @Size(max = 50, message = "Round name must not exceed 50 characters")
 
     private String roundName;
 }

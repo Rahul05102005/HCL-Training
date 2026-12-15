@@ -19,6 +19,6 @@ public class FinalizeMatchRequest {
     @PositiveOrZero(message = "Away score cannot be negative")
     private Integer awayScore;
 
-    @Size(max = 1000, message = "Notes must not exceed 1000 characters")
+    @Size(max = 255, message = "Notes must not exceed 255 characters")
     private String notes;
 }

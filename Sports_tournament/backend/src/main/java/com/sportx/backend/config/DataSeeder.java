@@ -337,8 +337,6 @@ public class DataSeeder implements CommandLineRunner {
                 .matchStatus("COMPLETED")
                 .startedAt(LocalDateTime.now().minusDays(1).withHour(15).withMinute(30))
                 .endedAt(LocalDateTime.now().minusDays(1).withHour(17).withMinute(20))
-                .winnerTeam(bitTeam)
-                .isDraw(false)
                 .notes("Thrilling finish! BIT scored a stoppage time header.")
                 .build());
 

@@ -41,7 +41,7 @@ public class TeamEntity {
     @Builder.Default
     private String registrationStatus = "APPROVED"; // PENDING, APPROVED, REJECTED
 
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @PrePersist

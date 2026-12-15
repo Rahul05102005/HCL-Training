@@ -43,18 +43,18 @@ public class TournamentEntity {
     @Builder.Default
     private String status = "UPCOMING"; // UPCOMING, ONGOING, COMPLETED, CANCELLED
 
-    @Column(name = "min_teams")
+    @Column(name = "min_teams", nullable = false)
     @Builder.Default
     private Integer minTeams = 4;
 
-    @Column(name = "max_teams")
+    @Column(name = "max_teams", nullable = false)
     @Builder.Default
     private Integer maxTeams = 16;
 
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @PrePersist

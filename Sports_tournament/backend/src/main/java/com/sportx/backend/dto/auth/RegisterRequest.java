@@ -27,7 +27,7 @@ public class RegisterRequest {
     @Size(max = 120, message = "Full name must not exceed 120 characters")
     private String fullName;
 
-    @Size(max = 30, message = "Phone must not exceed 30 characters")
+    @Size(max = 20, message = "Phone must not exceed 20 characters")
     private String phone;
 
     private String role; // ROLE_ADMIN, ROLE_ORGANIZER, ROLE_REFEREE, ROLE_PLAYER, ROLE_VIEWER

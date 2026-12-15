@@ -42,14 +42,6 @@ public class MatchEntity {
     @Column(name = "ended_at")
     private LocalDateTime endedAt;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "winner_team_id")
-    private TeamEntity winnerTeam;
-
-    @Column(name = "is_draw", nullable = false)
-    @Builder.Default
-    private Boolean isDraw = false;
-
     @Column(length = 255)
     private String notes;
 }

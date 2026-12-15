@@ -19,6 +19,9 @@ SportX already used Spring Boot 3.3.4 and Java 21, a layered REST/JPA backend, J
 - Standardized application and security errors on RFC Problem Details (`application/problem+json`) while retaining `message` and validation `details` extensions used by clients. JSON content negotiation now returns 406 for unsupported representations.
 - Expanded OpenAPI customization for DTOs, security, common error/success responses, Problem Details, and pagination headers.
 - Changed list-heavy JPA associations to lazy loading, added entity graphs for DTO mapping, and replaced per-team player counts with a grouped query.
+- Extracted match DTO mapping, fixture generation, and tournament pulse aggregation into focused components/services; pulse queries now count totals and return bounded dashboard lists.
+- Added a data-preserving Flyway V2 migration that normalizes form results, removes score-derived columns, tightens legacy nullable columns, protects result history, and aligns indexes.
+- Added service checks that fixture teams belong to the tournament and score-event teams/players belong to the match/team.
 - Removed the development JWT signing-key fallback and made the dev seeder password configurable with `SPORTX_DEMO_PASSWORD`.
 - Added regression coverage for role escalation, malformed JSON, duplicate registration, pagination, tournament updates/deletion, OpenAPI responses, and content negotiation.
 
@@ -26,7 +29,7 @@ SportX already used Spring Boot 3.3.4 and Java 21, a layered REST/JPA backend, J
 
 - Large user-facing collections are paginated; small catalog and standings results remain ordinary lists.
 - Google sign-in requires configured Google client IDs and network access to Google's token verification endpoint.
-- The integration tests use H2; live MySQL startup still requires the operator's local `sportx_db` and configured database credentials.
+- Automated integration tests use H2. The V2 form-result data transform is exercised against the V1 schema; the MySQL-specific DDL still needs execution against the local `sportx_db` after correcting the MySQL account grants.
 
 ## Files changed/added
 

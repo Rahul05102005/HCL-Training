@@ -26,6 +26,6 @@ public class ScoreEventRequest {
     @PositiveOrZero(message = "Minute cannot be negative")
     private Integer minuteOccurred;
 
-    @Size(max = 500, message = "Event details must not exceed 500 characters")
+    @Size(max = 255, message = "Event details must not exceed 255 characters")
     private String extraInfo;
 }

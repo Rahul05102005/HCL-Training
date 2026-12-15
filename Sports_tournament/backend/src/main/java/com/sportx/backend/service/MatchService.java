@@ -30,6 +30,7 @@ public class MatchService {
     private final PlayerRepository playerRepository;
     private final ScoreEventRepository scoreEventRepository;
     private final StandingService standingService;
+    private final MatchResponseMapper responseMapper;
 
     @Transactional
     public FixtureResponseDto createFixture(FixtureCreateRequest request) {
@@ -44,6 +45,16 @@ public class MatchService {
 
         if (Objects.equals(homeTeam.getId(), awayTeam.getId())) {
             throw new BadRequestException("Home team and away team cannot be the same");
+        }
+        if (!Objects.equals(homeTeam.getTournament().getId(), tournament.getId())
+                || !Objects.equals(awayTeam.getTournament().getId(), tournament.getId())) {
+            throw new BadRequestException("Both teams must belong to the selected tournament");
+        }
+        LocalDateTime firstTournamentMoment = tournament.getStartDate().atStartOfDay();
+        LocalDateTime afterTournament = tournament.getEndDate().plusDays(1).atStartOfDay();
+        if (request.getScheduledTime().isBefore(firstTournamentMoment)
+                || !request.getScheduledTime().isBefore(afterTournament)) {
+            throw new BadRequestException("Fixture time must fall within the tournament dates");
         }
 
         VenueEntity venue = null;
@@ -74,6 +85,9 @@ public class MatchService {
         if (request.getRefereeId() != null) {
             referee = userRepository.findById(request.getRefereeId())
                     .orElseThrow(() -> new ResourceNotFoundException("Referee user not found: " + request.getRefereeId()));
+            if (!"ROLE_REFEREE".equals(referee.getRole().getName())) {
+                throw new BadRequestException("The selected user does not have the referee role");
+            }
         }
 
         FixtureEntity fixture = FixtureEntity.builder()
@@ -98,31 +112,31 @@ public class MatchService {
                 .build();
         matchRepository.save(match);
 
-        return mapToFixtureResponseDto(fixture);
+        return responseMapper.toFixtureResponse(fixture);
     }
 
     @Transactional(readOnly = true)
     public Page<MatchResponseDto> getMatchesByTournament(Long tournamentId, Pageable pageable) {
-        return matchRepository.findByTournamentId(tournamentId, pageable).map(this::mapToMatchResponseDto);
+        return matchRepository.findByTournamentId(tournamentId, pageable).map(responseMapper::toMatchResponse);
     }
 
     @Transactional(readOnly = true)
     public MatchResponseDto getMatchById(Long matchId) {
         MatchEntity match = matchRepository.findById(matchId)
                 .orElseThrow(() -> new ResourceNotFoundException("Match not found: " + matchId));
-        return mapToMatchResponseDto(match);
+        return responseMapper.toMatchResponse(match);
     }
 
     @Transactional(readOnly = true)
     public List<MatchResponseDto> getLiveMatches() {
         return matchRepository.findLiveMatches().stream()
-                .map(this::mapToMatchResponseDto)
+                .map(responseMapper::toMatchResponse)
                 .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public Page<MatchResponseDto> getLiveMatches(Pageable pageable) {
-        return matchRepository.findByMatchStatus("LIVE", pageable).map(this::mapToMatchResponseDto);
+        return matchRepository.findByMatchStatus("LIVE", pageable).map(responseMapper::toMatchResponse);
     }
 
     @Transactional
@@ -139,6 +153,16 @@ public class MatchService {
                     .orElseThrow(() -> new ResourceNotFoundException("Player not found: " + request.getPlayerId()));
         }
 
+        FixtureEntity fixture = match.getFixture();
+        boolean teamParticipates = Objects.equals(team.getId(), fixture.getHomeTeam().getId())
+                || Objects.equals(team.getId(), fixture.getAwayTeam().getId());
+        if (!teamParticipates) {
+            throw new BadRequestException("The selected team is not playing in this match");
+        }
+        if (player != null && (!Objects.equals(player.getTeam().getId(), team.getId()))) {
+            throw new BadRequestException("The selected player does not belong to the selected team");
+        }
+
         ScoreEventEntity scoreEvent = ScoreEventEntity.builder()
                 .match(match)
                 .team(team)
@@ -152,9 +176,9 @@ public class MatchService {
 
         // Update match running score and status
         if ("GOAL".equalsIgnoreCase(request.getEventType()) || "POINT".equalsIgnoreCase(request.getEventType())) {
-            if (Objects.equals(match.getFixture().getHomeTeam().getId(), team.getId())) {
+            if (Objects.equals(fixture.getHomeTeam().getId(), team.getId())) {
                 match.setHomeScore(match.getHomeScore() + 1);
-            } else if (Objects.equals(match.getFixture().getAwayTeam().getId(), team.getId())) {
+            } else {
                 match.setAwayScore(match.getAwayScore() + 1);
             }
         }
@@ -165,19 +189,7 @@ public class MatchService {
         }
         matchRepository.save(match);
 
-        return ScoreEventResponseDto.builder()
-                .id(scoreEvent.getId())
-                .matchId(match.getId())
-                .teamId(team.getId())
-                .teamName(team.getName())
-                .playerId(player != null ? player.getId() : null)
-                .playerName(player != null ? player.getFullName() : null)
-                .jerseyNumber(player != null ? player.getJerseyNumber() : null)
-                .eventType(scoreEvent.getEventType())
-                .minuteOccurred(scoreEvent.getMinuteOccurred())
-                .extraInfo(scoreEvent.getExtraInfo())
-                .createdAt(scoreEvent.getCreatedAt())
-                .build();
+        return responseMapper.toScoreEventResponse(scoreEvent);
     }
 
     @Transactional(readOnly = true)
@@ -185,23 +197,7 @@ public class MatchService {
         if (!matchRepository.existsById(matchId)) {
             throw new ResourceNotFoundException("Match not found: " + matchId);
         }
-        return scoreEventRepository.findByMatchId(matchId, pageable).map(this::mapToScoreEventResponseDto);
-    }
-
-    private ScoreEventResponseDto mapToScoreEventResponseDto(ScoreEventEntity event) {
-        return ScoreEventResponseDto.builder()
-                        .id(event.getId())
-                        .matchId(event.getMatch().getId())
-                        .teamId(event.getTeam().getId())
-                        .teamName(event.getTeam().getName())
-                        .playerId(event.getPlayer() != null ? event.getPlayer().getId() : null)
-                        .playerName(event.getPlayer() != null ? event.getPlayer().getFullName() : null)
-                        .jerseyNumber(event.getPlayer() != null ? event.getPlayer().getJerseyNumber() : null)
-                        .eventType(event.getEventType())
-                        .minuteOccurred(event.getMinuteOccurred())
-                        .extraInfo(event.getExtraInfo())
-                        .createdAt(event.getCreatedAt())
-                        .build();
+        return scoreEventRepository.findByMatchId(matchId, pageable).map(responseMapper::toScoreEventResponse);
     }
 
     @Transactional
@@ -222,17 +218,6 @@ public class MatchService {
         TeamEntity homeTeam = match.getFixture().getHomeTeam();
         TeamEntity awayTeam = match.getFixture().getAwayTeam();
 
-        if (request.getHomeScore() > request.getAwayScore()) {
-            match.setWinnerTeam(homeTeam);
-            match.setIsDraw(false);
-        } else if (request.getAwayScore() > request.getHomeScore()) {
-            match.setWinnerTeam(awayTeam);
-            match.setIsDraw(false);
-        } else {
-            match.setWinnerTeam(null);
-            match.setIsDraw(true);
-        }
-
         // Update fixture status
         match.getFixture().setStatus("COMPLETED");
         fixtureRepository.save(match.getFixture());
@@ -248,54 +233,6 @@ public class MatchService {
                 request.getAwayScore()
         );
 
-        return mapToMatchResponseDto(match);
-    }
-
-    public MatchResponseDto mapToMatchResponseDto(MatchEntity match) {
-        FixtureEntity f = match.getFixture();
-        return MatchResponseDto.builder()
-                .id(match.getId())
-                .fixtureId(f.getId())
-                .tournamentId(f.getTournament().getId())
-                .tournamentName(f.getTournament().getName())
-                .homeTeamId(f.getHomeTeam().getId())
-                .homeTeamName(f.getHomeTeam().getName())
-                .homeCollegeName(f.getHomeTeam().getCollegeName())
-                .awayTeamId(f.getAwayTeam().getId())
-                .awayTeamName(f.getAwayTeam().getName())
-                .awayCollegeName(f.getAwayTeam().getCollegeName())
-                .homeScore(match.getHomeScore())
-                .awayScore(match.getAwayScore())
-                .matchStatus(match.getMatchStatus())
-                .currentMinute(match.getCurrentMinute())
-                .scheduledTime(f.getScheduledTime())
-                .venueName(f.getVenue() != null ? f.getVenue().getName() : "TBD")
-                .venueLocation(f.getVenue() != null ? f.getVenue().getLocation() : "TBD")
-                .refereeName(f.getReferee() != null ? f.getReferee().getFullName() : "Unassigned")
-                .roundName(f.getRoundName())
-                .winnerTeamId(match.getWinnerTeam() != null ? match.getWinnerTeam().getId() : null)
-                .winnerTeamName(match.getWinnerTeam() != null ? match.getWinnerTeam().getName() : null)
-                .isDraw(match.getIsDraw())
-                .notes(match.getNotes())
-                .build();
-    }
-
-    public FixtureResponseDto mapToFixtureResponseDto(FixtureEntity f) {
-        return FixtureResponseDto.builder()
-                .id(f.getId())
-                .tournamentId(f.getTournament().getId())
-                .tournamentName(f.getTournament().getName())
-                .homeTeamId(f.getHomeTeam().getId())
-                .homeTeamName(f.getHomeTeam().getName())
-                .awayTeamId(f.getAwayTeam().getId())
-                .awayTeamName(f.getAwayTeam().getName())
-                .venueId(f.getVenue() != null ? f.getVenue().getId() : null)
-                .venueName(f.getVenue() != null ? f.getVenue().getName() : "TBD")
-                .refereeId(f.getReferee() != null ? f.getReferee().getId() : null)
-                .refereeName(f.getReferee() != null ? f.getReferee().getFullName() : "Unassigned")
-                .scheduledTime(f.getScheduledTime())
-                .roundName(f.getRoundName())
-                .status(f.getStatus())
-                .build();
+        return responseMapper.toMatchResponse(match);
     }
 }

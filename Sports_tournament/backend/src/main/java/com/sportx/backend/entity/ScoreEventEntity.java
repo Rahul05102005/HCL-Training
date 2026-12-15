@@ -38,7 +38,7 @@ public class ScoreEventEntity {
     @Column(name = "extra_info", length = 255)
     private String extraInfo;
 
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @PrePersist
