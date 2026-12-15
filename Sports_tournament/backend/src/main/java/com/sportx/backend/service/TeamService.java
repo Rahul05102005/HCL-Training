@@ -11,9 +11,12 @@ import com.sportx.backend.repository.PlayerRepository;
 import com.sportx.backend.repository.TeamRepository;
 import com.sportx.backend.repository.TournamentRepository;
 import com.sportx.backend.repository.UserRepository;
+import com.sportx.backend.repository.TeamPlayerCountProjection;
 import com.sportx.backend.security.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,10 +61,12 @@ public class TeamService {
     }
 
     @Transactional(readOnly = true)
-    public List<TeamResponseDto> getTeamsByTournament(Long tournamentId) {
-        return teamRepository.findByTournamentId(tournamentId).stream()
-                .map(this::mapToTeamResponseDto)
-                .collect(Collectors.toList());
+    public Page<TeamResponseDto> getTeamsByTournament(Long tournamentId, Pageable pageable) {
+        Page<TeamEntity> teams = teamRepository.findByTournamentId(tournamentId, pageable);
+        List<Long> teamIds = teams.getContent().stream().map(TeamEntity::getId).toList();
+        java.util.Map<Long, Long> playerCounts = playerRepository.countPlayersByTeamIds(teamIds).stream()
+                .collect(Collectors.toMap(TeamPlayerCountProjection::getTeamId, TeamPlayerCountProjection::getPlayerCount));
+        return teams.map(team -> mapToTeamResponseDto(team, playerCounts.getOrDefault(team.getId(), 0L)));
     }
 
     @Transactional(readOnly = true)
@@ -99,14 +104,19 @@ public class TeamService {
     }
 
     @Transactional(readOnly = true)
-    public List<PlayerResponseDto> getPlayersByTeam(Long teamId) {
-        return playerRepository.findByTeamId(teamId).stream()
-                .map(this::mapToPlayerResponseDto)
-                .collect(Collectors.toList());
+    public Page<PlayerResponseDto> getPlayersByTeam(Long teamId, Pageable pageable) {
+        if (!teamRepository.existsById(teamId)) {
+            throw new ResourceNotFoundException("Team not found: " + teamId);
+        }
+        return playerRepository.findByTeamId(teamId, pageable).map(this::mapToPlayerResponseDto);
     }
 
     private TeamResponseDto mapToTeamResponseDto(TeamEntity team) {
         long count = playerRepository.countByTeamId(team.getId());
+        return mapToTeamResponseDto(team, count);
+    }
+
+    private TeamResponseDto mapToTeamResponseDto(TeamEntity team, long count) {
         int minSquad = team.getTournament().getSport().getMinSquadSize();
         boolean valid = count >= minSquad;
 

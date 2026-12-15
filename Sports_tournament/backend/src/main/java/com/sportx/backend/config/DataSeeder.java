@@ -5,6 +5,7 @@ import com.sportx.backend.repository.*;
 import com.sportx.backend.service.StandingService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -36,6 +37,9 @@ public class DataSeeder implements CommandLineRunner {
     private final StandingService standingService;
     private final PasswordEncoder passwordEncoder;
 
+    @Value("${sportx.seeder.demo-password:password123}")
+    private String demoPassword;
+
     @Override
     @Transactional
     public void run(String... args) {
@@ -54,7 +58,7 @@ public class DataSeeder implements CommandLineRunner {
         RoleEntity roleViewer = roleRepository.save(new RoleEntity(null, "ROLE_VIEWER", "Public spectator"));
 
         // 2. Users
-        String defaultHash = passwordEncoder.encode("password123");
+        String defaultHash = passwordEncoder.encode(demoPassword);
 
         UserEntity adminUser = userRepository.save(UserEntity.builder()
                 .username("admin")
@@ -434,6 +438,6 @@ public class DataSeeder implements CommandLineRunner {
                 .author(adminUser)
                 .build());
 
-        log.info("SportX Database Seeding Completed Successfully! Demo credentials: admin / organizer1 / referee1 / player1 (Password: password123)");
+        log.info("SportX database seeding completed successfully. Demo usernames: admin, organizer1, referee1, player1.");
     }
 }

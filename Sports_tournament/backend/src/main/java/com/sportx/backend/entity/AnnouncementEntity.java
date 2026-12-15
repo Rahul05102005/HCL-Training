@@ -31,7 +31,7 @@ public class AnnouncementEntity {
     @Builder.Default
     private String priority = "NORMAL"; // LOW, NORMAL, HIGH, URGENT
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "author_id", nullable = false)
     private UserEntity author;
 

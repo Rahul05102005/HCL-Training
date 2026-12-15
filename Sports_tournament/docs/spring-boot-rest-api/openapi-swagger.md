@@ -9,4 +9,4 @@ When the backend is running:
 
 Swagger endpoints are public in `SecurityConfig`. For protected routes, click **Authorize**, enter `Bearer <access-token>` (or the token depending on the UI prompt), then try the operation. Login and registration return tokens using the normal `ApiResponse` envelope.
 
-The docs are generated from existing routes; there are no mock endpoints. Current operation descriptions are useful but error response annotations are not exhaustive. Verify auth requirements and 400/401/403/404/409 results against `rest-api-reference.md` and live responses.
+The docs are generated from existing routes; there are no mock endpoints. The OpenAPI customizer adds per-operation bearer requirements, common 400/401/403/404/406/409/500 Problem Details responses, creation/deletion status codes, and pagination headers. `ProblemDetail` includes the compatibility extensions. Request DTO schemas and query parameters are derived from controller signatures.

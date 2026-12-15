@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface AnnouncementRepository extends JpaRepository<AnnouncementEntity, Long> {
     List<AnnouncementEntity> findByTournamentIdOrderByCreatedAtDesc(Long tournamentId);
+
+    boolean existsByTournamentId(Long tournamentId);
 }

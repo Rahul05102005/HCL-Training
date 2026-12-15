@@ -14,7 +14,7 @@ Entities under `backend/src/main/java/com/sportx/backend/entity` map to the Flyw
 - `StandingEntity` belongs to a tournament and team; a unique constraint prevents duplicate team standings for the same tournament.
 - `AnnouncementEntity` belongs to a tournament and author.
 
-Relationships are mostly unidirectional, which avoids recursive entity serialization. API responses use DTOs, not entities. Several child links are lazy; some fixture/team and catalog references are eager for current mapping flows. Watch these eager associations as records grow.
+Relationships are mostly unidirectional, which avoids recursive entity serialization. API responses use DTOs, not entities. List-heavy references are lazy; repository entity graphs load the tournament, team, fixture, and event associations needed for DTO mapping within the read transaction.
 
 ## Repositories and transactions
 
@@ -24,7 +24,7 @@ Services define transaction boundaries. Registration, team/player creation, fixt
 
 ## Pagination and sorting
 
-Tournament search/status/list queries support Spring Data `Page` and `Pageable`, sorted by start date. The HTTP list endpoint opts into this behavior with `page` and `size`, capped at 100 rows. It returns the legacy list in `data` plus page metadata headers. Omitting pagination parameters preserves existing clients. Other collection endpoints are not paginated yet and should receive the same compatibility design before high-volume use.
+Tournament, team, roster, match, live-match, and score-event search/list queries support Spring Data `Page` and `Pageable`. Page sizes are capped at 100, sort properties are endpoint allowlisted, and responses retain array data with page metadata headers. Team player totals are loaded in one grouped aggregate query per page instead of one count query per row.
 
 ## Schema ownership
 

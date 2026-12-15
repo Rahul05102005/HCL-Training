@@ -12,7 +12,7 @@ Audit scope: `Sports_tournament/backend` Spring Boot application and its API int
 | `@Component`, `@Service`, `@Repository`, `@RestController` | Implemented | Used by seeder/filter, business services, repositories, and HTTP controllers respectively. |
 | `@Configuration` and `@Bean` | Implemented | `config/SecurityConfig.java` and `config/OpenApiConfig.java` expose security/OpenAPI beans. |
 | Bean scopes | Implemented | Stateless components use Spring's singleton default; no request/prototype scope is justified by current behavior. |
-| Bean lifecycle | Partially implemented | `DataSeeder` uses `CommandLineRunner` as a startup hook. There is no custom destruction lifecycle because no managed resource requires it. |
+| Bean lifecycle | Implemented | `DataSeeder` uses `CommandLineRunner` for startup seeding, constrained by Spring profiles and configurable properties. No custom destroy hook is needed because beans hold no unmanaged resources. |
 | Annotation vs Java configuration | Implemented | Component scanning handles application classes; Java config is reserved for security, CORS, and OpenAPI infrastructure. |
 
 ## Topic 2 — Spring Boot fundamentals
@@ -23,17 +23,17 @@ Audit scope: `Sports_tournament/backend` Spring Boot application and its API int
 | Maven structure and Java version | Implemented | Backend Maven module targets Java 21; project version was preserved. |
 | Externalized config and profiles | Implemented | `application.yml`, `application-dev.yml`, `application-prod.yml`, and `src/test/resources/application-test.yml`. |
 | Database profiles/schema | Implemented | MySQL/Flyway is the app configuration; H2 is isolated to tests. Flyway V1 is the schema source and Hibernate validates it. |
-| Secrets outside source | Partially implemented | MySQL credentials and production JWT secret are environment variables. The dev profile has a documented development-only JWT fallback; production requires `SPORTX_JWT_SECRET`. |
+| Secrets outside source | Implemented | Database credentials and JWT signing secret are external properties/environment variables. Dev seed credentials are configurable through `SPORTX_DEMO_PASSWORD`; no production signing-key fallback is present. |
 
 ## Topic 3 — REST principles
 
 | Concept | Status | Evidence and notes |
 |---|---|---|
-| Resource-oriented paths and HTTP methods | Partially implemented | Collections use plural paths and GET/POST as appropriate. The current product does not expose generic update/delete operations, so no artificial CRUD routes were added. Match finalization is a command (`POST`) because it triggers standings changes. |
+| Resource-oriented paths and HTTP methods | Implemented | Tournament resources support GET, POST, PUT, PATCH, and DELETE with ownership/role checks. Delete is limited to empty tournaments; match finalization remains a domain command (`POST`). |
 | Status codes | Implemented | Create operations return 201; reads/actions return 200; exception advice maps 400/401/403/404/409/500. |
 | Stateless JWT authentication | Implemented | `SecurityConfig` sets `SessionCreationPolicy.STATELESS`; JWT filter authenticates requests. Public auth matchers are limited to login/register/Google/refresh; `/me` requires authentication. |
 | Response consistency | Implemented | Successful responses use `ApiResponse<T>`; errors use `ApiErrorResponse`. |
-| Pagination | Partially implemented | Tournament collection supports opt-in database pagination with `page`/`size` and metadata headers while preserving the old array response if pagination is omitted. Teams, matches, and players remain unpaged and are a scaling follow-up. |
+| Pagination | Implemented | Tournament, team, player, match, live-match, and score-event lists use database-backed pages with bounded page size, whitelisted sorting, and metadata headers. |
 
 ## Topic 4 — REST API development
 
@@ -42,17 +42,17 @@ Audit scope: `Sports_tournament/backend` Spring Boot application and its API int
 | Controllers, request mapping, path/query/body binding | Implemented | `controller/` classes define the existing `/api/v1` routes. |
 | JSON and DTO contracts | Implemented | Request/response DTOs live under `dto/`; controllers return DTOs rather than JPA entities. JSON is the supported API representation. |
 | Layer separation | Implemented | Controllers delegate to services; services use repository interfaces. |
-| PUT/PATCH/DELETE | Not applicable | No current user flow requires generic replacement, partial update, or deletion. Existing state transitions use explicit commands, for example `/matches/{id}/finalize`. |
-| Content negotiation | Not applicable | This frontend API is JSON-only; alternate representations would add no product value. |
+| PUT/PATCH/DELETE | Implemented | Tournaments have replacement, partial update, and guarded deletion operations. Ownership/admin authorization and referential-use checks protect writes. |
+| Content negotiation | Implemented | Controllers explicitly produce JSON or RFC Problem Details; unsupported Accept values return 406. Writes consume JSON. |
 
 ## Topic 5 — Validation and error handling
 
 | Concept | Status | Evidence and notes |
 |---|---|---|
-| Bean Validation | Partially implemented | `@Valid` is used on write endpoints. Requests validate required fields, email, sizes, IDs, dates, and nonnegative scores. Tournament date ordering and min/max team ordering are checked in the service. More field-level limits can be added as the domain rules become explicit. |
+| Bean Validation | Implemented | `@Valid` DTO constraints cover required fields, formats, ranges, IDs, and partial-update nonempty rules; service rules validate dates, team limits, and stored relationships. |
 | Central exception mapping | Implemented | `exception/GlobalExceptionHandler.java` maps not-found, bad-request, conflict, authentication, authorization, validation, malformed JSON, and unexpected errors. |
 | Safe error responses | Implemented | Unexpected errors return a generic message; details are logged server-side. Validation details contain field names and constraint messages. |
-| RFC Problem Details | Partially implemented | The API keeps its established `ApiErrorResponse` envelope for frontend compatibility. The envelope has status, title-like error, detail-like message, and instance path, but is not serialized as RFC 9457 `application/problem+json`. |
+| RFC Problem Details | Implemented | API and security errors serialize Spring `ProblemDetail` as `application/problem+json`, including status/title/detail/instance and compatible `message`, `timestamp`, and validation `details` extensions. |
 
 ## Topic 6 — OpenAPI/Swagger
 
@@ -60,7 +60,7 @@ Audit scope: `Sports_tournament/backend` Spring Boot application and its API int
 |---|---|---|
 | OpenAPI 3 and Swagger UI | Implemented | Springdoc WebMVC UI dependency and `config/OpenApiConfig.java`; UI at `/swagger-ui.html`, spec at `/v3/api-docs`. |
 | API metadata and bearer scheme | Implemented | API name/version/contact and JWT bearer security are configured. Controller operations and tags describe the live routes. |
-| Full request/response/error annotations | Partially implemented | Existing operations and DTO schemas are generated; many individual status/error response annotations are not yet explicit. |
+| Full request/response/error annotations | Implemented | Springdoc derives DTO schemas and request parameters; an operation customizer documents common error responses, authentication/authorization, creation/deletion statuses, Problem Details schema, pagination headers, and bearer requirements per protected route. |
 
 ## Topic 7 — Spring Data JPA
 
@@ -68,9 +68,9 @@ Audit scope: `Sports_tournament/backend` Spring Boot application and its API int
 |---|---|---|
 | Repositories and query methods | Implemented | `repository/` extends `JpaRepository`; derived lookups and JPQL serve actual use cases. |
 | Entity relationships and foreign keys | Implemented | Entities map tournament, team, player, fixture, match, score event, standing, user/role, sport, venue, and announcement relationships. Mappings are mostly unidirectional and avoid JSON recursion. |
-| Fetch strategy / query risk | Partially implemented | Several relationships are explicitly LAZY and controllers return DTOs. Some EAGER associations can expand list queries; inspect generated SQL when datasets grow and consider fetch joins/projections. |
+| Fetch strategy / query risk | Implemented | Collection DTO queries use entity graphs for needed references; list-heavy mappings are lazy by default and page team player counts use a grouped aggregate query to avoid per-team count queries. |
 | Transactions | Implemented | Multi-step registration, fixture generation, score changes, and match finalization use service transactions; read paths use `readOnly=true`. |
-| Pagination and sorting | Partially implemented | Tournament repository uses Spring Data `Page` and stable start-date sorting when requested. Other list endpoints have no paging yet. |
+| Pagination and sorting | Implemented | All high-volume tournament/team/player/match/live/event lists use Spring Data `Page`, with bounded sizes and endpoint-specific sort allowlists. |
 | Schema management | Implemented | Flyway is the only application schema manager; `ddl-auto: validate`; no clean/recreate behavior is enabled. |
 
 ## Topic 8 — Review and improvements

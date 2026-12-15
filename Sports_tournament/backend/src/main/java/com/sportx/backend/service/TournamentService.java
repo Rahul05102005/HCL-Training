@@ -7,10 +7,9 @@ import com.sportx.backend.entity.*;
 import com.sportx.backend.exception.BadRequestException;
 import com.sportx.backend.exception.ResourceNotFoundException;
 import com.sportx.backend.repository.*;
+import com.sportx.backend.util.PaginationSupport;
 import com.sportx.backend.security.UserPrincipal;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -35,6 +34,7 @@ public class TournamentService {
     private final MatchRepository matchRepository;
     private final VenueRepository venueRepository;
     private final AnnouncementRepository announcementRepository;
+    private final StandingRepository standingRepository;
     private final StandingService standingService;
     private final MatchService matchService;
 
@@ -87,7 +87,7 @@ public class TournamentService {
         } else if (status != null && !status.trim().isEmpty()) {
             list = tournamentRepository.findByStatus(status.toUpperCase());
         } else {
-            list = tournamentRepository.findAll();
+            list = tournamentRepository.findAllBy();
         }
 
         return list.stream()
@@ -96,17 +96,103 @@ public class TournamentService {
     }
 
     @Transactional(readOnly = true)
-    public Page<TournamentResponseDto> getTournamentsPage(String status, String search, int page, int size) {
-        PageRequest pageRequest = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "startDate"));
+    public Page<TournamentResponseDto> getTournamentsPage(
+            String status, String search, int page, int size, String sort, String direction) {
+        var pageRequest = PaginationSupport.request(page, size, sort, direction,
+                "startDate", "endDate", "name", "status");
         Page<TournamentEntity> tournaments;
         if (search != null && !search.trim().isEmpty()) {
             tournaments = tournamentRepository.searchTournaments(search.trim(), pageRequest);
         } else if (status != null && !status.trim().isEmpty()) {
             tournaments = tournamentRepository.findByStatus(status.trim().toUpperCase(), pageRequest);
         } else {
-            tournaments = tournamentRepository.findAll(pageRequest);
+            tournaments = tournamentRepository.findAllBy(pageRequest);
         }
         return tournaments.map(this::mapToTournamentResponseDto);
+    }
+
+    @Transactional
+    public TournamentResponseDto replaceTournament(Long id, TournamentCreateRequest request) {
+        TournamentEntity tournament = findTournament(id);
+        SportEntity sport = sportRepository.findById(request.getSportId())
+                .orElseThrow(() -> new ResourceNotFoundException("Sport not found: " + request.getSportId()));
+        String format = normalizeFormat(request.getFormat());
+        validateTournamentRules(request.getStartDate(), request.getEndDate(), request.getMinTeams(), request.getMaxTeams());
+
+        tournament.setName(request.getName());
+        tournament.setSport(sport);
+        tournament.setFormat(format);
+        tournament.setStartDate(request.getStartDate());
+        tournament.setEndDate(request.getEndDate());
+        tournament.setMinTeams(request.getMinTeams() != null ? request.getMinTeams() : 4);
+        tournament.setMaxTeams(request.getMaxTeams() != null ? request.getMaxTeams() : 16);
+        tournament.setDescription(request.getDescription());
+        return mapToTournamentResponseDto(tournament);
+    }
+
+    @Transactional
+    public TournamentResponseDto updateTournament(Long id, TournamentPatchRequest request) {
+        TournamentEntity tournament = findTournament(id);
+        if (request.getName() != null) {
+            if (request.getName().isBlank()) {
+                throw new BadRequestException("Tournament name cannot be blank");
+            }
+            tournament.setName(request.getName().trim());
+        }
+        if (request.getSportId() != null) {
+            tournament.setSport(sportRepository.findById(request.getSportId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Sport not found: " + request.getSportId())));
+        }
+        if (request.getFormat() != null) {
+            tournament.setFormat(normalizeFormat(request.getFormat()));
+        }
+        if (request.getStartDate() != null) tournament.setStartDate(request.getStartDate());
+        if (request.getEndDate() != null) tournament.setEndDate(request.getEndDate());
+        if (request.getMinTeams() != null) tournament.setMinTeams(request.getMinTeams());
+        if (request.getMaxTeams() != null) tournament.setMaxTeams(request.getMaxTeams());
+        if (request.getDescription() != null) tournament.setDescription(request.getDescription());
+
+        validateTournamentRules(tournament.getStartDate(), tournament.getEndDate(),
+                tournament.getMinTeams(), tournament.getMaxTeams());
+        return mapToTournamentResponseDto(tournament);
+    }
+
+    @Transactional
+    public void deleteTournament(Long id) {
+        TournamentEntity tournament = findTournament(id);
+        if (teamRepository.existsByTournamentId(id)
+                || fixtureRepository.existsByTournamentId(id)
+                || announcementRepository.existsByTournamentId(id)
+                || standingRepository.existsByTournamentId(id)) {
+            throw new com.sportx.backend.exception.ConflictException(
+                    "A tournament with teams, fixtures, standings, or announcements cannot be deleted");
+        }
+        tournamentRepository.delete(tournament);
+    }
+
+    private TournamentEntity findTournament(Long id) {
+        return tournamentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Tournament not found: " + id));
+    }
+
+    private String normalizeFormat(String value) {
+        String format = value.trim().toUpperCase(Locale.ROOT);
+        if (!Set.of("ROUND_ROBIN", "KNOCKOUT", "HYBRID").contains(format)) {
+            throw new BadRequestException("Format must be ROUND_ROBIN, KNOCKOUT, or HYBRID");
+        }
+        return format;
+    }
+
+    private void validateTournamentRules(java.time.LocalDate startDate, java.time.LocalDate endDate,
+                                         Integer minTeams, Integer maxTeams) {
+        if (endDate.isBefore(startDate)) {
+            throw new BadRequestException("Tournament end date cannot be before start date");
+        }
+        int minimum = minTeams == null ? 4 : minTeams;
+        int maximum = maxTeams == null ? 16 : maxTeams;
+        if (minimum > maximum) {
+            throw new BadRequestException("Minimum team count cannot exceed maximum team count");
+        }
     }
 
     @Transactional(readOnly = true)

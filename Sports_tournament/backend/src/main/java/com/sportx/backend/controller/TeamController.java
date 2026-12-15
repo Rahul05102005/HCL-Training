@@ -3,27 +3,30 @@ package com.sportx.backend.controller;
 import com.sportx.backend.dto.common.ApiResponse;
 import com.sportx.backend.dto.team.*;
 import com.sportx.backend.service.TeamService;
+import com.sportx.backend.util.PaginationSupport;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
 
 @RestController
-@RequestMapping("/api/v1")
+@RequestMapping(path = "/api/v1", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_PROBLEM_JSON_VALUE})
 @RequiredArgsConstructor
 @Tag(name = "Teams & Players", description = "Endpoints for team registration, squad validation, and roster management")
 public class TeamController {
 
     private final TeamService teamService;
 
-    @PostMapping("/teams")
+    @PostMapping(path = "/teams", consumes = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Register Team", description = "Register a college sports team for a tournament")
     public ResponseEntity<ApiResponse<TeamResponseDto>> createTeam(
             @Valid @RequestBody TeamCreateRequest request,
@@ -35,9 +38,16 @@ public class TeamController {
 
     @GetMapping("/tournaments/{tournamentId}/teams")
     @Operation(summary = "List Tournament Teams", description = "Retrieve all registered teams for a given tournament")
-    public ResponseEntity<ApiResponse<List<TeamResponseDto>>> getTeamsByTournament(@PathVariable Long tournamentId) {
-        List<TeamResponseDto> teams = teamService.getTeamsByTournament(tournamentId);
-        return ResponseEntity.ok(ApiResponse.ok("Teams retrieved", teams));
+    public ResponseEntity<ApiResponse<java.util.List<TeamResponseDto>>> getTeamsByTournament(
+            @PathVariable Long tournamentId,
+            @Parameter(description = "Zero-based page index") @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Page size (1–100)") @RequestParam(defaultValue = "20") int size,
+            @Parameter(description = "Sort field: name, createdAt, or id") @RequestParam(defaultValue = "name") String sort,
+            @Parameter(description = "Sort direction: asc or desc") @RequestParam(defaultValue = "asc") String direction) {
+        Page<TeamResponseDto> teams = teamService.getTeamsByTournament(tournamentId,
+                PaginationSupport.request(page, size, sort, direction, "name", "createdAt", "id"));
+        return new ResponseEntity<>(ApiResponse.ok("Teams retrieved", teams.getContent()),
+                PaginationSupport.headers(teams), org.springframework.http.HttpStatus.OK);
     }
 
     @GetMapping("/teams/{id}")
@@ -47,7 +57,7 @@ public class TeamController {
         return ResponseEntity.ok(ApiResponse.ok("Team retrieved", team));
     }
 
-    @PostMapping("/teams/{id}/players")
+    @PostMapping(path = "/teams/{id}/players", consumes = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("@securityEvaluator.isTeamManager(authentication, #id)")
     @Operation(summary = "Add Player to Team", description = "Add a new player to the team roster with squad size checks")
     public ResponseEntity<ApiResponse<PlayerResponseDto>> addPlayer(
@@ -60,8 +70,15 @@ public class TeamController {
 
     @GetMapping("/teams/{id}/players")
     @Operation(summary = "Get Team Players", description = "Retrieve all players in the team squad")
-    public ResponseEntity<ApiResponse<List<PlayerResponseDto>>> getPlayersByTeam(@PathVariable Long id) {
-        List<PlayerResponseDto> players = teamService.getPlayersByTeam(id);
-        return ResponseEntity.ok(ApiResponse.ok("Players retrieved", players));
+    public ResponseEntity<ApiResponse<java.util.List<PlayerResponseDto>>> getPlayersByTeam(
+            @PathVariable Long id,
+            @Parameter(description = "Zero-based page index") @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Page size (1–100)") @RequestParam(defaultValue = "20") int size,
+            @Parameter(description = "Sort field: fullName, jerseyNumber, or id") @RequestParam(defaultValue = "jerseyNumber") String sort,
+            @Parameter(description = "Sort direction: asc or desc") @RequestParam(defaultValue = "asc") String direction) {
+        Page<PlayerResponseDto> players = teamService.getPlayersByTeam(id,
+                PaginationSupport.request(page, size, sort, direction, "fullName", "jerseyNumber", "id"));
+        return new ResponseEntity<>(ApiResponse.ok("Players retrieved", players.getContent()),
+                PaginationSupport.headers(players), org.springframework.http.HttpStatus.OK);
     }
 }

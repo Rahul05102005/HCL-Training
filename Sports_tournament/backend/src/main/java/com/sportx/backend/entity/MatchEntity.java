@@ -17,7 +17,7 @@ public class MatchEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne(fetch = FetchType.EAGER)
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fixture_id", unique = true, nullable = false)
     private FixtureEntity fixture;
 
@@ -42,7 +42,7 @@ public class MatchEntity {
     @Column(name = "ended_at")
     private LocalDateTime endedAt;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "winner_team_id")
     private TeamEntity winnerTeam;
 

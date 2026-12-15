@@ -14,6 +14,8 @@ public interface FixtureRepository extends JpaRepository<FixtureEntity, Long> {
 
     List<FixtureEntity> findByTournamentIdOrderByScheduledTimeAsc(Long tournamentId);
 
+    boolean existsByTournamentId(Long tournamentId);
+
     List<FixtureEntity> findByRefereeId(Long refereeId);
 
     @Query("SELECT f FROM FixtureEntity f WHERE f.venue.id = :venueId AND f.scheduledTime BETWEEN :start AND :end")

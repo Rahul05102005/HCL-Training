@@ -32,17 +32,19 @@ The existing error contract is retained:
 
 ```json
 {
-  "timestamp": "2026-12-15T10:30:00",
+  "type": "about:blank",
+  "title": "Validation Failed",
   "status": 400,
-  "error": "Validation Failed",
-  "message": "Input validation failed for one or more fields",
-  "path": "/api/v1/tournaments",
+  "detail": "The request contains invalid data.",
+  "instance": "/api/v1/tournaments",
+  "message": "The request contains invalid data.",
+  "timestamp": "2026-12-15T10:30:00",
   "details": ["name: Tournament name is required"]
 }
 ```
 
 For malformed input the response uses a generic client-safe message. Unexpected server exceptions are logged and return a generic 500 message. Do not add exception messages, SQL statements, passwords, token contents, or stack traces to those responses.
 
-## Problem Details compatibility
+## RFC Problem Details and content negotiation
 
-Spring Framework 6 supports RFC Problem Details. SportX currently keeps its established `ApiErrorResponse` because the frontend displays `message` and some flows inspect `details`. The fields serve similar purposes to RFC 9457 `status`, `title`, `detail`, and `instance`, but the API does not currently return `application/problem+json`. A future migration should update and test the frontend and API clients together.
+Global exception advice and the Spring Security entry/denied handlers serialize Spring `ProblemDetail` with `application/problem+json`. Responses contain the standard `type`, `title`, `status`, `detail`, and `instance` members. SportX adds `message` for existing Axios UI error handling, `timestamp`, and validation `details` where available. Expected failures are client-safe; unexpected failures are logged server-side and return a generic 500 detail. Controllers explicitly produce JSON success or Problem Details errors; requests accepting neither supported representation receive 406.

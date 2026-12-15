@@ -25,10 +25,7 @@ public class SecurityEvaluator {
         if (hasRole(authentication, "ROLE_ADMIN")) return true;
 
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
-        return tournamentRepository.findById(tournamentId)
-                .map(TournamentEntity::getOrganizer)
-                .filter(org -> Objects.equals(org.getId(), principal.getId()))
-                .isPresent();
+        return tournamentRepository.existsByIdAndOrganizerId(tournamentId, principal.getId());
     }
 
     public boolean isTeamManager(Authentication authentication, Long teamId) {

@@ -16,5 +16,7 @@ spring:
         format_sql: true
 
 sportx:
+  seeder:
+    demo-password: password123
   jwt:
     secret: U3BvcnRYLWxvY2FsLWRldmVsb3BtZW50LW9ubHkta2V5LTIwMjY=
