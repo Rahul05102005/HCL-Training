@@ -29,6 +29,8 @@ server:
     context-path: /
 
 sportx:
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
   jwt:
     expiration-ms: 86400000 # 24 hours
     refresh-expiration-ms: 604800000 # 7 days

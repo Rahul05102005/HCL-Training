@@ -81,27 +81,9 @@ export const LoginPage: React.FC = () => {
             client_id: clientId,
             callback: (response: any) => {
               if (response?.credential) {
-                try {
-                  const base64Url = response.credential.split('.')[1];
-                  const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-                  const jsonPayload = decodeURIComponent(
-                    atob(base64)
-                      .split('')
-                      .map((c: string) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-                      .join('')
-                  );
-                  const payload = JSON.parse(jsonPayload);
-                  dispatch(
-                    loginWithGoogle({
-                      email: payload.email,
-                      name: payload.name || payload.email.split('@')[0],
-                      googleId: payload.sub,
-                      avatarUrl: payload.picture,
-                    })
-                  );
-                } catch (e) {
-                  setGoogleStatusError('Failed to parse Google account token');
-                }
+                setIsGoogleSigningIn(true);
+                dispatch(loginWithGoogle({ credential: response.credential }))
+                  .finally(() => setIsGoogleSigningIn(false));
               }
             },
             auto_select: false,
@@ -146,52 +128,14 @@ export const LoginPage: React.FC = () => {
       return;
     }
 
-    if (!window.google?.accounts?.oauth2) {
+    if (!window.google?.accounts?.id) {
       setGoogleStatusError('Google Sign-In library is loading. Please check your network or refresh.');
       return;
     }
 
     try {
       setIsGoogleSigningIn(true);
-      const tokenClient = window.google.accounts.oauth2.initTokenClient({
-        client_id: clientId,
-        scope: 'openid email profile',
-        prompt: 'select_account',
-        callback: async (tokenResponse: any) => {
-          if (tokenResponse.error) {
-            setIsGoogleSigningIn(false);
-            if (tokenResponse.error !== 'popup_closed_by_user') {
-              setGoogleStatusError(`Google Sign-In canceled or failed: ${tokenResponse.error}`);
-            }
-            return;
-          }
-
-          try {
-            const userinfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-              headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
-            });
-            if (!userinfoRes.ok) {
-              throw new Error('Failed to fetch account info from Google');
-            }
-            const profile = await userinfoRes.json();
-
-            await dispatch(
-              loginWithGoogle({
-                email: profile.email,
-                name: profile.name || profile.email.split('@')[0],
-                googleId: profile.sub,
-                avatarUrl: profile.picture,
-              })
-            ).unwrap();
-          } catch (err: any) {
-            setGoogleStatusError(err.message || 'Google authentication failed');
-          } finally {
-            setIsGoogleSigningIn(false);
-          }
-        },
-      });
-
-      tokenClient.requestAccessToken({ prompt: 'select_account' });
+      window.google.accounts.id.prompt();
     } catch (err: any) {
       setIsGoogleSigningIn(false);
       setGoogleStatusError(err.message || 'Could not launch Google Sign-In');

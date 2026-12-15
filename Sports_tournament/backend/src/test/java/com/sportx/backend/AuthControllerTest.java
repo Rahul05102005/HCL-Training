@@ -69,4 +69,52 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.data.accessToken").isNotEmpty())
                 .andExpect(jsonPath("$.data.user.username").value("newcoach2026"));
     }
+
+    @Test
+    void registrationCannotAssignAdministratorRole() throws Exception {
+        RegisterRequest request = RegisterRequest.builder()
+                .username("selfmadeadmin")
+                .email("selfmadeadmin@example.com")
+                .password("securePass123")
+                .fullName("Self Made Admin")
+                .role("ROLE_ADMIN")
+                .build();
+
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void malformedRegistrationReturnsBadRequest() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\": "))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("The request contains invalid or malformed data."));
+    }
+
+    @Test
+    void duplicateUsernameReturnsConflict() throws Exception {
+        RegisterRequest request = RegisterRequest.builder()
+                .username("admin")
+                .email("another-admin@example.com")
+                .password("securePass123")
+                .fullName("Duplicate Admin")
+                .role("ROLE_ORGANIZER")
+                .build();
+
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Username is already taken"));
+    }
+
+    @Test
+    void currentUserRequiresAuthentication() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/auth/me"))
+                .andExpect(status().isUnauthorized());
+    }
 }
