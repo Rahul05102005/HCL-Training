@@ -39,6 +39,7 @@
 
 [data-theme='light'] .bg-\[\#0a0f1d\],
 [data-theme='light'] .bg-\[\#0a0f1d\]\/90,
+[data-theme='light'] .bg-\[\#0a0f1d\]\/95,
 [data-theme='light'] .bg-slate-900,
 [data-theme='light'] .bg-slate-900\/40,
 [data-theme='light'] .bg-slate-900\/50,
@@ -198,6 +199,14 @@
 .neon-border {
   border: 1px solid rgba(34, 197, 94, 0.3);
   box-shadow: 0 0 15px rgba(34, 197, 94, 0.15);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Custom Scrollbar */
