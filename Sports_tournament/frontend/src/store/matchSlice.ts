@@ -28,15 +28,21 @@ const initialState: MatchState = {
 
 export const fetchTournamentMatches = createAsyncThunk(
   'matches/fetchByTournament',
-  async (query: number | { tournamentId: number; page?: number; size?: number; sort?: string; direction?: string }, { rejectWithValue }) => {
+  async (
+    query: number | { tournamentId: number; status?: string; page?: number; size?: number; sort?: string; direction?: string },
+    { rejectWithValue }
+  ) => {
     try {
       const options = typeof query === 'number' ? { tournamentId: query } : query;
-      const params = {
+      const params: Record<string, string | number> = {
         page: options.page ?? 0,
         size: options.size ?? 10,
         sort: options.sort ?? 'fixture.scheduledTime',
         direction: options.direction ?? 'asc',
       };
+      if (options.status && options.status !== 'ALL') {
+        params.status = options.status;
+      }
       const response = await api.get(`/tournaments/${options.tournamentId}/matches`, { params });
       return {
         matches: response.data.data as Match[],

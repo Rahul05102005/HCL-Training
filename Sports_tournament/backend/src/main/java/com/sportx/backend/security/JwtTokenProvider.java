@@ -25,7 +25,10 @@ public class JwtTokenProvider {
     private long refreshExpirationMs;
 
     private SecretKey getSigningKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(jwtSecret);
+        // Secrets generated with Node's base64url encoding may contain '-' or '_'.
+        // Accept both URL-safe and standard Base64 so local startup secrets work as configured.
+        boolean urlSafe = jwtSecret.indexOf('-') >= 0 || jwtSecret.indexOf('_') >= 0;
+        byte[] keyBytes = (urlSafe ? Decoders.BASE64URL : Decoders.BASE64).decode(jwtSecret);
         return Keys.hmacShaKeyFor(keyBytes);
     }
 

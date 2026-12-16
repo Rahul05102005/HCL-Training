@@ -73,18 +73,21 @@ CREATE INDEX idx_teams_tournament_created ON teams (tournament_id, created_at);
 -- Team deletion must not silently erase fixture and standings history.
 ALTER TABLE fixtures
     DROP FOREIGN KEY fk_fixtures_home_team,
-    DROP FOREIGN KEY fk_fixtures_away_team,
-    ADD CONSTRAINT fk_fixtures_home_team FOREIGN KEY (home_team_id)
+    DROP FOREIGN KEY fk_fixtures_away_team;
+ALTER TABLE fixtures
+    ADD CONSTRAINT fk_fixtures_home_team_restrict FOREIGN KEY (home_team_id)
         REFERENCES teams (id) ON DELETE RESTRICT,
-    ADD CONSTRAINT fk_fixtures_away_team FOREIGN KEY (away_team_id)
+    ADD CONSTRAINT fk_fixtures_away_team_restrict FOREIGN KEY (away_team_id)
         REFERENCES teams (id) ON DELETE RESTRICT;
 
 ALTER TABLE standings
-    DROP FOREIGN KEY fk_standings_team,
-    ADD CONSTRAINT fk_standings_team FOREIGN KEY (team_id)
+    DROP FOREIGN KEY fk_standings_team;
+ALTER TABLE standings
+    ADD CONSTRAINT fk_standings_team_restrict FOREIGN KEY (team_id)
         REFERENCES teams (id) ON DELETE RESTRICT;
 
 ALTER TABLE score_events
-    DROP FOREIGN KEY fk_score_events_team,
-    ADD CONSTRAINT fk_score_events_team FOREIGN KEY (team_id)
+    DROP FOREIGN KEY fk_score_events_team;
+ALTER TABLE score_events
+    ADD CONSTRAINT fk_score_events_team_restrict FOREIGN KEY (team_id)
         REFERENCES teams (id) ON DELETE RESTRICT;

@@ -34,15 +34,17 @@ public class MatchController {
     }
 
     @GetMapping("/tournaments/{tournamentId}/matches")
-    @Operation(summary = "List Tournament Matches", description = "Retrieve all scheduled, live, and completed matches for a tournament")
+    @Operation(summary = "List Tournament Matches", description = "Retrieve scheduled, live, and completed matches for a tournament with optional status filter")
     public ResponseEntity<ApiResponse<List<MatchResponseDto>>> getMatchesByTournament(
             @PathVariable Long tournamentId,
+            @Parameter(description = "Optional status filter: SCHEDULED, LIVE, HALF_TIME, COMPLETED, or ABANDONED")
+            @RequestParam(required = false) String status,
             @Parameter(description = "Zero-based page index") @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Page size (1–100)") @RequestParam(defaultValue = "20") int size,
             @Parameter(description = "Sort field: fixture.scheduledTime, matchStatus, or id")
             @RequestParam(defaultValue = "fixture.scheduledTime") String sort,
             @Parameter(description = "Sort direction: asc or desc") @RequestParam(defaultValue = "asc") String direction) {
-        var matches = matchService.getMatchesByTournament(tournamentId,
+        var matches = matchService.getMatchesByTournament(tournamentId, status,
                 PaginationSupport.request(page, size, sort, direction,
                         "fixture.scheduledTime", "matchStatus", "id"));
         return new ResponseEntity<>(ApiResponse.ok("Matches retrieved", matches.getContent()),

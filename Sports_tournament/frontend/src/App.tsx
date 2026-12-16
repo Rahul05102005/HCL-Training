@@ -30,7 +30,7 @@ export const App: React.FC = () => {
       {/* Content Body */}
       <main className="flex-1 pb-16">
         <Routes>
-          <Route path="/" element={<DashboardPage />} />
+          <Route path="/" element={<DashboardPage onOpenCreateTournament={() => setIsCreateModalOpen(true)} />} />
           <Route path="/matches" element={<MatchesPage />} />
           <Route path="/standings" element={<StandingsPage />} />
           <Route path="/teams" element={<TeamsPage />} />

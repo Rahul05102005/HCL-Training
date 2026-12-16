@@ -21,6 +21,14 @@ public interface MatchRepository extends JpaRepository<MatchEntity, Long> {
     @EntityGraph(attributePaths = {"fixture", "fixture.tournament", "fixture.homeTeam", "fixture.awayTeam", "fixture.venue", "fixture.referee"})
     Page<MatchEntity> findByTournamentId(@Param("tournamentId") Long tournamentId, Pageable pageable);
 
+    @Query("SELECT m FROM MatchEntity m WHERE m.fixture.tournament.id = :tournamentId AND m.matchStatus = :matchStatus")
+    @EntityGraph(attributePaths = {"fixture", "fixture.tournament", "fixture.homeTeam", "fixture.awayTeam", "fixture.venue", "fixture.referee"})
+    Page<MatchEntity> findByTournamentIdAndMatchStatus(
+            @Param("tournamentId") Long tournamentId,
+            @Param("matchStatus") String matchStatus,
+            Pageable pageable
+    );
+
     @Query("SELECT m FROM MatchEntity m WHERE m.matchStatus = 'LIVE'")
     @EntityGraph(attributePaths = {"fixture", "fixture.tournament", "fixture.homeTeam", "fixture.awayTeam", "fixture.venue", "fixture.referee"})
     List<MatchEntity> findLiveMatches();
