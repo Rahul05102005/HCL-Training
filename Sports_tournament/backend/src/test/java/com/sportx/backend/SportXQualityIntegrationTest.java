@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -272,5 +273,53 @@ class SportXQualityIntegrationTest {
                 .andExpect(jsonPath("$.components.schemas.PlayerCreateRequest").exists())
                 .andExpect(jsonPath("$.components.schemas.TournamentCreateRequest").exists())
                 .andExpect(jsonPath("$.components.schemas.StandingResponseDto").exists());
+    }
+
+    @Test
+    void playerSearchAndEligibilityFilteringWorkWithPagination() throws Exception {
+        mockMvc.perform(get("/api/v1/teams/1/players")
+                        .param("search", "Karthik")
+                        .param("eligible", "true")
+                        .param("page", "0")
+                        .param("size", "5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].fullName").value("Karthik Subramanian"))
+                .andExpect(header().string("X-Total-Elements", "1"));
+
+        mockMvc.perform(get("/api/v1/teams/1/players")
+                        .param("eligible", "false"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(0));
+    }
+
+    @Test
+    void corsAllowsLocalhostAnd127001OriginsAndRejectsUnknownOrigin() throws Exception {
+        mockMvc.perform(options("/api/v1/auth/login")
+                        .header("Origin", "http://localhost:5173")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+
+        mockMvc.perform(options("/api/v1/auth/login")
+                        .header("Origin", "http://127.0.0.1:5173")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://127.0.0.1:5173"));
+
+        mockMvc.perform(options("/api/v1/auth/login")
+                        .header("Origin", "https://evil.example.com")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void actuatorHealthIsAccessibleAndSensitiveActuatorEndpointsAreNotExposed() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+
+        mockMvc.perform(get("/actuator/env"))
+                .andExpect(status().isUnauthorized());
     }
 }

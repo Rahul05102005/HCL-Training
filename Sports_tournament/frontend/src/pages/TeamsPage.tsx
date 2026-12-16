@@ -4,7 +4,7 @@ import { RootState, AppDispatch } from '../store';
 import { fetchTournamentTeams } from '../store/tournamentSlice';
 import { Team, Player } from '../types';
 import api from '../api/client';
-import { Users, ShieldCheck, AlertCircle, Plus, UserPlus, X, CheckCircle2 } from 'lucide-react';
+import { Users, ShieldCheck, AlertCircle, Plus, UserPlus, X, CheckCircle2, Search, RefreshCw } from 'lucide-react';
 import { PaginationControls } from '../components/PaginationControls';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -31,11 +31,17 @@ type PlayerFormValues = z.infer<typeof playerSchema>;
 
 export const TeamsPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { currentTournament, teams, teamsCurrentPage, teamsTotalPages, teamsTotalCount } = useSelector((state: RootState) => state.tournaments);
+  const { currentTournament, teams, teamsCurrentPage, teamsTotalPages, teamsTotalCount, teamsLoading, teamsError } =
+    useSelector((state: RootState) => state.tournaments);
   const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
 
   const [selectedTeam, setSelectedTeam] = useState<Team | null>(null);
   const [squad, setSquad] = useState<Player[]>([]);
+  const [teamSearch, setTeamSearch] = useState('');
+  const [playerSearch, setPlayerSearch] = useState('');
+  const [playerEligibility, setPlayerEligibility] = useState<'ALL' | 'ELIGIBLE' | 'INELIGIBLE'>('ALL');
+  const [squadLoading, setSquadLoading] = useState(false);
+  const [squadError, setSquadError] = useState<string | null>(null);
   const [teamPage, setTeamPage] = useState(0);
   const [playerPage, setPlayerPage] = useState(0);
   const [playerTotalPages, setPlayerTotalPages] = useState(0);
@@ -55,22 +61,38 @@ export const TeamsPage: React.FC = () => {
     },
   });
 
+  const loadTeams = () => {
+    if (!currentTournament) return;
+    dispatch(
+      fetchTournamentTeams({
+        tournamentId: currentTournament.id,
+        search: teamSearch,
+        page: teamPage,
+        size: 6,
+      })
+    );
+  };
+
   useEffect(() => {
-    if (currentTournament) {
-      dispatch(fetchTournamentTeams({ tournamentId: currentTournament.id, page: teamPage, size: 6 }));
-    }
-  }, [currentTournament, dispatch, teamPage]);
+    loadTeams();
+  }, [currentTournament, dispatch, teamPage, teamSearch]);
 
   useEffect(() => {
     setSelectedTeam(null);
     setSquad([]);
     setTeamPage(0);
     setPlayerPage(0);
+    setTeamSearch('');
+    setPlayerSearch('');
+    setPlayerEligibility('ALL');
   }, [currentTournament?.id]);
 
   useEffect(() => {
-    if (teams.length > 0 && !selectedTeam) {
+    if (teams.length > 0 && (!selectedTeam || !teams.some((t) => t.id === selectedTeam.id))) {
       handleSelectTeam(teams[0]);
+    } else if (teams.length === 0) {
+      setSelectedTeam(null);
+      setSquad([]);
     }
   }, [teams]);
 
@@ -79,19 +101,43 @@ export const TeamsPage: React.FC = () => {
     setPlayerPage(0);
   };
 
-  useEffect(() => {
+  const loadPlayers = async () => {
     if (!selectedTeam) {
       setSquad([]);
       return;
     }
-    api.get(`/teams/${selectedTeam.id}/players`, {
-      params: { page: playerPage, size: 10, sort: 'jerseyNumber', direction: 'asc' },
-    }).then((res) => {
+    try {
+      setSquadLoading(true);
+      setSquadError(null);
+      const params: Record<string, string | number | boolean> = {
+        page: playerPage,
+        size: 10,
+        sort: 'jerseyNumber',
+        direction: 'asc',
+      };
+      if (playerSearch.trim()) {
+        params.search = playerSearch.trim();
+      }
+      if (playerEligibility === 'ELIGIBLE') {
+        params.eligible = true;
+      } else if (playerEligibility === 'INELIGIBLE') {
+        params.eligible = false;
+      }
+      const res = await api.get(`/teams/${selectedTeam.id}/players`, { params });
       setSquad(res.data.data || []);
       setPlayerTotalPages(Number(res.headers['x-total-pages'] || 0));
       setPlayerTotalCount(Number(res.headers['x-total-elements'] || res.data.data?.length || 0));
-    }).catch(() => setSquad([]));
-  }, [selectedTeam, playerPage]);
+    } catch (err: any) {
+      setSquad([]);
+      setSquadError(err.response?.data?.message || err.message || 'Failed to load squad roster.');
+    } finally {
+      setSquadLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadPlayers();
+  }, [selectedTeam, playerPage, playerSearch, playerEligibility]);
 
   const handleRegisterTeam = async (values: TeamFormValues) => {
     if (!currentTournament) return;
@@ -100,7 +146,7 @@ export const TeamsPage: React.FC = () => {
         ...values,
         tournamentId: currentTournament.id,
       });
-      dispatch(fetchTournamentTeams({ tournamentId: currentTournament.id, page: teamPage, size: 6 }));
+      loadTeams();
       setIsTeamModalOpen(false);
       teamForm.reset();
       setStatusMessage('Team registered successfully!');
@@ -113,13 +159,8 @@ export const TeamsPage: React.FC = () => {
     if (!selectedTeam) return;
     try {
       await api.post(`/teams/${selectedTeam.id}/players`, values);
-      const roster = await api.get(`/teams/${selectedTeam.id}/players`, {
-        params: { page: playerPage, size: 10, sort: 'jerseyNumber', direction: 'asc' },
-      });
-      setSquad(roster.data.data || []);
-      setPlayerTotalPages(Number(roster.headers['x-total-pages'] || 0));
-      setPlayerTotalCount(Number(roster.headers['x-total-elements'] || roster.data.data?.length || 0));
-      if (currentTournament) dispatch(fetchTournamentTeams({ tournamentId: currentTournament.id, page: teamPage, size: 6 }));
+      await loadPlayers();
+      loadTeams();
       setIsPlayerModalOpen(false);
       playerForm.reset();
       setStatusMessage('Player added to squad!');
@@ -165,15 +206,78 @@ export const TeamsPage: React.FC = () => {
         </div>
       )}
 
+      {(teamsError || squadError) && (
+        <div
+          role="alert"
+          className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <span>{teamsError || squadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (teamsError) loadTeams();
+              if (squadError) loadPlayers();
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-200 transition-colors"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* 2-Column Layout: Team List & Squad Details */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Team List Column */}
         <div className="space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono">
-            Participating Teams ({teamsTotalCount})
-          </h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono">
+              Participating Teams ({teamsTotalCount})
+            </h3>
+          </div>
+
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+            <input
+              type="text"
+              aria-label="Search teams"
+              placeholder="Search team, code, or college..."
+              value={teamSearch}
+              onChange={(e) => {
+                setTeamSearch(e.target.value);
+                setTeamPage(0);
+              }}
+              className="w-full bg-slate-900/80 border border-slate-700 rounded-xl pl-8 pr-8 py-2 text-xs text-white focus:outline-none focus:border-brand-500"
+            />
+            {teamSearch && (
+              <button
+                type="button"
+                aria-label="Clear team search"
+                onClick={() => {
+                  setTeamSearch('');
+                  setTeamPage(0);
+                }}
+                className="absolute right-2.5 top-2 text-slate-400 hover:text-white"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
           <div className="space-y-2">
-            {teams.map((t) => {
+            {teamsLoading ? (
+              <div className="p-6 rounded-xl bg-slate-900/50 border border-slate-800 text-center text-xs text-slate-400">
+                Loading teams...
+              </div>
+            ) : teams.length === 0 ? (
+              <div className="p-6 rounded-xl bg-slate-900/50 border border-slate-800 text-center text-xs text-slate-400">
+                {teamSearch ? `No teams matched "${teamSearch}".` : 'No teams registered in this tournament yet.'}
+              </div>
+            ) : (
+              teams.map((t) => {
               const isSelected = selectedTeam?.id === t.id;
               return (
                 <div
@@ -223,7 +327,7 @@ export const TeamsPage: React.FC = () => {
                   </div>
                 </div>
               );
-            })}
+            }))}
           </div>
           <PaginationControls page={teamsCurrentPage} totalPages={teamsTotalPages} totalItems={teamsTotalCount}
             onPageChange={setTeamPage} />
@@ -259,9 +363,41 @@ export const TeamsPage: React.FC = () => {
 
               {/* Player Roster Table */}
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono mb-4">
-                  Official Squad Roster ({squad.length} Athletes)
-                </h3>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-mono">
+                    Official Squad Roster ({playerTotalCount} Athletes)
+                  </h3>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
+                      <input
+                        type="text"
+                        aria-label="Search players"
+                        placeholder="Search player or roll no..."
+                        value={playerSearch}
+                        onChange={(e) => {
+                          setPlayerSearch(e.target.value);
+                          setPlayerPage(0);
+                        }}
+                        className="bg-slate-900/80 border border-slate-700 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-brand-500 w-44"
+                      />
+                    </div>
+                    <select
+                      aria-label="Filter player eligibility"
+                      value={playerEligibility}
+                      onChange={(e) => {
+                        setPlayerEligibility(e.target.value as 'ALL' | 'ELIGIBLE' | 'INELIGIBLE');
+                        setPlayerPage(0);
+                      }}
+                      className="bg-slate-900/80 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-brand-500"
+                    >
+                      <option value="ALL">All Athletes</option>
+                      <option value="ELIGIBLE">Eligible Only</option>
+                      <option value="INELIGIBLE">Ineligible Only</option>
+                    </select>
+                  </div>
+                </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
@@ -275,7 +411,13 @@ export const TeamsPage: React.FC = () => {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/60 font-medium">
-                      {squad.length > 0 ? (
+                      {squadLoading ? (
+                        <tr>
+                          <td colSpan={5} className="py-8 text-center text-slate-400">
+                            Loading squad roster...
+                          </td>
+                        </tr>
+                      ) : squad.length > 0 ? (
                         squad.map((p) => (
                           <tr key={p.id} className="hover:bg-slate-800/30 transition-colors">
                             <td className="py-3 px-3 text-center font-mono font-bold text-brand-400">
@@ -295,9 +437,22 @@ export const TeamsPage: React.FC = () => {
                             <td className="py-3 px-3 text-slate-300">{p.position}</td>
                             <td className="py-3 px-3 font-mono text-slate-400">{p.studentRollNo}</td>
                             <td className="py-3 px-3 text-center">
-                              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400">
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                Eligible
+                              <span
+                                className={`inline-flex items-center gap-1 text-[11px] ${
+                                  p.isEligible ? 'text-emerald-400' : 'text-amber-400'
+                                }`}
+                              >
+                                {p.isEligible ? (
+                                  <>
+                                    <CheckCircle2 className="w-3.5 h-3.5" />
+                                    Eligible
+                                  </>
+                                ) : (
+                                  <>
+                                    <AlertCircle className="w-3.5 h-3.5" />
+                                    Ineligible
+                                  </>
+                                )}
                               </span>
                             </td>
                           </tr>

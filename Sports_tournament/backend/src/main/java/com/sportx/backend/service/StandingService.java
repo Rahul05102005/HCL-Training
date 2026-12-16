@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
@@ -19,6 +18,7 @@ import java.util.stream.Collectors;
 public class StandingService {
 
     private final StandingRepository standingRepository;
+    private final StandingResponseMapper standingResponseMapper;
 
     @Transactional(readOnly = true)
     public List<StandingResponseDto> getStandingsByTournament(Long tournamentId) {
@@ -26,24 +26,7 @@ public class StandingService {
         AtomicInteger rankCounter = new AtomicInteger(1);
 
         return standings.stream()
-                .map(s -> StandingResponseDto.builder()
-                        .id(s.getId())
-                        .tournamentId(s.getTournament().getId())
-                        .teamId(s.getTeam().getId())
-                        .teamName(s.getTeam().getName())
-                        .shortName(s.getTeam().getShortName())
-                        .collegeName(s.getTeam().getCollegeName())
-                        .played(s.getPlayed())
-                        .won(s.getWon())
-                        .drawn(s.getDrawn())
-                        .lost(s.getLost())
-                        .scoreFor(s.getScoreFor())
-                        .scoreAgainst(s.getScoreAgainst())
-                        .goalDifference(s.getGoalDifference())
-                        .points(s.getPoints())
-                        .formGuide(s.getRecentFormGuide())
-                        .rank(rankCounter.getAndIncrement())
-                        .build())
+                .map(standing -> standingResponseMapper.toResponse(standing, rankCounter.getAndIncrement()))
                 .collect(Collectors.toList());
     }
 
@@ -98,5 +81,4 @@ public class StandingService {
         standingRepository.save(homeStanding);
         standingRepository.save(awayStanding);
     }
-
 }

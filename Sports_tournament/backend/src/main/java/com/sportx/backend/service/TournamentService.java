@@ -33,6 +33,7 @@ public class TournamentService {
     private final FixtureGenerationService fixtureGenerationService;
     private final TournamentPulseService tournamentPulseService;
     private final StandingRepository standingRepository;
+    private final TournamentResponseMapper tournamentResponseMapper;
 
     @Transactional
     public TournamentResponseDto createTournament(TournamentCreateRequest request, Authentication authentication) {
@@ -214,27 +215,11 @@ public class TournamentService {
     }
 
     private TournamentResponseDto mapToTournamentResponseDto(TournamentEntity t) {
-        return mapToTournamentResponseDto(t, teamRepository.countByTournamentId(t.getId()));
+        return tournamentResponseMapper.toResponse(t, teamRepository.countByTournamentId(t.getId()));
     }
 
     private TournamentResponseDto mapToTournamentResponseDto(TournamentEntity t, long currentTeamsCount) {
-        return TournamentResponseDto.builder()
-                .id(t.getId())
-                .name(t.getName())
-                .sportId(t.getSport().getId())
-                .sportName(t.getSport().getName())
-                .organizerId(t.getOrganizer().getId())
-                .organizerName(t.getOrganizer().getFullName())
-                .format(t.getFormat())
-                .startDate(t.getStartDate())
-                .endDate(t.getEndDate())
-                .status(t.getStatus())
-                .minTeams(t.getMinTeams())
-                .maxTeams(t.getMaxTeams())
-                .currentTeamsCount(Math.toIntExact(currentTeamsCount))
-                .description(t.getDescription())
-                .createdAt(t.getCreatedAt())
-                .build();
+        return tournamentResponseMapper.toResponse(t, currentTeamsCount);
     }
 
     private Map<Long, Long> loadTeamCounts(List<Long> tournamentIds) {

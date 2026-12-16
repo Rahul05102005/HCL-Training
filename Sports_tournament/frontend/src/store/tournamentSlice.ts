@@ -11,7 +11,9 @@ interface TournamentState {
   teamsTotalPages: number;
   teamsTotalCount: number;
   isLoading: boolean;
+  teamsLoading: boolean;
   error: string | null;
+  teamsError: string | null;
 }
 
 const initialState: TournamentState = {
@@ -23,7 +25,9 @@ const initialState: TournamentState = {
   teamsTotalPages: 0,
   teamsTotalCount: 0,
   isLoading: false,
+  teamsLoading: false,
   error: null,
+  teamsError: null,
 };
 
 export const fetchTournaments = createAsyncThunk(
@@ -64,15 +68,21 @@ export const fetchTournamentPulse = createAsyncThunk(
 
 export const fetchTournamentTeams = createAsyncThunk(
   'tournaments/fetchTeams',
-  async (query: number | { tournamentId: number; page?: number; size?: number; sort?: string; direction?: string }, { rejectWithValue }) => {
+  async (
+    query: number | { tournamentId: number; search?: string; page?: number; size?: number; sort?: string; direction?: string },
+    { rejectWithValue }
+  ) => {
     try {
       const options = typeof query === 'number' ? { tournamentId: query } : query;
-      const params = {
+      const params: Record<string, string | number> = {
         page: options.page ?? 0,
         size: options.size ?? 6,
         sort: options.sort ?? 'name',
         direction: options.direction ?? 'asc',
       };
+      if (options.search && options.search.trim() !== '') {
+        params.search = options.search.trim();
+      }
       const response = await api.get(`/tournaments/${options.tournamentId}/teams`, { params });
       return {
         teams: response.data.data as Team[],
@@ -110,26 +120,45 @@ const tournamentSlice = createSlice({
     builder
       .addCase(fetchTournaments.pending, (state) => {
         state.isLoading = true;
+        state.error = null;
       })
       .addCase(fetchTournaments.fulfilled, (state, action: PayloadAction<Tournament[]>) => {
         state.isLoading = false;
+        state.error = null;
         state.tournaments = action.payload;
         if (!state.currentTournament && action.payload.length > 0) {
           state.currentTournament = action.payload[0];
+        } else if (state.currentTournament) {
+          const updated = action.payload.find((t) => t.id === state.currentTournament?.id);
+          if (updated) state.currentTournament = updated;
         }
       })
       .addCase(fetchTournaments.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload as string;
+        state.error = (action.payload as string) || 'Failed to load tournaments';
       })
       .addCase(fetchTournamentPulse.fulfilled, (state, action: PayloadAction<TournamentPulse>) => {
         state.pulse = action.payload;
+        state.error = null;
+      })
+      .addCase(fetchTournamentPulse.rejected, (state, action) => {
+        state.error = (action.payload as string) || 'Failed to load tournament pulse';
+      })
+      .addCase(fetchTournamentTeams.pending, (state) => {
+        state.teamsLoading = true;
+        state.teamsError = null;
       })
       .addCase(fetchTournamentTeams.fulfilled, (state, action) => {
+        state.teamsLoading = false;
+        state.teamsError = null;
         state.teams = action.payload.teams;
         state.teamsCurrentPage = action.payload.page;
         state.teamsTotalPages = action.payload.totalPages;
         state.teamsTotalCount = action.payload.totalCount;
+      })
+      .addCase(fetchTournamentTeams.rejected, (state, action) => {
+        state.teamsLoading = false;
+        state.teamsError = (action.payload as string) || 'Failed to load teams';
       })
       .addCase(createTournament.fulfilled, (state, action: PayloadAction<Tournament>) => {
         state.tournaments.unshift(action.payload);

@@ -1,0 +1,6 @@
+target
+.m2
+.maven-home
+*.log
+.env
+.env.*
