@@ -2,6 +2,16 @@
 
 I practised turning everyday tasks into resource-based HTTP requests. The [school library design](SAMPLE_API_DESIGN.md) is a small example. The [SportX design](REST_API_DESIGN.md) applies the same ideas to the tournament project.
 
+## Run the Java example
+
+With the SportX backend running, use Java 21 to run the example from the repository root. It sends a GET request to the existing tournaments endpoint and prints the status and JSON response.
+
+```powershell
+java Daily_Tasks/day27/RestApiExample.java
+```
+
+If SportX uses another port, pass its base URL after the file path.
+
 ## HTTP methods
 
 | Method | When to use it | Example |
