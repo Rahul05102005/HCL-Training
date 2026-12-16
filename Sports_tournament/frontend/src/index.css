@@ -29,8 +29,8 @@
   box-shadow: 0 0 25px rgba(56, 189, 248, 0.08);
 }
 
-/* Existing screens use slate utilities for their dark surfaces. Remap those
-   utilities in light mode so every page and modal follows the same palette. */
+/* Light theme surface & contrast overrides so every panel, gradient hero, badge,
+   button, and form control stays crisp and readable in both light and dark modes. */
 [data-theme='light'] body,
 [data-theme='light'] #root > .min-h-screen {
   background-color: #f1f5f9 !important;
@@ -39,12 +39,11 @@
 
 [data-theme='light'] .bg-\[\#0a0f1d\],
 [data-theme='light'] .bg-\[\#0a0f1d\]\/90,
-[data-theme='light'] .bg-slate-950,
-[data-theme='light'] .bg-slate-950\/60,
-[data-theme='light'] .bg-slate-950\/70,
 [data-theme='light'] .bg-slate-900,
 [data-theme='light'] .bg-slate-900\/40,
+[data-theme='light'] .bg-slate-900\/50,
 [data-theme='light'] .bg-slate-900\/60,
+[data-theme='light'] .bg-slate-900\/70,
 [data-theme='light'] .bg-slate-900\/80,
 [data-theme='light'] .bg-slate-900\/90,
 [data-theme='light'] .bg-slate-800,
@@ -54,29 +53,101 @@
 [data-theme='light'] .bg-slate-800\/60,
 [data-theme='light'] .bg-slate-800\/80,
 [data-theme='light'] .bg-slate-750 {
-  background-color: #fff !important;
+  background-color: #ffffff !important;
 }
+
+[data-theme='light'] .bg-slate-950,
+[data-theme='light'] .bg-slate-950\/60,
+[data-theme='light'] .bg-slate-950\/70 {
+  background-color: #f8fafc !important;
+}
+
 [data-theme='light'] .bg-slate-700 { background-color: #e2e8f0 !important; }
-[data-theme='light'] .bg-slate-100 { background-color: #fff !important; }
+[data-theme='light'] .hover\:bg-slate-700:hover,
+[data-theme='light'] .hover\:bg-slate-800:hover {
+  background-color: #e2e8f0 !important;
+}
+[data-theme='light'] .bg-slate-100 { background-color: #ffffff !important; }
 
 [data-theme='light'] .bg-black\/70,
 [data-theme='light'] .bg-black\/75 {
   background-color: rgb(15 23 42 / 45%) !important;
 }
 
-[data-theme='light'] .bg-emerald-950\/40 { background-color: rgb(220 252 231 / 75%) !important; }
-[data-theme='light'] .text-white,
-[data-theme='light'] .text-slate-100,
-[data-theme='light'] .text-slate-200,
-[data-theme='light'] .text-slate-300,
-[data-theme='light'] .text-slate-400,
-[data-theme='light'] .text-slate-500,
-[data-theme='light'] .text-slate-600 {
-  color: #334155 !important;
+[data-theme='light'] .bg-emerald-950\/40 { background-color: rgb(220 252 231 / 85%) !important; }
+
+/* Remap dark-gradient hero panels and live match cards to light high-contrast gradients */
+[data-theme='light'] .from-slate-900 {
+  background-image: linear-gradient(135deg, #ffffff 0%, #f0fdf4 55%, #f8fafc 100%) !important;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 8%) !important;
+}
+[data-theme='light'] .from-slate-900.border-indigo-500\/30 {
+  background-image: linear-gradient(135deg, #ffffff 0%, #eef2ff 55%, #f8fafc 100%) !important;
+}
+[data-theme='light'] .from-slate-900.border-sky-500\/30 {
+  background-image: linear-gradient(135deg, #ffffff 0%, #e0f2fe 55%, #f8fafc 100%) !important;
+}
+[data-theme='light'] .from-slate-900.border-amber-500\/30 {
+  background-image: linear-gradient(135deg, #ffffff 0%, #fef3c7 55%, #f8fafc 100%) !important;
+}
+[data-theme='light'] .from-slate-900.border-emerald-500\/30 {
+  background-image: linear-gradient(135deg, #ffffff 0%, #d1fae5 55%, #f8fafc 100%) !important;
 }
 
+/* Primary, secondary, and muted text hierarchy in light mode */
+[data-theme='light'] .text-white,
+[data-theme='light'] .text-slate-100,
+[data-theme='light'] .hover\:text-white:hover {
+  color: #0f172a !important;
+}
+[data-theme='light'] .text-slate-200,
+[data-theme='light'] .text-slate-300 {
+  color: #1e293b !important;
+}
+[data-theme='light'] .text-slate-400 {
+  color: #475569 !important;
+}
+[data-theme='light'] .text-slate-500,
+[data-theme='light'] .text-slate-600 {
+  color: #64748b !important;
+}
 [data-theme='light'] .text-slate-800,
-[data-theme='light'] .text-black { color: #0f172a !important; }
+[data-theme='light'] .text-black {
+  color: #0f172a !important;
+}
+
+/* High-contrast accent text shades on light backgrounds */
+[data-theme='light'] .text-brand-300,
+[data-theme='light'] .text-brand-400 {
+  color: #15803d !important;
+}
+[data-theme='light'] .text-emerald-200,
+[data-theme='light'] .text-emerald-300,
+[data-theme='light'] .text-emerald-400 {
+  color: #047857 !important;
+}
+[data-theme='light'] .text-sky-200,
+[data-theme='light'] .text-sky-300,
+[data-theme='light'] .text-sky-400 {
+  color: #0369a1 !important;
+}
+[data-theme='light'] .text-indigo-200,
+[data-theme='light'] .text-indigo-300,
+[data-theme='light'] .text-indigo-400 {
+  color: #4338ca !important;
+}
+[data-theme='light'] .text-amber-200,
+[data-theme='light'] .text-amber-300,
+[data-theme='light'] .text-amber-400 {
+  color: #b45309 !important;
+}
+[data-theme='light'] .text-red-300,
+[data-theme='light'] .text-red-400 {
+  color: #b91c1c !important;
+}
+[data-theme='light'] .text-purple-400 {
+  color: #6d28d9 !important;
+}
 
 [data-theme='light'] .border-slate-200,
 [data-theme='light'] .border-slate-700,
@@ -91,7 +162,7 @@
 
 [data-theme='light'] .glass-panel,
 [data-theme='light'] .glass-panel-glow {
-  background: rgb(255 255 255 / 92%) !important;
+  background: rgb(255 255 255 / 95%) !important;
   border-color: #cbd5e1 !important;
   box-shadow: 0 12px 32px rgb(15 23 42 / 8%);
 }
@@ -99,21 +170,29 @@
 [data-theme='light'] input:not([type='checkbox']),
 [data-theme='light'] textarea,
 [data-theme='light'] select {
-  background-color: #fff !important;
+  background-color: #ffffff !important;
   color: #0f172a !important;
   border-color: #cbd5e1 !important;
 }
 
-[data-theme='light'] option { background-color: #fff; color: #0f172a; }
+[data-theme='light'] option { background-color: #ffffff; color: #0f172a; }
 [data-theme='light'] .bg-gradient-to-r.bg-clip-text {
   background-image: linear-gradient(to right, #0f172a, #334155, #64748b) !important;
 }
+
+/* Keep crisp white text on solid colored action buttons & brand badges */
 [data-theme='light'] .bg-brand-500.text-white,
 [data-theme='light'] .bg-brand-600.text-white,
 [data-theme='light'] .bg-emerald-500.text-white,
 [data-theme='light'] .bg-emerald-600.text-white,
+[data-theme='light'] .bg-indigo-500.text-white,
+[data-theme='light'] .bg-indigo-600.text-white,
+[data-theme='light'] .bg-sky-500.text-white,
+[data-theme='light'] .bg-sky-600.text-white,
+[data-theme='light'] .bg-gradient-to-r.from-sky-500.text-white,
+[data-theme='light'] .bg-gradient-to-r.from-brand-500.text-white,
 [data-theme='light'] .bg-gradient-to-tr .text-white {
-  color: #fff !important;
+  color: #ffffff !important;
 }
 
 .neon-border {
