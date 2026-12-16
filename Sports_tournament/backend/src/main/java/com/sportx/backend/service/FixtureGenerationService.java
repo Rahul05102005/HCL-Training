@@ -7,6 +7,7 @@ import com.sportx.backend.entity.TeamEntity;
 import com.sportx.backend.entity.TournamentEntity;
 import com.sportx.backend.entity.VenueEntity;
 import com.sportx.backend.exception.BadRequestException;
+import com.sportx.backend.exception.ConflictException;
 import com.sportx.backend.exception.ResourceNotFoundException;
 import com.sportx.backend.repository.FixtureRepository;
 import com.sportx.backend.repository.MatchRepository;
@@ -36,6 +37,9 @@ public class FixtureGenerationService {
     public List<MatchResponseDto> generate(Long tournamentId) {
         TournamentEntity tournament = tournamentRepository.findById(tournamentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Tournament not found: " + tournamentId));
+        if (fixtureRepository.existsByTournamentId(tournamentId)) {
+            throw new ConflictException("Fixtures have already been generated for this tournament");
+        }
         List<TeamEntity> teams = teamRepository.findApprovedTeamsByTournamentId(tournamentId);
         if (teams.size() < 2) {
             throw new BadRequestException("At least two approved teams are required to generate fixtures");

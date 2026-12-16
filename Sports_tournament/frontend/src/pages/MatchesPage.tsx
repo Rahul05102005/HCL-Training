@@ -27,10 +27,21 @@ export const MatchesPage: React.FC = () => {
   const [matchEventsTotalCount, setMatchEventsTotalCount] = useState(0);
 
   useEffect(() => {
+    setMatchPage(0);
+  }, [currentTournament?.id, statusFilter]);
+
+  useEffect(() => {
     if (currentTournament) {
-      dispatch(fetchTournamentMatches({ tournamentId: currentTournament.id, page: matchPage, size: 10 }));
+      dispatch(
+        fetchTournamentMatches({
+          tournamentId: currentTournament.id,
+          status: statusFilter,
+          page: matchPage,
+          size: 10,
+        })
+      );
     }
-  }, [currentTournament, dispatch, matchPage]);
+  }, [currentTournament, statusFilter, dispatch, matchPage]);
 
   const handleOpenScoreModal = async (match: Match) => {
     setActiveScoreMatch(match);
@@ -69,14 +80,18 @@ export const MatchesPage: React.FC = () => {
 
   const refreshMatches = () => {
     if (currentTournament) {
-      dispatch(fetchTournamentMatches({ tournamentId: currentTournament.id, page: matchPage, size: 10 }));
+      dispatch(
+        fetchTournamentMatches({
+          tournamentId: currentTournament.id,
+          status: statusFilter,
+          page: matchPage,
+          size: 10,
+        })
+      );
     }
   };
 
-  const filteredMatches = matches.filter((m) => {
-    if (statusFilter === 'ALL') return true;
-    return m.matchStatus === statusFilter;
-  });
+  const filteredMatches = matches;
 
   const isRefereeOrAdmin =
     isAuthenticated && (user?.role === 'ROLE_ADMIN' || user?.role === 'ROLE_ORGANIZER' || user?.role === 'ROLE_REFEREE');

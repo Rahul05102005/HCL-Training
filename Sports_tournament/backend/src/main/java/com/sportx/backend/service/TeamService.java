@@ -62,7 +62,14 @@ public class TeamService {
 
     @Transactional(readOnly = true)
     public Page<TeamResponseDto> getTeamsByTournament(Long tournamentId, Pageable pageable) {
-        Page<TeamEntity> teams = teamRepository.findByTournamentId(tournamentId, pageable);
+        return getTeamsByTournament(tournamentId, null, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<TeamResponseDto> getTeamsByTournament(Long tournamentId, String search, Pageable pageable) {
+        Page<TeamEntity> teams = (search != null && !search.isBlank())
+                ? teamRepository.searchByTournamentId(tournamentId, search.trim(), pageable)
+                : teamRepository.findByTournamentId(tournamentId, pageable);
         List<Long> teamIds = teams.getContent().stream().map(TeamEntity::getId).toList();
         List<TeamPlayerCountProjection> counts = teamIds.isEmpty()
                 ? List.of()

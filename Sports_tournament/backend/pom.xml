@@ -78,11 +78,11 @@
             <version>${springdoc.version}</version>
         </dependency>
 
-        <!-- H2 Database for Development & Automated Testing -->
+        <!-- H2 is restricted to automated tests; local and production runtime use MySQL only. -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <scope>runtime</scope>
+            <scope>test</scope>
         </dependency>
 
         <!-- MySQL Connector for Production -->

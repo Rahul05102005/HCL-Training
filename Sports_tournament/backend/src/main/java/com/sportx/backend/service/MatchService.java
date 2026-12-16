@@ -14,7 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -88,6 +90,11 @@ public class MatchService {
             if (!"ROLE_REFEREE".equals(referee.getRole().getName())) {
                 throw new BadRequestException("The selected user does not have the referee role");
             }
+            LocalDateTime refStart = request.getScheduledTime().minusHours(2);
+            LocalDateTime refEnd = request.getScheduledTime().plusHours(2);
+            if (!fixtureRepository.findRefereeConflicts(referee.getId(), refStart, refEnd).isEmpty()) {
+                throw new ConflictException("Referee conflict: " + referee.getFullName() + " is already assigned within 2 hours of this slot.");
+            }
         }
 
         FixtureEntity fixture = FixtureEntity.builder()
@@ -117,13 +124,30 @@ public class MatchService {
 
     @Transactional(readOnly = true)
     public Page<MatchResponseDto> getMatchesByTournament(Long tournamentId, Pageable pageable) {
-        return matchRepository.findByTournamentId(tournamentId, pageable).map(responseMapper::toMatchResponse);
+        return getMatchesByTournament(tournamentId, null, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<MatchResponseDto> getMatchesByTournament(Long tournamentId, String status, Pageable pageable) {
+        if (status == null || status.isBlank() || "ALL".equalsIgnoreCase(status.trim())) {
+            return matchRepository.findByTournamentId(tournamentId, pageable).map(responseMapper::toMatchResponse);
+        }
+        String normalizedStatus = status.trim().toUpperCase(Locale.ROOT);
+        if (!Set.of("SCHEDULED", "LIVE", "HALF_TIME", "COMPLETED", "ABANDONED").contains(normalizedStatus)) {
+            throw new BadRequestException("Unsupported match status filter: " + status);
+        }
+        return matchRepository.findByTournamentIdAndMatchStatus(tournamentId, normalizedStatus, pageable)
+                .map(responseMapper::toMatchResponse);
     }
 
     @Transactional(readOnly = true)
     public MatchResponseDto getMatchById(Long matchId) {
         MatchEntity match = matchRepository.findById(matchId)
                 .orElseThrow(() -> new ResourceNotFoundException("Match not found: " + matchId));
+
+        if ("COMPLETED".equals(match.getMatchStatus()) || "ABANDONED".equals(match.getMatchStatus())) {
+            throw new BadRequestException("Cannot record score events for a " + match.getMatchStatus().toLowerCase(Locale.ROOT) + " match");
+        }
         return responseMapper.toMatchResponse(match);
     }
 
@@ -143,6 +167,10 @@ public class MatchService {
     public ScoreEventResponseDto addScoreEvent(Long matchId, ScoreEventRequest request) {
         MatchEntity match = matchRepository.findById(matchId)
                 .orElseThrow(() -> new ResourceNotFoundException("Match not found: " + matchId));
+
+        if ("COMPLETED".equals(match.getMatchStatus()) || "ABANDONED".equals(match.getMatchStatus())) {
+            throw new BadRequestException("Cannot record score events for a " + match.getMatchStatus().toLowerCase(Locale.ROOT) + " match");
+        }
 
         TeamEntity team = teamRepository.findById(request.getTeamId())
                 .orElseThrow(() -> new ResourceNotFoundException("Team not found: " + request.getTeamId()));
@@ -204,6 +232,10 @@ public class MatchService {
     public MatchResponseDto finalizeMatch(Long matchId, FinalizeMatchRequest request) {
         MatchEntity match = matchRepository.findById(matchId)
                 .orElseThrow(() -> new ResourceNotFoundException("Match not found: " + matchId));
+
+        if ("COMPLETED".equals(match.getMatchStatus()) || "ABANDONED".equals(match.getMatchStatus())) {
+            throw new BadRequestException("Cannot record score events for a " + match.getMatchStatus().toLowerCase(Locale.ROOT) + " match");
+        }
 
         if ("COMPLETED".equals(match.getMatchStatus())) {
             throw new BadRequestException("Match is already finalized and completed");

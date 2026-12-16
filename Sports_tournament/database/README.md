@@ -2,7 +2,7 @@
 
 ## Database and schema management
 
-The backend now uses **MySQL 8** and the database **`sportx_db`**. Flyway is the only schema manager used by the Spring Boot application. Its canonical migration is `backend/src/main/resources/db/migration/V1__create_sportx_schema.sql`; Hibernate is set to `validate`, so it checks entity mappings without creating, altering, dropping, or recreating tables.
+The backend now uses **MySQL 8** and the database **`sportx_db`**. Flyway is the only schema manager used by the Spring Boot application. Its versioned migrations live in `backend/src/main/resources/db/migration/` (`V1__create_sportx_schema.sql`, `V2__normalize_standings_and_query_indexes.sql`, and `V3__align_standing_form_result_column.sql`); Hibernate is set to `validate`, so it checks entity mappings without creating, altering, dropping, or recreating tables.
 
 The application schema follows the backend entities. It includes the entities actually used by JPA: roles, users, sports, tournaments, teams, players, venues, fixtures, matches, score events, standings, and announcements. There is no separate referee table: referees are users with the referee role. There is no separate registration table: a team is registered to a tournament through `teams.tournament_id`. Notifications and referee assignments are not JPA entities in this application and are not created by the migration.
 
@@ -35,27 +35,22 @@ Indexes cover common repository lookups: teams by tournament and registration st
 
 ## Setup
 
-1. Install MySQL Server 8.0.16 or later and create the database using an account with permission to create databases:
+1. Install MySQL Server 8.0.16 or later and ensure its Windows service is running. The application database is `sportx_db` on `localhost:3306`.
 
    ```sql
-   CREATE DATABASE sportx_db CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+   CREATE DATABASE IF NOT EXISTS sportx_db CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
    ```
 
-   Or run `database/create-database.sql`. It uses `IF NOT EXISTS` and does not drop an existing database.
+   The statement preserves an existing database. Do not run destructive reset scripts against an existing SportX database.
 
-2. Copy `Sports_tournament/.env.example` to `.env` and set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. `.env` is ignored by Git. Spring Boot does not load `.env` files automatically; export the values in the shell that launches Maven. For PowerShell:
+2. Create a local application account named `sportx_user` with privileges scoped to `sportx_db`. Store the connection settings outside the OneDrive project folder at `%LOCALAPPDATA%\SportX\sportx.env`. The expected keys are documented in `Sports_tournament/.env.example`; the startup helper reads the private file into the backend process. Spring Boot itself does not load `.env` files automatically.
 
-   ```powershell
-   $env:DB_URL = 'jdbc:mysql://localhost:3306/sportx_db?serverTimezone=UTC'
-   $env:DB_USERNAME = '<your-mysql-user>'
-   $env:DB_PASSWORD = '<your-mysql-password>'
-   $env:SPORTX_JWT_SECRET = '<a-random-secret-of-at-least-32-bytes>'
-   ```
+   Use a generated JWT secret of at least 32 bytes and do not commit the private environment file.
 
-3. Start the backend from `Sports_tournament/backend`:
+3. Start the complete project from `Sports_tournament`:
 
    ```powershell
-   mvn spring-boot:run
+   .\start-sportx.bat
    ```
 
 On first startup against an empty `sportx_db`, Flyway applies the versioned migration and Hibernate validates the result. The development profile then seeds demo data through the existing `DataSeeder`, which hashes passwords using Spring Security's BCrypt `PasswordEncoder`. Test profile uses isolated in-memory H2 and does not contact MySQL. Production profile does not insert demo data.

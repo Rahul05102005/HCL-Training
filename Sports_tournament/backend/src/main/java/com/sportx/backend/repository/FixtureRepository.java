@@ -31,4 +31,11 @@ public interface FixtureRepository extends JpaRepository<FixtureEntity, Long> {
             @Param("start") LocalDateTime start,
             @Param("end") LocalDateTime end
     );
+
+    @Query("SELECT f FROM FixtureEntity f WHERE f.referee.id = :refereeId AND f.scheduledTime BETWEEN :start AND :end")
+    List<FixtureEntity> findRefereeConflicts(
+            @Param("refereeId") Long refereeId,
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end
+    );
 }

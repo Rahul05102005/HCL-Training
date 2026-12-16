@@ -95,10 +95,6 @@ docker-compose.override.yml
 # ---------- Generated files ----------
 generated/
 
-backend/
-
-core-java/
-
-database/
-
-README.md/
+# ---------- Local Maven Cache ----------
+.m2/
+.maven-home/
