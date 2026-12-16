@@ -68,27 +68,22 @@ public class TournamentController {
     }
 
     @GetMapping
-    @Operation(summary = "List Tournaments", description = "Retrieve list of all tournaments with optional status filter or search keyword")
+    @Operation(summary = "List Tournaments", description = "Retrieve paginated list of tournaments with optional status filter, search keyword, and sorting")
     public ResponseEntity<ApiResponse<List<TournamentResponseDto>>> getAllTournaments(
+            @Parameter(description = "Optional tournament status filter (UPCOMING, ONGOING, COMPLETED, CANCELLED)")
             @RequestParam(required = false) String status,
+            @Parameter(description = "Optional keyword matching tournament name or sport")
             @RequestParam(required = false) String search,
-            @Parameter(description = "Zero-based page index") @RequestParam(required = false) Integer page,
-            @Parameter(description = "Page size (1–100)") @RequestParam(required = false) Integer size,
+            @Parameter(description = "Zero-based page index") @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Page size (1–100)") @RequestParam(defaultValue = "20") int size,
             @Parameter(description = "Whitelisted sort field: startDate, endDate, name, or status")
-            @RequestParam(required = false) String sort,
+            @RequestParam(defaultValue = "startDate") String sort,
             @Parameter(description = "Sort direction: asc or desc")
-            @RequestParam(required = false) String direction
+            @RequestParam(defaultValue = "asc") String direction
     ) {
-        if (page != null || size != null || sort != null || direction != null) {
-            int pageNumber = page == null ? 0 : page;
-            int pageSize = size == null ? 20 : size;
-            var result = tournamentService.getTournamentsPage(status, search, pageNumber, pageSize,
-                    sort == null ? "startDate" : sort, direction == null ? "asc" : direction);
-            return new ResponseEntity<>(ApiResponse.ok("Tournaments retrieved", result.getContent()),
-                    PaginationSupport.headers(result), HttpStatus.OK);
-        }
-        List<TournamentResponseDto> response = tournamentService.getAllTournaments(status, search);
-        return ResponseEntity.ok(ApiResponse.ok("Tournaments retrieved", response));
+        var result = tournamentService.getTournamentsPage(status, search, page, size, sort, direction);
+        return new ResponseEntity<>(ApiResponse.ok("Tournaments retrieved", result.getContent()),
+                PaginationSupport.headers(result), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")

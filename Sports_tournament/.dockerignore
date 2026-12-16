@@ -1,0 +1,10 @@
+.git
+node_modules
+dist
+target
+.m2
+.maven-home
+*.log
+.env
+.env.*
+!.env.example

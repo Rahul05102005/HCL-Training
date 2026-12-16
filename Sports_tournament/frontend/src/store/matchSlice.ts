@@ -118,14 +118,27 @@ const matchSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      .addCase(fetchTournamentMatches.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
       .addCase(fetchTournamentMatches.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.error = null;
         state.matches = action.payload.matches;
         state.matchesCurrentPage = action.payload.page;
         state.matchesTotalPages = action.payload.totalPages;
         state.matchesTotalCount = action.payload.totalCount;
       })
+      .addCase(fetchTournamentMatches.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = (action.payload as string) || 'Failed to fetch matches';
+      })
       .addCase(fetchLiveMatches.fulfilled, (state, action: PayloadAction<Match[]>) => {
         state.liveMatches = action.payload;
+      })
+      .addCase(fetchLiveMatches.rejected, (state, action) => {
+        state.error = (action.payload as string) || 'Failed to fetch live matches';
       })
       .addCase(fetchMatchDetails.fulfilled, (state, action) => {
         state.currentMatch = action.payload.match;

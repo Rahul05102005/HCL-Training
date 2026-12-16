@@ -13,13 +13,15 @@ import {
   Trophy,
   ArrowRight,
   ShieldCheck,
+  Pencil,
 } from 'lucide-react';
 import { AppDispatch, RootState } from '../../store';
 import { fetchTournaments, fetchTournamentPulse, fetchTournamentTeams, setCurrentTournament } from '../../store/tournamentSlice';
 import { fetchTournamentMatches, fetchLiveMatches } from '../../store/matchSlice';
-import { Venue } from '../../types';
+import { Sport, Venue } from '../../types';
 import api from '../../api/client';
 import { FixtureSchedulerCard } from './FixtureSchedulerCard';
+import { EditTournamentModal } from './EditTournamentModal';
 
 interface OrganizerDashboardProps {
   onOpenCreateTournament?: () => void;
@@ -32,6 +34,8 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ onOpenCr
   const { matches } = useSelector((state: RootState) => state.matches);
 
   const [venues, setVenues] = useState<Venue[]>([]);
+  const [sports, setSports] = useState<Sport[]>([]);
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [showRegisterTeam, setShowRegisterTeam] = useState(false);
@@ -41,8 +45,11 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ onOpenCr
   const [submittingTeam, setSubmittingTeam] = useState(false);
 
   useEffect(() => {
-    api.get('/venues')
-      .then((res) => setVenues(res.data?.data || []))
+    Promise.all([api.get('/venues'), api.get('/sports')])
+      .then(([venuesRes, sportsRes]) => {
+        setVenues(venuesRes.data?.data || []);
+        setSports(sportsRes.data?.data || []);
+      })
       .catch(() => {});
   }, []);
 
@@ -168,14 +175,23 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ onOpenCr
               </button>
             )}
             {isOwnerOfCurrent && (
-              <button
-                onClick={handleGenerateFixtures}
-                disabled={generating}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-500 to-brand-500 hover:from-sky-600 hover:to-brand-600 text-white shadow-lg shadow-sky-500/25 disabled:opacity-50"
-              >
-                <Zap className="w-4 h-4" />
-                {generating ? 'Generating...' : 'Auto-Generate Fixtures'}
-              </button>
+              <>
+                <button
+                  onClick={() => setIsEditOpen(true)}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700"
+                >
+                  <Pencil className="w-4 h-4 text-sky-400" />
+                  Edit Tournament
+                </button>
+                <button
+                  onClick={handleGenerateFixtures}
+                  disabled={generating}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-500 to-brand-500 hover:from-sky-600 hover:to-brand-600 text-white shadow-lg shadow-sky-500/25 disabled:opacity-50"
+                >
+                  <Zap className="w-4 h-4" />
+                  {generating ? 'Generating...' : 'Auto-Generate Fixtures'}
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -420,6 +436,17 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ onOpenCr
           </div>
         </div>
       </div>
+
+      <EditTournamentModal
+        tournament={currentTournament}
+        sports={sports}
+        isOpen={isEditOpen}
+        onClose={() => setIsEditOpen(false)}
+        onSaved={() => {
+          setStatusMessage({ type: 'success', text: 'Tournament details updated successfully.' });
+          refreshData();
+        }}
+      />
     </div>
   );
 };

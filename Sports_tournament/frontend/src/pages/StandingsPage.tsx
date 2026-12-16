@@ -3,21 +3,24 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../store';
 import { Standing } from '../types';
 import api from '../api/client';
-import { Trophy, Shield, RefreshCw } from 'lucide-react';
+import { Trophy, RefreshCw, AlertCircle } from 'lucide-react';
 
 export const StandingsPage: React.FC = () => {
   const { currentTournament } = useSelector((state: RootState) => state.tournaments);
   const [standings, setStandings] = useState<Standing[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchStandings = async () => {
     if (!currentTournament) return;
     try {
       setIsLoading(true);
+      setError(null);
       const res = await api.get(`/standings/tournament/${currentTournament.id}`);
       setStandings(res.data.data || []);
-    } catch (err) {
+    } catch (err: any) {
       setStandings([]);
+      setError(err.response?.data?.message || err.message || 'Failed to load tournament standings.');
     } finally {
       setIsLoading(false);
     }
@@ -63,6 +66,25 @@ export const StandingsPage: React.FC = () => {
           Refresh Standings
         </button>
       </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={fetchStandings}
+            className="px-3 py-1.5 rounded-lg font-semibold bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-200 transition-colors"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Standings Table Card */}
       <div className="rounded-2xl glass-panel border border-slate-800 overflow-hidden shadow-xl">
@@ -145,7 +167,9 @@ export const StandingsPage: React.FC = () => {
               ) : (
                 <tr>
                   <td colSpan={11} className="py-12 text-center text-slate-500">
-                    No standings calculated yet. Finalize matches to update the points table automatically.
+                    {isLoading
+                      ? 'Loading tournament standings...'
+                      : 'No standings calculated yet. Finalize matches to update the points table automatically.'}
                   </td>
                 </tr>
               )}

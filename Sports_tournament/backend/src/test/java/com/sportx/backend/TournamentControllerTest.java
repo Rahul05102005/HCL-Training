@@ -21,11 +21,13 @@ class TournamentControllerTest {
     private MockMvc mockMvc;
 
     @Test
-    void tournamentListKeepsLegacyResponseWhenPaginationIsNotRequested() throws Exception {
+    void tournamentListPaginatesByDefaultWhenParametersAreOmitted() throws Exception {
         mockMvc.perform(get("/api/v1/tournaments"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isArray())
-                .andExpect(header().doesNotExist("X-Total-Count"));
+                .andExpect(header().string("X-Total-Count", "2"))
+                .andExpect(header().string("X-Page", "0"))
+                .andExpect(header().string("X-Page-Size", "20"));
     }
 
     @Test

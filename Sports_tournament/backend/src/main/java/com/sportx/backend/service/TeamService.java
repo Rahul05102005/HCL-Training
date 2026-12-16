@@ -31,6 +31,7 @@ public class TeamService {
     private final PlayerRepository playerRepository;
     private final TournamentRepository tournamentRepository;
     private final UserRepository userRepository;
+    private final TeamResponseMapper teamResponseMapper;
 
     @Transactional
     public TeamResponseDto createTeam(TeamCreateRequest request, Authentication authentication) {
@@ -115,49 +116,31 @@ public class TeamService {
 
     @Transactional(readOnly = true)
     public Page<PlayerResponseDto> getPlayersByTeam(Long teamId, Pageable pageable) {
+        return getPlayersByTeam(teamId, null, null, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PlayerResponseDto> getPlayersByTeam(Long teamId, String search, Boolean eligible, Pageable pageable) {
         if (!teamRepository.existsById(teamId)) {
             throw new ResourceNotFoundException("Team not found: " + teamId);
         }
-        return playerRepository.findByTeamId(teamId, pageable).map(this::mapToPlayerResponseDto);
+        String normalizedSearch = search == null ? null : search.trim();
+        Page<PlayerEntity> players = (normalizedSearch != null && !normalizedSearch.isEmpty()) || eligible != null
+                ? playerRepository.searchByTeamId(teamId, normalizedSearch, eligible, pageable)
+                : playerRepository.findByTeamId(teamId, pageable);
+        return players.map(teamResponseMapper::toPlayerResponse);
     }
 
     private TeamResponseDto mapToTeamResponseDto(TeamEntity team) {
         long count = playerRepository.countByTeamId(team.getId());
-        return mapToTeamResponseDto(team, count);
+        return teamResponseMapper.toTeamResponse(team, count);
     }
 
     private TeamResponseDto mapToTeamResponseDto(TeamEntity team, long count) {
-        int minSquad = team.getTournament().getSport().getMinSquadSize();
-        boolean valid = count >= minSquad;
-
-        return TeamResponseDto.builder()
-                .id(team.getId())
-                .name(team.getName())
-                .shortName(team.getShortName())
-                .collegeName(team.getCollegeName())
-                .tournamentId(team.getTournament().getId())
-                .tournamentName(team.getTournament().getName())
-                .managerId(team.getManager() != null ? team.getManager().getId() : null)
-                .managerName(team.getManager() != null ? team.getManager().getFullName() : null)
-                .logoUrl(team.getLogoUrl())
-                .registrationStatus(team.getRegistrationStatus())
-                .playerCount((int) count)
-                .squadValid(valid)
-                .build();
+        return teamResponseMapper.toTeamResponse(team, count);
     }
 
     private PlayerResponseDto mapToPlayerResponseDto(PlayerEntity player) {
-        return PlayerResponseDto.builder()
-                .id(player.getId())
-                .teamId(player.getTeam().getId())
-                .teamName(player.getTeam().getName())
-                .fullName(player.getFullName())
-                .jerseyNumber(player.getJerseyNumber())
-                .position(player.getPosition())
-                .studentRollNo(player.getStudentRollNo())
-                .contactEmail(player.getContactEmail())
-                .isEligible(player.getIsEligible())
-                .isCaptain(player.getIsCaptain())
-                .build();
+        return teamResponseMapper.toPlayerResponse(player);
     }
 }

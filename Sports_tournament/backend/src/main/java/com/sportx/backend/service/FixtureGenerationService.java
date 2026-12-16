@@ -20,8 +20,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
+/**
+ * Generates tournament fixtures according to the configured format
+ * ({@code ROUND_ROBIN}, {@code KNOCKOUT}, or {@code HYBRID}), including odd-team bye handling.
+ */
 @Service
 @RequiredArgsConstructor
 public class FixtureGenerationService {
@@ -33,17 +39,37 @@ public class FixtureGenerationService {
     private final VenueRepository venueRepository;
     private final MatchResponseMapper matchResponseMapper;
 
+    /** Strategy contract for pairing teams according to a tournament format. */
+    @FunctionalInterface
+    interface FixtureFormatStrategy {
+        List<PlannedFixture> buildSchedule(List<TeamEntity> teams);
+    }
+
+    private record PlannedFixture(TeamEntity homeTeam, TeamEntity awayTeam, String roundName) {
+    }
+
     @Transactional
     public List<MatchResponseDto> generate(Long tournamentId) {
         TournamentEntity tournament = tournamentRepository.findById(tournamentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Tournament not found: " + tournamentId));
-        if (fixtureRepository.existsByTournamentId(tournamentId)) {
-            throw new ConflictException("Fixtures have already been generated for this tournament");
-        }
+
+        validateTournamentEligibility(tournament);
+
         List<TeamEntity> teams = teamRepository.findApprovedTeamsByTournamentId(tournamentId);
         if (teams.size() < 2) {
             throw new BadRequestException("At least two approved teams are required to generate fixtures");
         }
+        if (tournament.getMinTeams() != null && teams.size() < tournament.getMinTeams()) {
+            throw new BadRequestException(
+                    "At least " + tournament.getMinTeams() + " approved teams are required to generate fixtures");
+        }
+
+        String format = tournament.getFormat() == null
+                ? "ROUND_ROBIN"
+                : tournament.getFormat().trim().toUpperCase(Locale.ROOT);
+
+        FixtureFormatStrategy strategy = resolveStrategy(format);
+        List<PlannedFixture> plannedFixtures = strategy.buildSchedule(teams);
 
         List<VenueEntity> venues = venueRepository.findByStatus("AVAILABLE");
         if (venues.isEmpty()) {
@@ -53,41 +79,165 @@ public class FixtureGenerationService {
         List<MatchResponseDto> generatedMatches = new ArrayList<>();
         LocalDateTime scheduledTime = tournament.getStartDate().atTime(9, 30);
         int venueIndex = 0;
-        int roundNumber = 1;
 
-        for (int homeIndex = 0; homeIndex < teams.size(); homeIndex++) {
-            for (int awayIndex = homeIndex + 1; awayIndex < teams.size(); awayIndex++) {
-                TeamEntity homeTeam = teams.get(homeIndex);
-                TeamEntity awayTeam = teams.get(awayIndex);
-                VenueEntity venue = venues.isEmpty() ? null : venues.get(venueIndex % venues.size());
+        for (PlannedFixture planned : plannedFixtures) {
+            VenueEntity venue = venues.isEmpty() ? null : venues.get(venueIndex % venues.size());
 
-                FixtureEntity fixture = fixtureRepository.save(FixtureEntity.builder()
-                        .tournament(tournament)
-                        .homeTeam(homeTeam)
-                        .awayTeam(awayTeam)
-                        .venue(venue)
-                        .scheduledTime(scheduledTime)
-                        .roundName("Round " + roundNumber)
-                        .status("SCHEDULED")
-                        .build());
-                MatchEntity match = matchRepository.save(MatchEntity.builder()
-                        .fixture(fixture)
-                        .homeScore(0)
-                        .awayScore(0)
-                        .matchStatus("SCHEDULED")
-                        .build());
-                generatedMatches.add(matchResponseMapper.toMatchResponse(match));
+            FixtureEntity fixture = fixtureRepository.save(FixtureEntity.builder()
+                    .tournament(tournament)
+                    .homeTeam(planned.homeTeam())
+                    .awayTeam(planned.awayTeam())
+                    .venue(venue)
+                    .scheduledTime(scheduledTime)
+                    .roundName(planned.roundName())
+                    .status("SCHEDULED")
+                    .build());
 
-                venueIndex++;
-                scheduledTime = scheduledTime.plusHours(3).plusMinutes(30);
-                if (scheduledTime.getHour() >= 19) {
-                    scheduledTime = scheduledTime.plusDays(1).withHour(9).withMinute(30);
-                    roundNumber++;
-                }
-            }
+            MatchEntity match = matchRepository.save(MatchEntity.builder()
+                    .fixture(fixture)
+                    .homeScore(0)
+                    .awayScore(0)
+                    .matchStatus("SCHEDULED")
+                    .build());
+
+            generatedMatches.add(matchResponseMapper.toMatchResponse(match));
+
+            venueIndex++;
+            scheduledTime = advanceSlot(scheduledTime);
         }
 
         tournament.setStatus("ONGOING");
         return generatedMatches;
+    }
+
+    private void validateTournamentEligibility(TournamentEntity tournament) {
+        String status = tournament.getStatus() == null
+                ? ""
+                : tournament.getStatus().trim().toUpperCase(Locale.ROOT);
+        if ("COMPLETED".equals(status) || "CANCELLED".equals(status)) {
+            throw new BadRequestException("Cannot generate fixtures for a " + status.toLowerCase(Locale.ROOT) + " tournament");
+        }
+        if (fixtureRepository.existsByTournamentId(tournament.getId())) {
+            throw new ConflictException("Fixtures have already been generated for this tournament");
+        }
+    }
+
+    private FixtureFormatStrategy resolveStrategy(String format) {
+        return switch (format) {
+            case "ROUND_ROBIN" -> teams -> buildRoundRobin(teams, "");
+            case "KNOCKOUT" -> this::buildKnockout;
+            case "HYBRID" -> this::buildHybrid;
+            default -> throw new BadRequestException("Unsupported tournament format: " + format);
+        };
+    }
+
+    /**
+     * Polygon circle scheduling for Round Robin; inserts a bye slot when team count is odd
+     * so every real team plays at most once per round.
+     */
+    private List<PlannedFixture> buildRoundRobin(List<TeamEntity> teams, String roundPrefix) {
+        List<TeamEntity> rotation = new ArrayList<>(teams);
+        if (rotation.size() % 2 != 0) {
+            rotation.add(null); // Bye marker for odd team counts
+        }
+
+        int poolSize = rotation.size();
+        int totalRounds = poolSize - 1;
+        int matchesPerRound = poolSize / 2;
+        List<PlannedFixture> planned = new ArrayList<>();
+
+        for (int round = 0; round < totalRounds; round++) {
+            String roundLabel = roundPrefix + "Round " + (round + 1);
+            for (int i = 0; i < matchesPerRound; i++) {
+                TeamEntity home = rotation.get(i);
+                TeamEntity away = rotation.get(poolSize - 1 - i);
+                if (home == null || away == null) {
+                    continue; // Team receives a bye this round
+                }
+                if (round % 2 == 1 && i == 0) {
+                    planned.add(new PlannedFixture(away, home, roundLabel));
+                } else {
+                    planned.add(new PlannedFixture(home, away, roundLabel));
+                }
+            }
+            Collections.rotate(rotation.subList(1, poolSize), 1);
+        }
+
+        return planned;
+    }
+
+    /**
+     * Single-elimination opening bracket with top-seed byes when team count is not a power of 2.
+     */
+    private List<PlannedFixture> buildKnockout(List<TeamEntity> teams) {
+        int count = teams.size();
+        int bracketSize = 1;
+        while (bracketSize < count) {
+            bracketSize <<= 1;
+        }
+
+        int byes = bracketSize - count;
+        int openingMatchCount = (count - byes) / 2;
+        String roundLabel = knockoutRoundLabel(bracketSize);
+
+        List<PlannedFixture> planned = new ArrayList<>();
+        for (int i = 0; i < openingMatchCount; i++) {
+            TeamEntity higherSeed = teams.get(byes + i);
+            TeamEntity lowerSeed = teams.get(count - 1 - i);
+            planned.add(new PlannedFixture(higherSeed, lowerSeed, roundLabel));
+        }
+        return planned;
+    }
+
+    /**
+     * Splits approved teams into two balanced groups for Round-Robin group stage play,
+     * reserving later knockout rounds once group standings are decided.
+     */
+    private List<PlannedFixture> buildHybrid(List<TeamEntity> teams) {
+        if (teams.size() < 4) {
+            throw new BadRequestException("Hybrid format requires at least 4 approved teams for group stage play");
+        }
+
+        List<TeamEntity> groupA = new ArrayList<>();
+        List<TeamEntity> groupB = new ArrayList<>();
+        for (int i = 0; i < teams.size(); i++) {
+            if (i % 2 == 0) {
+                groupA.add(teams.get(i));
+            } else {
+                groupB.add(teams.get(i));
+            }
+        }
+
+        List<PlannedFixture> groupAFixtures = buildRoundRobin(groupA, "Group A - ");
+        List<PlannedFixture> groupBFixtures = buildRoundRobin(groupB, "Group B - ");
+
+        List<PlannedFixture> combined = new ArrayList<>(groupAFixtures.size() + groupBFixtures.size());
+        int maxCount = Math.max(groupAFixtures.size(), groupBFixtures.size());
+        for (int i = 0; i < maxCount; i++) {
+            if (i < groupAFixtures.size()) {
+                combined.add(groupAFixtures.get(i));
+            }
+            if (i < groupBFixtures.size()) {
+                combined.add(groupBFixtures.get(i));
+            }
+        }
+        return combined;
+    }
+
+    private String knockoutRoundLabel(int bracketSize) {
+        return switch (bracketSize) {
+            case 2 -> "Final";
+            case 4 -> "Semi-Finals";
+            case 8 -> "Quarter-Finals";
+            default -> "Round of " + bracketSize;
+        };
+    }
+
+    private LocalDateTime advanceSlot(LocalDateTime current) {
+        LocalDateTime next = current.plusHours(3).plusMinutes(30);
+        if (next.getHour() >= 19) {
+            return next.plusDays(1).withHour(9).withMinute(30);
+        }
+        return next;
     }
 }

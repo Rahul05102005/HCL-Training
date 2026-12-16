@@ -4,17 +4,14 @@
 
 SportX separates pure Java 21 domain modeling (`core-java/`) from the Spring Boot REST backend (`backend/`):
 
-- **Encapsulation & Immutability:** `core-java` uses Java 21 `record` types (`StandingRecord`, `PlayerStatRecord`, `TournamentResponse`) and private entity fields with controlled mutators. Backend entities and DTOs keep persistence models separate from API contracts.
-- **Abstraction & Polymorphism:** `core-java` defines strategy interfaces (`ScoringRule` with `FootballScoringRule`, `CricketScoringRule`, `BasketballScoringRule`; `FixtureGenerator` with `RoundRobinFixtureGenerator`, `KnockoutFixtureGenerator`, `LeagueKnockoutFixtureGenerator`) and sealed match results (`MatchResult` -> `WinResult`, `DrawResult`, `AbandonedResult`).
-- **Inheritance vs. Composition:** Shared identity fields use `BaseEntity` and `Person` (`Player`, `Referee`, `TeamManager`) in `core-java`. In Spring Boot services, behavior is composed across focused services (`TournamentService`, `FixtureGenerationService`, `TournamentPulseService`, `MatchService`, `MatchResponseMapper`, `TeamService`, `StandingService`, `SportVenueService`, `AuthService`).
-- **Single Responsibility & Business Guards:**
-  - `MatchResponseMapper` isolates entity-to-DTO conversion from match transaction logic.
-  - `FixtureGenerationService` isolates round-robin schedule generation and guards against duplicate fixture generation (`409 Conflict`).
-  - `MatchService` validates venue conflicts (2-hour window), team rest periods (3-hour window), and referee conflicts (2-hour window), and blocks score events on `COMPLETED` or `ABANDONED` matches.
-  - `TeamRepository` duplicate import cleanup was completed.
+- **Encapsulation & Immutability:** `core-java` uses Java 21 `record` types (`StandingRecord`, `PlayerStatRecord`, `TournamentResponse`) and private entity fields with controlled mutators.
+- **Abstraction & Polymorphism:**
+  - `core-java`: Strategy interfaces (`ScoringRule` -> `FootballScoringRule`, `CricketScoringRule`, `BasketballScoringRule`; `FixtureGenerator` -> `RoundRobinFixtureGenerator`, `KnockoutFixtureGenerator`, `LeagueKnockoutFixtureGenerator`) and sealed match results (`MatchResult` -> `WinResult`, `DrawResult`, `AbandonedResult`).
+  - `backend`: `FixtureGenerationService` implements `FixtureFormatStrategy` to select between `ROUND_ROBIN` (polygon rotation with odd-team bye handling), `KNOCKOUT` (single-elimination opening bracket with top-seed byes), and `HYBRID` (balanced group-stage round-robin with odd-team bye handling), enforcing tournament status, minimum team count, and duplicate fixture guards.
+- **Dedicated DTO Mappers:** `MatchResponseMapper`, `TournamentResponseMapper`, `TeamResponseMapper`, `StandingResponseMapper`, and `CatalogResponseMapper` keep mapping responsibilities cleanly separated from business services.
+- **Single Responsibility & Business Guards:** `MatchService` validates venue conflicts (2h), team rest periods (3h), and referee conflicts (2h), and locks `COMPLETED`/`ABANDONED` matches against additional score events.
 
-## Key Source Files
+## Verification
 
-- `core-java/src/main/java/com/sportx/core/{domain,model,scoring,fixture,service,exceptions}/`
-- `backend/src/main/java/com/sportx/backend/service/`
-- `backend/src/main/java/com/sportx/backend/controller/`
+- `core-java`: `9` unit tests passed (`CoreJavaTest`).
+- `backend`: `FixtureGenerationServiceTest` (`4` tests) and `ResponseMapperTest` (`1` test) pass within the `41`-test backend suite.

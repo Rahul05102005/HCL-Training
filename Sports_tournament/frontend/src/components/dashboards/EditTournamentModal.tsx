@@ -43,6 +43,18 @@ export const EditTournamentModal: React.FC<EditTournamentModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (name.trim().length < 4) {
+      setError('Tournament name must be at least 4 characters long.');
+      return;
+    }
+    if (minTeams < 2 || maxTeams < 2) {
+      setError('Minimum and maximum team counts must be at least 2.');
+      return;
+    }
+    if (minTeams > maxTeams) {
+      setError('Minimum team count cannot exceed maximum team count.');
+      return;
+    }
     try {
       setSaving(true);
       setError(null);

@@ -71,14 +71,18 @@ public class TeamController {
     }
 
     @GetMapping("/teams/{id}/players")
-    @Operation(summary = "Get Team Players", description = "Retrieve all players in the team squad")
+    @Operation(summary = "Get Team Players", description = "Retrieve players in the team squad with optional search, eligibility filter, and pagination")
     public ResponseEntity<ApiResponse<java.util.List<PlayerResponseDto>>> getPlayersByTeam(
             @PathVariable Long id,
+            @Parameter(description = "Optional keyword matching player name, position, or student roll number")
+            @RequestParam(required = false) String search,
+            @Parameter(description = "Optional eligibility filter (true or false)")
+            @RequestParam(required = false) Boolean eligible,
             @Parameter(description = "Zero-based page index") @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Page size (1–100)") @RequestParam(defaultValue = "20") int size,
             @Parameter(description = "Sort field: fullName, jerseyNumber, or id") @RequestParam(defaultValue = "jerseyNumber") String sort,
             @Parameter(description = "Sort direction: asc or desc") @RequestParam(defaultValue = "asc") String direction) {
-        Page<PlayerResponseDto> players = teamService.getPlayersByTeam(id,
+        Page<PlayerResponseDto> players = teamService.getPlayersByTeam(id, search, eligible,
                 PaginationSupport.request(page, size, sort, direction, "fullName", "jerseyNumber", "id"));
         return new ResponseEntity<>(ApiResponse.ok("Players retrieved", players.getContent()),
                 PaginationSupport.headers(players), org.springframework.http.HttpStatus.OK);

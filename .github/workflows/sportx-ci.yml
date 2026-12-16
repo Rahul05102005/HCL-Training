@@ -1,0 +1,55 @@
+name: SportX CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'Sports_tournament/**'
+      - '.github/workflows/sportx-ci.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'Sports_tournament/**'
+
+jobs:
+  backend:
+    name: Core Java & Spring Boot Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Build and test core-java
+        working-directory: Sports_tournament/core-java
+        run: mvn -B test install
+
+      - name: Test and package Spring Boot backend
+        working-directory: Sports_tournament/backend
+        run: mvn -B test package -DskipTests
+
+  frontend:
+    name: React TypeScript Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: Sports_tournament/frontend/package-lock.json
+
+      - name: Install dependencies and build production bundle
+        working-directory: Sports_tournament/frontend
+        run: |
+          npm ci
+          npm run build
