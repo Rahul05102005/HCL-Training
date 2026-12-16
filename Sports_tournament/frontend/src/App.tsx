@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from './store';
@@ -12,12 +12,18 @@ import { TeamsPage } from './pages/TeamsPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { fetchTournaments } from './store/tournamentSlice';
-import { Trophy, Shield, Heart } from 'lucide-react';
+import { fetchLiveMatches } from './store/matchSlice';
+import { Trophy } from 'lucide-react';
 
 export const App: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { liveMatches } = useSelector((state: RootState) => state.matches);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+
+  useEffect(() => {
+    dispatch(fetchTournaments());
+    dispatch(fetchLiveMatches());
+  }, [dispatch]);
 
   return (
     <div className="min-h-screen bg-[#0a0f1d] flex flex-col text-slate-100 selection:bg-brand-500 selection:text-white">
