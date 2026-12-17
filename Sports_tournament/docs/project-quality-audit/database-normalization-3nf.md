@@ -22,3 +22,43 @@ SportX uses **MySQL 8** (`sportx_db`) managed exclusively by Flyway migrations (
 Verified directly against `sportx_db` on `localhost:3306`:
 - `flyway_schema_history`: Versions `1`, `2`, and `3` applied (`success = 1`).
 - 13 application tables present (`roles`, `users`, `sports`, `venues`, `tournaments`, `teams`, `players`, `fixtures`, `matches`, `score_events`, `standings`, `standing_form_results`, `announcements`).
+
+## 3NF ER Diagram
+
+Full standalone diagram: [er-diagram-3nf.md](./er-diagram-3nf.md) | PNG Image: [sportx-3nf-er-diagram.png](./sportx-3nf-er-diagram.png) | SVG Vector: [sportx-3nf-er-diagram.svg](./sportx-3nf-er-diagram.svg)
+
+![SportX 3NF ER Diagram](./sportx-3nf-er-diagram.png)
+
+```text
++------------------+     1:N     +------------------+     1:N     +------------------+
+|      roles       | ----------> |      users       | ----------> |   tournaments    |
++------------------+   role_id   +------------------+ organizer_id+------------------+
+                                     |           |                   |   |   |   |
+                 0..N manager_id     |           | 0..N referee_id   |   |   |   | 1:N
+              +----------------------+           +----------+        |   |   |   +--> announcements
+              v                                             |        |   |   |
++----------------------------------+  1:N tournament_id     |        |   |   +--> standings [3NF: no goal_difference/form_guide]
+|              teams               | <----------------------+--------+   |            |
++----------------------------------+                        |            |            | 1:N standing_id [1NF]
+| PK id, FK tournament_id,         |                        |            |            v
+| FK manager_id                    |                        |            |     standing_form_results (W/D/L rows)
++---+---------------+--------------+                        |            |
+    | 1:N           | 1:N home_team_id / away_team_id       |            |
+    v               v                                       v            v
++--------+     +---------------------------------------------------------+     0..N venue_id     +--------+
+|players |     |                        fixtures                         | <------------------ | venues |
++--------+     +---------------------------------------------------------+                     +--------+
+    |                                       |
+    |                                       | 1:1 (fixture_id UNIQUE)
+    |                                       v
+    |          +---------------------------------------------------------+
+    |          |          matches [3NF: no winner_team_id / is_draw]     |
+    |          +----------------------------+----------------------------+
+    |                                       | 1:N match_id
+    | 0..N player_id (SET NULL)             v
+    +-----------------------------> +---------------+  <-- 1:N team_id (teams)
+                                    | score_events  |
+                                    +---------------+
+```
+
+> `sports` links `1:N` (`sport_id`) to `tournaments`. See [er-diagram-3nf.md](./er-diagram-3nf.md) for all column details, `UNIQUE` constraints, and `ON DELETE` rules.
