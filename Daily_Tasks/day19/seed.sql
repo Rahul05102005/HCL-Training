@@ -16,7 +16,7 @@ SELECT n,
         WHEN 16 THEN 'Swimming' WHEN 17 THEN 'Chess' WHEN 18 THEN 'Futsal'
         WHEN 19 THEN 'Throwball' ELSE 'Netball' END,
     CONCAT('SP', LPAD(n, 2, '0')),
-    CASE WHEN n = 17 THEN 1 ELSE 5 END,
+    CASE WHEN n = 17 THEN 1 WHEN n IN (6, 7, 8) THEN 1 ELSE 5 END,
     CASE WHEN n = 17 THEN 1 WHEN n IN (6, 7, 8) THEN 2 ELSE 25 END,
     CASE WHEN n IN (6, 7, 8, 17) THEN 60 ELSE 90 END,
     CASE WHEN n = 2 THEN 'RUNS' WHEN n = 3 THEN 'POINTS' ELSE 'GOALS' END
