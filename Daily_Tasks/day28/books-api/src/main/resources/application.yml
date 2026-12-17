@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: books-api
+server:
+  port: 8082
+  error:
+    include-message: always
