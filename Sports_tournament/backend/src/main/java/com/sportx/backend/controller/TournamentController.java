@@ -20,6 +20,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -38,7 +39,8 @@ public class TournamentController {
             Authentication authentication
     ) {
         TournamentResponseDto response = tournamentService.createTournament(request, authentication);
-        return new ResponseEntity<>(ApiResponse.ok("Tournament created successfully", response), HttpStatus.CREATED);
+        return ResponseEntity.created(URI.create("/api/v1/tournaments/" + response.id()))
+                .body(ApiResponse.ok("Tournament created successfully", response));
     }
 
     @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)

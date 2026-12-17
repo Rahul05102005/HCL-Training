@@ -207,18 +207,39 @@ class SportXQualityIntegrationTest {
                 .maxTeams(8)
                 .build();
 
-        String responseBody = mockMvc.perform(post("/api/v1/tournaments")
+        var createdResponse = mockMvc.perform(post("/api/v1/tournaments")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(create)))
                 .andExpect(status().isCreated())
                 .andReturn()
-                .getResponse()
-                .getContentAsString();
+                .getResponse();
 
-        Long createdId = objectMapper.readTree(responseBody).path("data").path("id").asLong();
+        Long createdId = objectMapper.readTree(createdResponse.getContentAsString()).path("data").path("id").asLong();
+        mockMvc.perform(get("/api/v1/tournaments/" + createdId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.id").value(createdId.intValue()));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "/api/v1/tournaments/" + createdId, createdResponse.getHeader("Location"));
+
+        String replacement = objectMapper.writeValueAsString(create)
+                .replace("Temporary Delete Test Cup", "Day 28 Updated Cup");
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/v1/tournaments/" + createdId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(replacement))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.name").value("Day 28 Updated Cup"));
+        mockMvc.perform(get("/api/v1/tournaments"))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/v1/tournaments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
 
         mockMvc.perform(delete("/api/v1/tournaments/" + createdId))
                 .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/v1/tournaments/" + createdId))
+                .andExpect(status().isNotFound());
     }
 
     @Test

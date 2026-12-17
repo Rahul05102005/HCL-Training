@@ -50,8 +50,8 @@ class ResponseMapperTest {
         standing.recordFormResult("W");
 
         var tourneyDto = new TournamentResponseMapper().toResponse(tournament, 4);
-        assertEquals(4, tourneyDto.getCurrentTeamsCount());
-        assertEquals("Football", tourneyDto.getSportName());
+        assertEquals(4, tourneyDto.currentTeamsCount());
+        assertEquals("Football", tourneyDto.sportName());
 
         var teamMapper = new TeamResponseMapper();
         assertFalse(teamMapper.toTeamResponse(team, 5).isSquadValid());

@@ -37,38 +37,38 @@ public class TournamentService {
 
     @Transactional
     public TournamentResponseDto createTournament(TournamentCreateRequest request, Authentication authentication) {
-        SportEntity sport = sportRepository.findById(request.getSportId())
-                .orElseThrow(() -> new ResourceNotFoundException("Sport not found: " + request.getSportId()));
+        SportEntity sport = sportRepository.findById(request.sportId())
+                .orElseThrow(() -> new ResourceNotFoundException("Sport not found: " + request.sportId()));
 
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         UserEntity organizer = userRepository.findById(principal.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + principal.getId()));
 
-        if (request.getEndDate().isBefore(request.getStartDate())) {
+        if (request.endDate().isBefore(request.startDate())) {
             throw new BadRequestException("Tournament end date cannot be before start date");
         }
 
-        int minTeams = request.getMinTeams() != null ? request.getMinTeams() : 4;
-        int maxTeams = request.getMaxTeams() != null ? request.getMaxTeams() : 16;
+        int minTeams = request.minTeams() != null ? request.minTeams() : 4;
+        int maxTeams = request.maxTeams() != null ? request.maxTeams() : 16;
         if (minTeams > maxTeams) {
             throw new BadRequestException("Minimum team count cannot exceed maximum team count");
         }
 
-        String format = request.getFormat().trim().toUpperCase(Locale.ROOT);
+        String format = request.format().trim().toUpperCase(Locale.ROOT);
         if (!Set.of("ROUND_ROBIN", "KNOCKOUT", "HYBRID").contains(format)) {
             throw new BadRequestException("Format must be ROUND_ROBIN, KNOCKOUT, or HYBRID");
         }
 
         TournamentEntity tournament = TournamentEntity.builder()
-                .name(request.getName())
+                .name(request.name())
                 .sport(sport)
                 .organizer(organizer)
                 .format(format)
-                .startDate(request.getStartDate())
-                .endDate(request.getEndDate())
+                .startDate(request.startDate())
+                .endDate(request.endDate())
                 .minTeams(minTeams)
                 .maxTeams(maxTeams)
-                .description(request.getDescription())
+                .description(request.description())
                 .status("UPCOMING")
                 .build();
 
@@ -116,19 +116,19 @@ public class TournamentService {
     @Transactional
     public TournamentResponseDto replaceTournament(Long id, TournamentCreateRequest request) {
         TournamentEntity tournament = findTournament(id);
-        SportEntity sport = sportRepository.findById(request.getSportId())
-                .orElseThrow(() -> new ResourceNotFoundException("Sport not found: " + request.getSportId()));
-        String format = normalizeFormat(request.getFormat());
-        validateTournamentRules(request.getStartDate(), request.getEndDate(), request.getMinTeams(), request.getMaxTeams());
+        SportEntity sport = sportRepository.findById(request.sportId())
+                .orElseThrow(() -> new ResourceNotFoundException("Sport not found: " + request.sportId()));
+        String format = normalizeFormat(request.format());
+        validateTournamentRules(request.startDate(), request.endDate(), request.minTeams(), request.maxTeams());
 
-        tournament.setName(request.getName());
+        tournament.setName(request.name());
         tournament.setSport(sport);
         tournament.setFormat(format);
-        tournament.setStartDate(request.getStartDate());
-        tournament.setEndDate(request.getEndDate());
-        tournament.setMinTeams(request.getMinTeams() != null ? request.getMinTeams() : 4);
-        tournament.setMaxTeams(request.getMaxTeams() != null ? request.getMaxTeams() : 16);
-        tournament.setDescription(request.getDescription());
+        tournament.setStartDate(request.startDate());
+        tournament.setEndDate(request.endDate());
+        tournament.setMinTeams(request.minTeams() != null ? request.minTeams() : 4);
+        tournament.setMaxTeams(request.maxTeams() != null ? request.maxTeams() : 16);
+        tournament.setDescription(request.description());
         return mapToTournamentResponseDto(tournament);
     }
 

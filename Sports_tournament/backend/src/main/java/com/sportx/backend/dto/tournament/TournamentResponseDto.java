@@ -1,45 +1,43 @@
 package com.sportx.backend.dto.tournament;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
+import lombok.Builder;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
 @Builder
 @Schema(description = "Tournament details returned by the API")
-public class TournamentResponseDto {
+public record TournamentResponseDto(
     @Schema(description = "Tournament ID", example = "1")
-    private Long id;
+    Long id,
     @Schema(description = "Tournament name", example = "Tamil Nadu Inter-Engineering Super Cup 2026")
-    private String name;
+    String name,
     @Schema(description = "Sport ID", example = "1")
-    private Long sportId;
+    Long sportId,
     @Schema(description = "Sport display name", example = "Football")
-    private String sportName;
+    String sportName,
     @Schema(description = "Organizer user ID", example = "2")
-    private Long organizerId;
+    Long organizerId,
     @Schema(description = "Organizer full name", example = "Prof. K. Rajasekaran")
-    private String organizerName;
+    String organizerName,
     @Schema(description = "Tournament format", example = "ROUND_ROBIN")
-    private String format;
+    String format,
     @Schema(description = "Start date")
-    private LocalDate startDate;
+    LocalDate startDate,
     @Schema(description = "End date")
-    private LocalDate endDate;
+    LocalDate endDate,
     @Schema(description = "Tournament status", example = "ONGOING")
-    private String status;
+    String status,
     @Schema(description = "Minimum teams required", example = "4")
-    private Integer minTeams;
+    Integer minTeams,
     @Schema(description = "Maximum teams allowed", example = "8")
-    private Integer maxTeams;
+    Integer maxTeams,
     @Schema(description = "Currently enrolled teams count", example = "4")
-    private Integer currentTeamsCount;
+    Integer currentTeamsCount,
     @Schema(description = "Tournament summary")
-    private String description;
+    String description,
     @Schema(description = "Creation timestamp")
-    private LocalDateTime createdAt;
+    LocalDateTime createdAt
+) {
 }
