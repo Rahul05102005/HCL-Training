@@ -68,6 +68,9 @@ public class TeamService {
 
     @Transactional(readOnly = true)
     public Page<TeamResponseDto> getTeamsByTournament(Long tournamentId, String search, Pageable pageable) {
+        if (!tournamentRepository.existsById(tournamentId)) {
+            throw new ResourceNotFoundException("Tournament not found: " + tournamentId);
+        }
         Page<TeamEntity> teams = (search != null && !search.isBlank())
                 ? teamRepository.searchByTournamentId(tournamentId, search.trim(), pageable)
                 : teamRepository.findByTournamentId(tournamentId, pageable);
