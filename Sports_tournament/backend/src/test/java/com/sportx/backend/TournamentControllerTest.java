@@ -67,6 +67,12 @@ class TournamentControllerTest {
     }
 
     @Test
+    void missingTournamentTeamsReturnsNotFound() throws Exception {
+        mockMvc.perform(get("/api/v1/tournaments/999999/teams"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void openApiDocumentsRegisteredSportXRoutes() throws Exception {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
@@ -89,12 +95,19 @@ class TournamentControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
+    @org.springframework.transaction.annotation.Transactional
     void tournamentPatchUpdatesOnlyProvidedFields() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var before = mapper.readTree(mockMvc.perform(get("/api/v1/tournaments/1"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/v1/tournaments/1")
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content("{\"description\":\"Updated during API test\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.description").value("Updated during API test"));
+                .andExpect(jsonPath("$.data.description").value("Updated during API test"))
+                .andExpect(jsonPath("$.data.name").value(before.path("name").asText()))
+                .andExpect(jsonPath("$.data.maxTeams").value(before.path("maxTeams").asInt()))
+                .andExpect(jsonPath("$.data.startDate").value(before.path("startDate").asText()));
     }
 
     @Test
