@@ -1,0 +1,10 @@
+{
+  "id": 1,
+  "title": "Effective Java",
+  "author": "Joshua Bloch",
+  "category": "Programming",
+  "price": 650,
+  "publishedYear": 2018,
+  "isbn": "9780134685991",
+  "authorId": 1
+}

@@ -1,5 +1,6 @@
 package com.sportx.backend.dto.tournament;
 
+import com.sportx.backend.validation.ValidTournamentDates;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.Max;
@@ -13,6 +14,7 @@ import lombok.Builder;
 import java.time.LocalDate;
 
 @Builder
+@ValidTournamentDates
 @Schema(description = "Payload for creating a new sports tournament")
 public record TournamentCreateRequest(
 

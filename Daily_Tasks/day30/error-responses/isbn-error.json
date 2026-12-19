@@ -1,0 +1,14 @@
+{
+  "type": "about:blank",
+  "title": "Validation Failed",
+  "status": 400,
+  "detail": "One or more fields contain invalid values.",
+  "instance": "/api/v1/books",
+  "timestamp": "2026-12-19T10:31:00",
+  "fieldErrors": [
+    {
+      "field": "isbn",
+      "message": "Invalid ISBN number."
+    }
+  ]
+}

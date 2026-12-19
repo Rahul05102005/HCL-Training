@@ -1,0 +1,8 @@
+{
+  "type": "about:blank",
+  "title": "Internal Server Error",
+  "status": 500,
+  "detail": "An unexpected error occurred. Please try again later.",
+  "instance": "/api/v1/books/1",
+  "timestamp": "2026-12-19T10:33:00"
+}

@@ -49,6 +49,54 @@ class SportXQualityIntegrationTest {
     private UserRepository userRepository;
 
     @Test
+    @WithUserDetails("admin")
+    void invalidTournamentTeamAndScoreBodiesReturn400() throws Exception {
+        mockMvc.perform(post("/api/v1/tournaments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\" \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[*].field", hasItem("name")));
+        mockMvc.perform(post("/api/v1/teams")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"\",\"collegeName\":\"North College\",\"tournamentId\":1}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[*].field", hasItem("name")));
+        mockMvc.perform(post("/api/v1/matches/1/finalize")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"homeScore\":-1,\"awayScore\":0}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[*].field", hasItem("homeScore")));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void invalidTournamentDateRangeReturnsFieldError() throws Exception {
+        TournamentCreateRequest request = TournamentCreateRequest.builder()
+                .name("Invalid date range")
+                .sportId(1L)
+                .format("ROUND_ROBIN")
+                .startDate(LocalDate.now().plusDays(7))
+                .endDate(LocalDate.now().plusDays(2))
+                .minTeams(4)
+                .maxTeams(8)
+                .build();
+        mockMvc.perform(post("/api/v1/tournaments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("endDate"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("End date must be on or after start date."));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void tournamentUnsupportedContentTypeReturns415() throws Exception {
+        mockMvc.perform(post("/api/v1/tournaments").contentType(MediaType.TEXT_PLAIN).content("tournament"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    @Test
     @WithMockUser(roles = "ADMIN")
     void invalidPlayerJerseyNumberReturnsValidationProblemDetails() throws Exception {
         PlayerCreateRequest invalid = PlayerCreateRequest.builder()
@@ -64,6 +112,7 @@ class SportXQualityIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.title").value("Validation Failed"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("jerseyNumber"))
                 .andExpect(jsonPath("$.details", hasItem(containsString("jerseyNumber"))));
     }
 
