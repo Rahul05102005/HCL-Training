@@ -1,0 +1,473 @@
+﻿
+===== schema.sql =====
+--------------
+CREATE DATABASE IF NOT EXISTS online_course_enrollment CHARACTER SET utf8mb4
+--------------
+
+--------------
+CREATE TABLE Student (
+    student_id INT PRIMARY KEY AUTO_INCREMENT,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(254) NOT NULL UNIQUE,
+    city VARCHAR(80) NOT NULL
+) ENGINE = InnoDB
+--------------
+
+--------------
+CREATE TABLE Course (
+    course_id INT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(120) NOT NULL UNIQUE,
+    fee DECIMAL(10,2) NOT NULL,
+    CONSTRAINT chk_course_fee CHECK (fee > 0)
+) ENGINE = InnoDB
+--------------
+
+--------------
+CREATE TABLE Enrollment (
+    enrollment_id INT PRIMARY KEY AUTO_INCREMENT,
+    student_id INT NOT NULL,
+    course_id INT NOT NULL,
+    enrolled_on DATE NOT NULL,
+    CONSTRAINT uq_student_course UNIQUE (student_id, course_id),
+    CONSTRAINT fk_enrollment_student FOREIGN KEY (student_id) REFERENCES Student (student_id),
+    CONSTRAINT fk_enrollment_course FOREIGN KEY (course_id) REFERENCES Course (course_id)
+) ENGINE = InnoDB
+--------------
+
+--------------
+CREATE TABLE Payment (
+    payment_id INT PRIMARY KEY AUTO_INCREMENT,
+    enrollment_id INT NOT NULL UNIQUE,
+    amount DECIMAL(10,2) NOT NULL,
+    status ENUM('PAID', 'PENDING') NOT NULL,
+    paid_on DATE,
+    CONSTRAINT fk_payment_enrollment FOREIGN KEY (enrollment_id) REFERENCES Enrollment (enrollment_id),
+    CONSTRAINT chk_payment_status CHECK (
+        (status = 'PAID' AND amount > 0 AND paid_on IS NOT NULL)
+        OR (status = 'PENDING' AND amount = 0 AND paid_on IS NULL)
+    )
+) ENGINE = InnoDB
+--------------
+
+Completed schema.sql
+
+===== insert_data.sql =====
+--------------
+START TRANSACTION
+--------------
+
+--------------
+INSERT INTO Student (student_id, full_name, email, city) VALUES
+    (1, 'Asha Rao', 'asha@example.com', 'Chennai'),
+    (2, 'Bala Kumar', 'bala@example.com', 'Pune'),
+    (3, 'Charu Patel', 'charu@example.com', 'Delhi'),
+    (4, 'Dev Shah', 'dev@example.com', 'Chennai'),
+    (5, 'Esha Nair', 'esha@example.com', 'Pune'),
+    (6, 'Farhan Ali', 'farhan@example.com', 'Delhi'),
+    (7, 'Gita Menon', 'gita@example.com', 'Chennai'),
+    (8, 'Hari Das', 'hari@example.com', 'Pune'),
+    (9, 'Isha Sen', 'isha@example.com', 'Delhi'),
+    (10, 'Jai Singh', 'jai@example.com', 'Chennai')
+--------------
+
+--------------
+INSERT INTO Course (course_id, title, fee) VALUES
+    (1, 'Java Fundamentals', 1500.00),
+    (2, 'SQL Essentials', 1200.00),
+    (3, 'Web Development', 1800.00),
+    (4, 'Data Analytics', 2000.00),
+    (5, 'Cloud Basics', 1600.00)
+--------------
+
+--------------
+INSERT INTO Enrollment (enrollment_id, student_id, course_id, enrolled_on) VALUES
+    (1, 1, 1, '2026-01-03'),
+    (2, 1, 2, '2026-01-05'),
+    (3, 2, 1, '2026-01-06'),
+    (4, 2, 3, '2026-01-08'),
+    (5, 3, 2, '2026-01-10'),
+    (6, 3, 4, '2026-01-11'),
+    (7, 4, 1, '2026-01-12'),
+    (8, 4, 2, '2026-01-15'),
+    (9, 5, 3, '2026-01-18'),
+    (10, 5, 4, '2026-01-22'),
+    (11, 6, 1, '2026-01-26'),
+    (12, 7, 2, '2026-02-01'),
+    (13, 8, 3, '2026-02-05'),
+    (14, 9, 4, '2026-02-08'),
+    (15, 9, 1, '2026-02-11')
+--------------
+
+--------------
+INSERT INTO Payment (enrollment_id, amount, status, paid_on) VALUES
+    (1, 1500.00, 'PAID', '2026-01-03'),
+    (2, 1200.00, 'PAID', '2026-01-05'),
+    (3, 0.00, 'PENDING', NULL),
+    (4, 1800.00, 'PAID', '2026-01-08'),
+    (5, 1200.00, 'PAID', '2026-01-10'),
+    (6, 2000.00, 'PAID', '2026-01-11'),
+    (7, 1500.00, 'PAID', '2026-01-12'),
+    (8, 0.00, 'PENDING', NULL),
+    (9, 1800.00, 'PAID', '2026-01-18'),
+    (10, 2000.00, 'PAID', '2026-01-22'),
+    (11, 1500.00, 'PAID', '2026-01-26'),
+    (12, 1200.00, 'PAID', '2026-02-01'),
+    (13, 0.00, 'PENDING', NULL),
+    (14, 2000.00, 'PAID', '2026-02-08'),
+    (15, 1500.00, 'PAID', '2026-02-11')
+--------------
+
+--------------
+COMMIT
+--------------
+
+Completed insert_data.sql
+
+===== queries.sql =====
+--------------
+SELECT student_id, full_name, email
+FROM Student WHERE city = 'Chennai' ORDER BY student_id
+--------------
+
++------------+------------+------------------+
+| student_id | full_name  | email            |
++------------+------------+------------------+
+|          1 | Asha Rao   | asha@example.com |
+|          4 | Dev Shah   | dev@example.com  |
+|          7 | Gita Menon | gita@example.com |
+|         10 | Jai Singh  | jai@example.com  |
++------------+------------+------------------+
+--------------
+SELECT enrollment_id, student_id, course_id, enrolled_on
+FROM Enrollment WHERE enrolled_on BETWEEN '2026-01-01' AND '2026-01-31'
+ORDER BY enrolled_on, enrollment_id
+--------------
+
++---------------+------------+-----------+-------------+
+| enrollment_id | student_id | course_id | enrolled_on |
++---------------+------------+-----------+-------------+
+|             1 |          1 |         1 | 2026-01-03  |
+|             2 |          1 |         2 | 2026-01-05  |
+|             3 |          2 |         1 | 2026-01-06  |
+|             4 |          2 |         3 | 2026-01-08  |
+|             5 |          3 |         2 | 2026-01-10  |
+|             6 |          3 |         4 | 2026-01-11  |
+|             7 |          4 |         1 | 2026-01-12  |
+|             8 |          4 |         2 | 2026-01-15  |
+|             9 |          5 |         3 | 2026-01-18  |
+|            10 |          5 |         4 | 2026-01-22  |
+|            11 |          6 |         1 | 2026-01-26  |
++---------------+------------+-----------+-------------+
+--------------
+SELECT e.enrollment_id, s.full_name, c.title, e.enrolled_on
+FROM Enrollment AS e
+INNER JOIN Student AS s ON s.student_id = e.student_id
+INNER JOIN Course AS c ON c.course_id = e.course_id
+ORDER BY e.enrollment_id
+--------------
+
++---------------+-------------+-------------------+-------------+
+| enrollment_id | full_name   | title             | enrolled_on |
++---------------+-------------+-------------------+-------------+
+|             1 | Asha Rao    | Java Fundamentals | 2026-01-03  |
+|             2 | Asha Rao    | SQL Essentials    | 2026-01-05  |
+|             3 | Bala Kumar  | Java Fundamentals | 2026-01-06  |
+|             4 | Bala Kumar  | Web Development   | 2026-01-08  |
+|             5 | Charu Patel | SQL Essentials    | 2026-01-10  |
+|             6 | Charu Patel | Data Analytics    | 2026-01-11  |
+|             7 | Dev Shah    | Java Fundamentals | 2026-01-12  |
+|             8 | Dev Shah    | SQL Essentials    | 2026-01-15  |
+|             9 | Esha Nair   | Web Development   | 2026-01-18  |
+|            10 | Esha Nair   | Data Analytics    | 2026-01-22  |
+|            11 | Farhan Ali  | Java Fundamentals | 2026-01-26  |
+|            12 | Gita Menon  | SQL Essentials    | 2026-02-01  |
+|            13 | Hari Das    | Web Development   | 2026-02-05  |
+|            14 | Isha Sen    | Data Analytics    | 2026-02-08  |
+|            15 | Isha Sen    | Java Fundamentals | 2026-02-11  |
++---------------+-------------+-------------------+-------------+
+--------------
+SELECT s.student_id, s.full_name, c.title
+FROM Student AS s
+LEFT JOIN Enrollment AS e ON e.student_id = s.student_id
+LEFT JOIN Course AS c ON c.course_id = e.course_id
+ORDER BY s.student_id, c.title
+--------------
+
++------------+-------------+-------------------+
+| student_id | full_name   | title             |
++------------+-------------+-------------------+
+|          1 | Asha Rao    | Java Fundamentals |
+|          1 | Asha Rao    | SQL Essentials    |
+|          2 | Bala Kumar  | Java Fundamentals |
+|          2 | Bala Kumar  | Web Development   |
+|          3 | Charu Patel | Data Analytics    |
+|          3 | Charu Patel | SQL Essentials    |
+|          4 | Dev Shah    | Java Fundamentals |
+|          4 | Dev Shah    | SQL Essentials    |
+|          5 | Esha Nair   | Data Analytics    |
+|          5 | Esha Nair   | Web Development   |
+|          6 | Farhan Ali  | Java Fundamentals |
+|          7 | Gita Menon  | SQL Essentials    |
+|          8 | Hari Das    | Web Development   |
+|          9 | Isha Sen    | Data Analytics    |
+|          9 | Isha Sen    | Java Fundamentals |
+|         10 | Jai Singh   | NULL              |
++------------+-------------+-------------------+
+--------------
+SELECT DATE_FORMAT(e.enrolled_on, '%Y-%m') AS enrollment_month, AVG(c.fee) AS average_fee
+FROM Enrollment AS e INNER JOIN Course AS c ON c.course_id = e.course_id
+GROUP BY DATE_FORMAT(e.enrolled_on, '%Y-%m')
+ORDER BY enrollment_month
+--------------
+
++------------------+-------------+
+| enrollment_month | average_fee |
++------------------+-------------+
+| 2026-01          | 1563.636364 |
+| 2026-02          | 1625.000000 |
++------------------+-------------+
+--------------
+SELECT c.course_id, c.title, COUNT(e.enrollment_id) AS enrollment_count
+FROM Course AS c LEFT JOIN Enrollment AS e ON e.course_id = c.course_id
+GROUP BY c.course_id, c.title ORDER BY c.course_id
+--------------
+
++-----------+-------------------+------------------+
+| course_id | title             | enrollment_count |
++-----------+-------------------+------------------+
+|         1 | Java Fundamentals |                5 |
+|         2 | SQL Essentials    |                4 |
+|         3 | Web Development   |                3 |
+|         4 | Data Analytics    |                3 |
+|         5 | Cloud Basics      |                0 |
++-----------+-------------------+------------------+
+--------------
+SELECT c.course_id, c.title, COUNT(e.enrollment_id) AS enrollment_count
+FROM Course AS c INNER JOIN Enrollment AS e ON e.course_id = c.course_id
+GROUP BY c.course_id, c.title HAVING COUNT(e.enrollment_id) >= 3
+ORDER BY enrollment_count DESC, c.course_id
+--------------
+
++-----------+-------------------+------------------+
+| course_id | title             | enrollment_count |
++-----------+-------------------+------------------+
+|         1 | Java Fundamentals |                5 |
+|         2 | SQL Essentials    |                4 |
+|         3 | Web Development   |                3 |
+|         4 | Data Analytics    |                3 |
++-----------+-------------------+------------------+
+--------------
+SELECT c.course_id, c.title, COALESCE(SUM(p.amount), 0.00) AS paid_revenue
+FROM Course AS c
+LEFT JOIN Enrollment AS e ON e.course_id = c.course_id
+LEFT JOIN Payment AS p ON p.enrollment_id = e.enrollment_id AND p.status = 'PAID'
+GROUP BY c.course_id, c.title ORDER BY c.course_id
+--------------
+
++-----------+-------------------+--------------+
+| course_id | title             | paid_revenue |
++-----------+-------------------+--------------+
+|         1 | Java Fundamentals |      6000.00 |
+|         2 | SQL Essentials    |      3600.00 |
+|         3 | Web Development   |      3600.00 |
+|         4 | Data Analytics    |      6000.00 |
+|         5 | Cloud Basics      |         0.00 |
++-----------+-------------------+--------------+
+--------------
+CREATE OR REPLACE VIEW enrollment_payment_details AS
+SELECT e.enrollment_id, s.full_name, c.title, e.enrolled_on, c.fee,
+       COALESCE(p.status, 'MISSING') AS payment_status, p.paid_on
+FROM Enrollment AS e
+INNER JOIN Student AS s ON s.student_id = e.student_id
+INNER JOIN Course AS c ON c.course_id = e.course_id
+LEFT JOIN Payment AS p ON p.enrollment_id = e.enrollment_id
+--------------
+
+--------------
+SELECT * FROM enrollment_payment_details ORDER BY enrollment_id
+--------------
+
++---------------+-------------+-------------------+-------------+---------+----------------+------------+
+| enrollment_id | full_name   | title             | enrolled_on | fee     | payment_status | paid_on    |
++---------------+-------------+-------------------+-------------+---------+----------------+------------+
+|             1 | Asha Rao    | Java Fundamentals | 2026-01-03  | 1500.00 | PAID           | 2026-01-03 |
+|             2 | Asha Rao    | SQL Essentials    | 2026-01-05  | 1200.00 | PAID           | 2026-01-05 |
+|             3 | Bala Kumar  | Java Fundamentals | 2026-01-06  | 1500.00 | PENDING        | NULL       |
+|             4 | Bala Kumar  | Web Development   | 2026-01-08  | 1800.00 | PAID           | 2026-01-08 |
+|             5 | Charu Patel | SQL Essentials    | 2026-01-10  | 1200.00 | PAID           | 2026-01-10 |
+|             6 | Charu Patel | Data Analytics    | 2026-01-11  | 2000.00 | PAID           | 2026-01-11 |
+|             7 | Dev Shah    | Java Fundamentals | 2026-01-12  | 1500.00 | PAID           | 2026-01-12 |
+|             8 | Dev Shah    | SQL Essentials    | 2026-01-15  | 1200.00 | PENDING        | NULL       |
+|             9 | Esha Nair   | Web Development   | 2026-01-18  | 1800.00 | PAID           | 2026-01-18 |
+|            10 | Esha Nair   | Data Analytics    | 2026-01-22  | 2000.00 | PAID           | 2026-01-22 |
+|            11 | Farhan Ali  | Java Fundamentals | 2026-01-26  | 1500.00 | PAID           | 2026-01-26 |
+|            12 | Gita Menon  | SQL Essentials    | 2026-02-01  | 1200.00 | PAID           | 2026-02-01 |
+|            13 | Hari Das    | Web Development   | 2026-02-05  | 1800.00 | PENDING        | NULL       |
+|            14 | Isha Sen    | Data Analytics    | 2026-02-08  | 2000.00 | PAID           | 2026-02-08 |
+|            15 | Isha Sen    | Java Fundamentals | 2026-02-11  | 1500.00 | PAID           | 2026-02-11 |
++---------------+-------------+-------------------+-------------+---------+----------------+------------+
+--------------
+CREATE INDEX idx_enrollment_enrolled_on ON Enrollment (enrolled_on)
+--------------
+
+--------------
+SHOW INDEX FROM Enrollment WHERE Key_name = 'idx_enrollment_enrolled_on'
+--------------
+
++------------+------------+----------------------------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+| Table      | Non_unique | Key_name                   | Seq_in_index | Column_name | Collation | Cardinality | Sub_part | Packed | Null | Index_type | Comment | Index_comment | Visible | Expression |
++------------+------------+----------------------------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+| enrollment |          1 | idx_enrollment_enrolled_on |            1 | enrolled_on | A         |          15 |     NULL |   NULL |      | BTREE      |         |               | YES     | NULL       |
++------------+------------+----------------------------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+---------+------------+
+--------------
+SELECT e.enrollment_id, s.full_name, c.title, c.fee AS amount_due,
+       COALESCE(p.status, 'MISSING') AS payment_status
+FROM Enrollment AS e
+INNER JOIN Student AS s ON s.student_id = e.student_id
+INNER JOIN Course AS c ON c.course_id = e.course_id
+LEFT JOIN Payment AS p ON p.enrollment_id = e.enrollment_id
+WHERE p.status = 'PENDING' OR p.payment_id IS NULL
+ORDER BY e.enrollment_id
+--------------
+
++---------------+------------+-------------------+------------+----------------+
+| enrollment_id | full_name  | title             | amount_due | payment_status |
++---------------+------------+-------------------+------------+----------------+
+|             3 | Bala Kumar | Java Fundamentals |    1500.00 | PENDING        |
+|             8 | Dev Shah   | SQL Essentials    |    1200.00 | PENDING        |
+|            13 | Hari Das   | Web Development   |    1800.00 | PENDING        |
++---------------+------------+-------------------+------------+----------------+
+--------------
+SELECT course_id, title, fee
+FROM Course
+WHERE fee > (SELECT AVG(fee) FROM Course)
+ORDER BY fee DESC, course_id
+--------------
+
++-----------+-----------------+---------+
+| course_id | title           | fee     |
++-----------+-----------------+---------+
+|         4 | Data Analytics  | 2000.00 |
+|         3 | Web Development | 1800.00 |
++-----------+-----------------+---------+
+Completed queries.sql
+
+===== transaction.sql =====
+--------------
+START TRANSACTION
+--------------
+
+--------------
+UPDATE Payment AS p
+INNER JOIN Enrollment AS e ON e.enrollment_id = p.enrollment_id
+INNER JOIN Course AS c ON c.course_id = e.course_id
+SET p.status = 'PAID', p.amount = c.fee, p.paid_on = '2026-02-12'
+WHERE p.enrollment_id = 3 AND p.status = 'PENDING'
+--------------
+
+--------------
+COMMIT
+--------------
+
+--------------
+SELECT enrollment_id, status, amount, paid_on
+FROM Payment WHERE enrollment_id = 3
+--------------
+
++---------------+--------+---------+------------+
+| enrollment_id | status | amount  | paid_on    |
++---------------+--------+---------+------------+
+|             3 | PAID   | 1500.00 | 2026-02-12 |
++---------------+--------+---------+------------+
+--------------
+START TRANSACTION
+--------------
+
+--------------
+UPDATE Payment AS p
+INNER JOIN Enrollment AS e ON e.enrollment_id = p.enrollment_id
+INNER JOIN Course AS c ON c.course_id = e.course_id
+SET p.status = 'PAID', p.amount = c.fee, p.paid_on = '2026-02-12'
+WHERE p.enrollment_id = 8 AND p.status = 'PENDING'
+--------------
+
+--------------
+SELECT enrollment_id, status, amount, paid_on
+FROM Payment WHERE enrollment_id = 8
+--------------
+
++---------------+--------+---------+------------+
+| enrollment_id | status | amount  | paid_on    |
++---------------+--------+---------+------------+
+|             8 | PAID   | 1200.00 | 2026-02-12 |
++---------------+--------+---------+------------+
+--------------
+ROLLBACK
+--------------
+
+--------------
+SELECT enrollment_id, status, amount, paid_on
+FROM Payment WHERE enrollment_id = 8
+--------------
+
++---------------+---------+--------+---------+
+| enrollment_id | status  | amount | paid_on |
++---------------+---------+--------+---------+
+|             8 | PENDING |   0.00 | NULL    |
++---------------+---------+--------+---------+
+--------------
+START TRANSACTION
+--------------
+
+--------------
+DELETE FROM Payment
+WHERE enrollment_id = 8 AND status = 'PENDING'
+--------------
+
+--------------
+SELECT COUNT(*) AS payment_rows_after_delete
+FROM Payment WHERE enrollment_id = 8
+--------------
+
++---------------------------+
+| payment_rows_after_delete |
++---------------------------+
+|                         0 |
++---------------------------+
+--------------
+ROLLBACK
+--------------
+
+--------------
+SELECT COUNT(*) AS payment_rows_after_rollback
+FROM Payment WHERE enrollment_id = 8
+--------------
+
++-----------------------------+
+| payment_rows_after_rollback |
++-----------------------------+
+|                           1 |
++-----------------------------+
+Completed transaction.sql
+
+===== Verification after reconnecting =====
+--------------
+SELECT VERSION() AS mysql_version, (SELECT COUNT(*) FROM Student) AS students, (SELECT COUNT(*) FROM Course) AS courses, (SELECT COUNT(*) FROM Enrollment) AS enrollments, (SELECT COUNT(*) FROM Payment) AS payments
+--------------
+
++---------------+----------+---------+-------------+----------+
+| mysql_version | students | courses | enrollments | payments |
++---------------+----------+---------+-------------+----------+
+| 8.0.43        |       10 |       5 |          15 |       15 |
++---------------+----------+---------+-------------+----------+
+--------------
+SELECT enrollment_id,status,amount FROM Payment WHERE enrollment_id IN (3,8,13) ORDER BY enrollment_id
+--------------
+
++---------------+---------+---------+
+| enrollment_id | status  | amount  |
++---------------+---------+---------+
+|             3 | PAID    | 1500.00 |
+|             8 | PENDING |    0.00 |
+|            13 | PENDING |    0.00 |
++---------------+---------+---------+
