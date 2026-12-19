@@ -1,5 +1,3 @@
-
-
 CREATE DATABASE IF NOT EXISTS hcl_student_enrollment
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_0900_ai_ci;
