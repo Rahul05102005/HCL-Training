@@ -13,6 +13,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -73,16 +74,36 @@ public class GlobalExceptionHandler {
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .sorted()
                 .toList();
-        return problem(HttpStatus.BAD_REQUEST, "Validation Failed",
+        var response = problem(HttpStatus.BAD_REQUEST, "Validation Failed",
                 "The request contains invalid data.", request, details);
+        response.getBody().setProperty("fieldErrors", ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> new FieldError(error.getField(), error.getDefaultMessage())).toList());
+        return response;
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public org.springframework.http.ResponseEntity<ProblemDetail> handleConstraintViolation(
+            ConstraintViolationException ex, HttpServletRequest request) {
+        var response = problem(HttpStatus.BAD_REQUEST, "Validation Failed",
+                "The request contains invalid data.", request);
+        response.getBody().setProperty("fieldErrors", ex.getConstraintViolations().stream()
+                .map(error -> new FieldError(error.getPropertyPath().toString(), error.getMessage())).toList());
+        return response;
     }
 
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
-            ConstraintViolationException.class})
+            IllegalArgumentException.class})
     public org.springframework.http.ResponseEntity<ProblemDetail> handleMalformedRequest(
             Exception ex, HttpServletRequest request) {
         return problem(HttpStatus.BAD_REQUEST, "Bad Request",
                 "The request contains invalid or malformed data.", request);
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public org.springframework.http.ResponseEntity<ProblemDetail> handleUnsupportedMediaType(
+            HttpMediaTypeNotSupportedException ex, HttpServletRequest request) {
+        return problem(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported Media Type",
+                "Send a supported request content type.", request);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -118,6 +139,8 @@ public class GlobalExceptionHandler {
             HttpStatus status, String title, String detail, HttpServletRequest request) {
         return problem(status, title, detail, request, null);
     }
+
+    public record FieldError(String field, String message) {}
 
     private org.springframework.http.ResponseEntity<ProblemDetail> problem(
             HttpStatus status, String title, String detail, HttpServletRequest request, List<String> details) {

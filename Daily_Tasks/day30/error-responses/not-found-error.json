@@ -1,0 +1,8 @@
+{
+  "type": "about:blank",
+  "title": "Resource Not Found",
+  "status": 404,
+  "detail": "Book not found with id: 999",
+  "instance": "/api/v1/books/999",
+  "timestamp": "2026-12-19T10:32:00"
+}

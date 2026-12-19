@@ -6,6 +6,7 @@ import com.sportx.backend.entity.*;
 import com.sportx.backend.exception.BadRequestException;
 import com.sportx.backend.exception.ResourceNotFoundException;
 import com.sportx.backend.repository.*;
+import com.sportx.backend.validation.TournamentDateValidator;
 import com.sportx.backend.util.PaginationSupport;
 import com.sportx.backend.security.UserPrincipal;
 import org.springframework.data.domain.Page;
@@ -44,7 +45,7 @@ public class TournamentService {
         UserEntity organizer = userRepository.findById(principal.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + principal.getId()));
 
-        if (request.endDate().isBefore(request.startDate())) {
+        if (!TournamentDateValidator.isValidRange(request.startDate(), request.endDate())) {
             throw new BadRequestException("Tournament end date cannot be before start date");
         }
 
@@ -187,7 +188,7 @@ public class TournamentService {
 
     private void validateTournamentRules(java.time.LocalDate startDate, java.time.LocalDate endDate,
                                          Integer minTeams, Integer maxTeams) {
-        if (endDate.isBefore(startDate)) {
+        if (!TournamentDateValidator.isValidRange(startDate, endDate)) {
             throw new BadRequestException("Tournament end date cannot be before start date");
         }
         int minimum = minTeams == null ? 4 : minTeams;

@@ -1,0 +1,18 @@
+{
+  "type": "about:blank",
+  "title": "Validation Failed",
+  "status": 400,
+  "detail": "One or more fields contain invalid values.",
+  "instance": "/api/v1/books",
+  "timestamp": "2026-12-19T10:30:00",
+  "fieldErrors": [
+    {
+      "field": "title",
+      "message": "Title must not be blank."
+    },
+    {
+      "field": "price",
+      "message": "Price must be greater than zero."
+    }
+  ]
+}
