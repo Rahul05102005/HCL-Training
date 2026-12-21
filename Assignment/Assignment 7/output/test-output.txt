@@ -1,4 +1,4 @@
-Assignment 7 automated test result
+Assignment 7 test result
 Date: 2026-12-21 (local)
 Verification: Maven clean verify
 The packaged build completed successfully; this is the Surefire report from the final run.
