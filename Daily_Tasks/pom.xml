@@ -1,0 +1,18 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.hcl</groupId>
+    <artifactId>training</artifactId>
+    <version>1.0</version>
+    <packaging>pom</packaging>
+    <modules>
+        <module>day31</module>
+        <module>day32</module>
+        <module>day37/catalog</module>
+        <module>day33</module>
+        <module>day34</module>
+        <module>day35</module>
+        <module>day36</module>
+        <module>day37</module>
+        <module>day38</module>
+    </modules>
+</project>
