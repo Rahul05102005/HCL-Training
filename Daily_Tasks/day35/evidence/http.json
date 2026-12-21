@@ -1,0 +1,424 @@
+{
+  "ui": "http://127.0.0.1:8035/swagger-ui/index.html",
+  "status": 200,
+  "definition": "/v3/api-docs",
+  "routes": {
+    "get /api/v1/tournaments/{id}": {
+      "summary": "Get Tournament Details",
+      "codes": [
+        "200",
+        "400",
+        "404",
+        "406",
+        "500"
+      ],
+      "schema": {
+        "$ref": "#/components/schemas/ApiResponseTournamentResponseDto"
+      }
+    },
+    "put /api/v1/tournaments/{id}": {
+      "summary": "Replace Tournament",
+      "codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "406",
+        "409",
+        "500"
+      ],
+      "schema": {
+        "$ref": "#/components/schemas/ApiResponseTournamentResponseDto"
+      }
+    },
+    "delete /api/v1/tournaments/{id}": {
+      "summary": "Delete Empty Tournament",
+      "codes": [
+        "204",
+        "400",
+        "401",
+        "403",
+        "404",
+        "406",
+        "409",
+        "500"
+      ]
+    },
+    "patch /api/v1/tournaments/{id}": {
+      "summary": "Update Tournament Fields",
+      "codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "406",
+        "409",
+        "500"
+      ],
+      "schema": {
+        "$ref": "#/components/schemas/ApiResponseTournamentResponseDto"
+      }
+    },
+    "get /api/v1/tournaments": {
+      "summary": "List Tournaments",
+      "codes": [
+        "200",
+        "400",
+        "404",
+        "406",
+        "500"
+      ],
+      "schema": {
+        "$ref": "#/components/schemas/ApiResponseListTournamentResponseDto"
+      }
+    },
+    "post /api/v1/tournaments": {
+      "summary": "Create Tournament",
+      "codes": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "404",
+        "406",
+        "409",
+        "500"
+      ],
+      "schema": {
+        "$ref": "#/components/schemas/ApiResponseTournamentResponseDto"
+      }
+    },
+    "post /api/v1/tournaments/{id}/fixtures/generate": {
+      "summary": "Generate Fixtures",
+      "codes": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "406",
+        "409",
+        "500"
+      ],
+      "schema": {
+        "$ref": "#/components/schemas/ApiResponseListMatchResponseDto"
+      }
+    },
+    "get /api/v1/tournaments/{id}/pulse": {
+      "summary": "Tournament Pulse",
+      "codes": [
+        "200",
+        "400",
+        "404",
+        "406",
+        "500"
+      ],
+      "schema": {
+        "$ref": "#/components/schemas/ApiResponseTournamentPulseDto"
+      }
+    }
+  },
+  "requests": {
+    "total": 16,
+    "pending": 0,
+    "failed": 0
+  },
+  "assertions": {
+    "total": 20,
+    "pending": 0,
+    "failed": 0
+  },
+  "results": [
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8035/api/v1/tournaments",
+      "body": "{}",
+      "status": 400,
+      "response": {
+        "type": "about:blank",
+        "title": "Validation Failed",
+        "status": 400,
+        "detail": "The request contains invalid data.",
+        "instance": "/api/v1/tournaments",
+        "message": "The request contains invalid data.",
+        "timestamp": "2026-12-21T15:54:07.751487100",
+        "details": [
+          "endDate: End date is required",
+          "format: Format is required (ROUND_ROBIN, KNOCKOUT, HYBRID)",
+          "name: Tournament name is required",
+          "sportId: Sport ID is required",
+          "startDate: Start date is required"
+        ],
+        "fieldErrors": [
+          {
+            "field": "name",
+            "message": "Tournament name is required"
+          },
+          {
+            "field": "sportId",
+            "message": "Sport ID is required"
+          },
+          {
+            "field": "format",
+            "message": "Format is required (ROUND_ROBIN, KNOCKOUT, HYBRID)"
+          },
+          {
+            "field": "startDate",
+            "message": "Start date is required"
+          },
+          {
+            "field": "endDate",
+            "message": "End date is required"
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8035/api/v1/tournaments",
+      "body": "{\"name\":\"Review Cup\",\"sportId\":1,\"format\":\"ROUND_ROBIN\",\"startDate\":\"2035-06-01\",\"endDate\":\"2035-06-07\",\"minTeams\":4,\"maxTeams\":8}",
+      "status": 201,
+      "response": {
+        "success": true,
+        "message": "Tournament created successfully",
+        "data": {
+          "id": 3,
+          "name": "Review Cup",
+          "sportId": 1,
+          "sportName": "Football",
+          "organizerId": 1,
+          "organizerName": "System Administrator",
+          "format": "ROUND_ROBIN",
+          "startDate": "2035-06-01",
+          "endDate": "2035-06-07",
+          "status": "UPCOMING",
+          "minTeams": 4,
+          "maxTeams": 8,
+          "currentTeamsCount": 0,
+          "description": null,
+          "createdAt": "2026-12-21T15:54:07.8855524"
+        },
+        "timestamp": "2026-12-21T15:54:07.8965562"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8035/api/v1/tournaments?page=0&size=1&sort=name",
+      "status": 200,
+      "response": {
+        "success": true,
+        "message": "Tournaments retrieved",
+        "data": [
+          {
+            "id": 2,
+            "name": "Kongu Region Collegiate Cricket Trophy 2026",
+            "sportId": 2,
+            "sportName": "Cricket",
+            "organizerId": 2,
+            "organizerName": "Prof. K. Rajasekaran",
+            "format": "ROUND_ROBIN",
+            "startDate": "2026-12-26",
+            "endDate": "2027-01-10",
+            "status": "UPCOMING",
+            "minTeams": 4,
+            "maxTeams": 6,
+            "currentTeamsCount": 0,
+            "description": "T20 inter-collegiate cricket tournament organized by Kongu region sports council.",
+            "createdAt": "2026-12-21T15:54:01.954556"
+          }
+        ],
+        "timestamp": "2026-12-21T15:54:08.0568743"
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "http://127.0.0.1:8035/api/v1/tournaments/3",
+      "body": "{\"name\":\"Replaced Cup\",\"sportId\":1,\"format\":\"ROUND_ROBIN\",\"startDate\":\"2035-06-01\",\"endDate\":\"2035-06-07\",\"minTeams\":4,\"maxTeams\":8}",
+      "status": 200,
+      "response": {
+        "success": true,
+        "message": "Tournament replaced",
+        "data": {
+          "id": 3,
+          "name": "Replaced Cup",
+          "sportId": 1,
+          "sportName": "Football",
+          "organizerId": 1,
+          "organizerName": "System Administrator",
+          "format": "ROUND_ROBIN",
+          "startDate": "2035-06-01",
+          "endDate": "2035-06-07",
+          "status": "UPCOMING",
+          "minTeams": 4,
+          "maxTeams": 8,
+          "currentTeamsCount": 0,
+          "description": null,
+          "createdAt": "2026-12-21T15:54:07.885552"
+        },
+        "timestamp": "2026-12-21T15:54:08.2055315"
+      }
+    },
+    {
+      "method": "PATCH",
+      "url": "http://127.0.0.1:8035/api/v1/tournaments/3",
+      "body": "{\"sportId\":999999}",
+      "status": 404,
+      "response": {
+        "type": "about:blank",
+        "title": "Resource Not Found",
+        "status": 404,
+        "detail": "Sport not found: 999999",
+        "instance": "/api/v1/tournaments/3",
+        "message": "Sport not found: 999999",
+        "timestamp": "2026-12-21T15:54:08.321283900"
+      }
+    },
+    {
+      "method": "PATCH",
+      "url": "http://127.0.0.1:8035/api/v1/tournaments/3",
+      "body": "{\"minTeams\":9}",
+      "status": 400,
+      "response": {
+        "type": "about:blank",
+        "title": "Bad Request",
+        "status": 400,
+        "detail": "Minimum team count cannot exceed maximum team count",
+        "instance": "/api/v1/tournaments/3",
+        "message": "Minimum team count cannot exceed maximum team count",
+        "timestamp": "2026-12-21T15:54:08.429863"
+      }
+    },
+    {
+      "method": "PATCH",
+      "url": "http://127.0.0.1:8035/api/v1/tournaments/3",
+      "body": "{\"endDate\":\"2035-05-01\"}",
+      "status": 400,
+      "response": {
+        "type": "about:blank",
+        "title": "Bad Request",
+        "status": 400,
+        "detail": "Tournament end date cannot be before start date",
+        "instance": "/api/v1/tournaments/3",
+        "message": "Tournament end date cannot be before start date",
+        "timestamp": "2026-12-21T15:54:08.542463900"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8035/api/v1/tournaments/3/fixtures/generate",
+      "status": 400,
+      "response": {
+        "type": "about:blank",
+        "title": "Bad Request",
+        "status": 400,
+        "detail": "At least two approved teams are required to generate fixtures",
+        "instance": "/api/v1/tournaments/3/fixtures/generate",
+        "message": "At least two approved teams are required to generate fixtures",
+        "timestamp": "2026-12-21T15:54:08.663696200"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8035/api/v1/tournaments/3/pulse",
+      "status": 200,
+      "response": {
+        "success": true,
+        "message": "Tournament Pulse data retrieved",
+        "data": {
+          "tournamentId": 3,
+          "tournamentName": "Replaced Cup",
+          "sportName": "Football",
+          "status": "UPCOMING",
+          "totalTeams": 0,
+          "totalFixtures": 0,
+          "completedMatches": 0,
+          "liveMatchesCount": 0,
+          "completionPercentage": 0,
+          "leaderTeam": null,
+          "liveMatches": [],
+          "upcomingMatches": [],
+          "recentResults": [],
+          "recentAnnouncements": []
+        },
+        "timestamp": "2026-12-21T15:54:08.9147579"
+      }
+    },
+    {
+      "method": "PATCH",
+      "url": "http://127.0.0.1:8035/api/v1/tournaments/3",
+      "body": "{\"name\":\"Updated Cup\"}",
+      "status": 200,
+      "response": {
+        "success": true,
+        "message": "Tournament updated",
+        "data": {
+          "id": 3,
+          "name": "Updated Cup",
+          "sportId": 1,
+          "sportName": "Football",
+          "organizerId": 1,
+          "organizerName": "System Administrator",
+          "format": "ROUND_ROBIN",
+          "startDate": "2035-06-01",
+          "endDate": "2035-06-07",
+          "status": "UPCOMING",
+          "minTeams": 4,
+          "maxTeams": 8,
+          "currentTeamsCount": 0,
+          "description": null,
+          "createdAt": "2026-12-21T15:54:07.885552"
+        },
+        "timestamp": "2026-12-21T15:54:09.0533004"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8035/api/v1/tournaments/3",
+      "status": 200,
+      "response": {
+        "success": true,
+        "message": "Tournament retrieved",
+        "data": {
+          "id": 3,
+          "name": "Updated Cup",
+          "sportId": 1,
+          "sportName": "Football",
+          "organizerId": 1,
+          "organizerName": "System Administrator",
+          "format": "ROUND_ROBIN",
+          "startDate": "2035-06-01",
+          "endDate": "2035-06-07",
+          "status": "UPCOMING",
+          "minTeams": 4,
+          "maxTeams": 8,
+          "currentTeamsCount": 0,
+          "description": null,
+          "createdAt": "2026-12-21T15:54:07.885552"
+        },
+        "timestamp": "2026-12-21T15:54:09.1475945"
+      }
+    },
+    {
+      "method": "DELETE",
+      "url": "http://127.0.0.1:8035/api/v1/tournaments/3",
+      "status": 204,
+      "response": null
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8035/api/v1/tournaments/3",
+      "status": 404,
+      "response": {
+        "type": "about:blank",
+        "title": "Resource Not Found",
+        "status": 404,
+        "detail": "Tournament not found: 3",
+        "instance": "/api/v1/tournaments/3",
+        "message": "Tournament not found: 3",
+        "timestamp": "2026-12-21T15:54:09.419609500"
+      }
+    }
+  ]
+}

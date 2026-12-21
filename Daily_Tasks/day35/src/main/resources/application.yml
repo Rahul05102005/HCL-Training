@@ -1,0 +1,28 @@
+server:
+  port: 8035
+  address: 127.0.0.1
+spring:
+  datasource:
+    url: jdbc:h2:mem:day35;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+  profiles:
+    active: test
+  flyway:
+    enabled: false
+sportx:
+  seeder:
+    demo-password: ${SPORTX_DEMO_PASSWORD:local-review-only}
+  jwt:
+    secret: ${SPORTX_JWT_SECRET}
+    expiration-ms: 300000
+    refresh-expiration-ms: 604800000
+springdoc:
+  api-docs:
+    version: OPENAPI_3_0
+  swagger-ui:
+    path: /swagger-ui.html
