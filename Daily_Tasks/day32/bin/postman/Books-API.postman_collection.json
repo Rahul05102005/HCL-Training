@@ -1,0 +1,252 @@
+{
+  "info": {
+    "name": "Day 32 JPA queries",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8032"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/books",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Northanger Abbey\",\n  \"author\": \"Jane Austen\",\n  \"isbn\": \"9780141439792\",\n  \"price\": 425.5\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201',()=>pm.response.to.have.status(201));",
+              "pm.test('Content',function(){const result=pm.response.json();pm.expect(result.id).to.be.a(\"number\"); pm.collectionVariables.set(\"id\",result.id); pm.expect(result.price).to.equal(425.5);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "All",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Content',function(){const result=pm.response.json();pm.expect(result.map(x=>x.id)).to.include(Number(pm.collectionVariables.get(\"id\")));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/{{id}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Content',function(){const result=pm.response.json();pm.expect(result.title).to.equal(\"Northanger Abbey\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Author",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/search?author=AuSt",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Content',function(){const result=pm.response.json();pm.expect(result.map(x=>x.id)).to.include(Number(pm.collectionVariables.get(\"id\")));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Title",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/search/title?title=ANGER",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Content',function(){const result=pm.response.json();pm.expect(result.map(x=>x.id)).to.include(Number(pm.collectionVariables.get(\"id\")));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ISBN",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/isbn/9780141439792",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Content',function(){const result=pm.response.json();pm.expect(result.id).to.equal(Number(pm.collectionVariables.get(\"id\")));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "JPQL",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/priced-above?amount=299",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Content',function(){const result=pm.response.json();pm.expect(result.map(x=>x.id)).to.include(Number(pm.collectionVariables.get(\"id\")));pm.expect(result.every(x=>x.price>299)).to.equal(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Native",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/native?author=Jane%20Austen",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Content',function(){const result=pm.response.json();pm.expect(result.map(x=>x.id)).to.include(Number(pm.collectionVariables.get(\"id\")));pm.expect(result.every(x=>x.author.toLowerCase()===\"jane austen\")).to.equal(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/api/books/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Northanger Abbey\",\n  \"author\": \"Jane Austen\",\n  \"isbn\": \"9780141439792\",\n  \"price\": 399\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Content',function(){const result=pm.response.json();pm.expect(result.price).to.equal(399);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/books/{{id}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 204',()=>pm.response.to.have.status(204));",
+              "pm.test('Content',function(){pm.expect(pm.response.text()).to.equal(\"\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/{{id}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404',()=>pm.response.to.have.status(404));",
+              "pm.test('Content',function(){const result=pm.response.json();pm.expect(result.status).to.equal(404);});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
