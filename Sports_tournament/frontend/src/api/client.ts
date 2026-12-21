@@ -85,25 +85,12 @@ async function request<T = any>(
 
   let response = await fetch(url, init);
 
-  const isAuthRequest = /\/auth\/(login|register|google|refresh)$/.test(path);
+  const isAuthRequest = /\/auth\/(login|register|google|refresh|logout)$/.test(path);
   const refreshToken = localStorage.getItem('sportx_refresh_token');
   if (response.status === 401 && !isAuthRequest && refreshToken) {
     try {
-      const refreshResponse = await fetch(buildUrl('/auth/refresh'), {
-        method: 'POST',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refreshToken }),
-      });
-      const refreshed = await parseResponse(refreshResponse);
-      const payload = refreshed.data as { data?: { accessToken?: string; refreshToken?: string } };
-      const newAccessToken = payload?.data?.accessToken;
-
-      if (!refreshResponse.ok || !newAccessToken) throw new Error('Token refresh failed');
-
-      localStorage.setItem('sportx_access_token', newAccessToken);
-      if (payload.data?.refreshToken) {
-        localStorage.setItem('sportx_refresh_token', payload.data.refreshToken);
-      }
+      const current = localStorage.getItem('sportx_access_token');
+      const newAccessToken = current && current !== token ? current : await rotate(refreshToken);
 
       const retryHeaders = new Headers(init.headers);
       retryHeaders.set('Authorization', `Bearer ${newAccessToken}`);
@@ -144,3 +131,31 @@ const api = {
 };
 
 export default api;
+
+let pendingRefresh: Promise<string> | undefined;
+
+function rotate(refreshToken: string): Promise<string> {
+  if (!pendingRefresh) {
+    pendingRefresh = (async () => {
+      const refreshResponse = await fetch(buildUrl('/auth/refresh'), {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      });
+      const refreshed = await parseResponse(refreshResponse);
+      const payload = refreshed.data as { data?: { accessToken?: string; refreshToken?: string } };
+      const newAccessToken = payload?.data?.accessToken;
+
+      if (!refreshResponse.ok || !newAccessToken) throw new Error('Token refresh failed');
+
+      if (localStorage.getItem('sportx_refresh_token') !== refreshToken) throw new Error('Session changed');
+      localStorage.setItem('sportx_access_token', newAccessToken);
+      if (payload.data?.refreshToken) {
+        localStorage.setItem('sportx_refresh_token', payload.data.refreshToken);
+      }
+
+      return newAccessToken;
+    })().finally(() => { pendingRefresh = undefined; });
+  }
+  return pendingRefresh;
+}

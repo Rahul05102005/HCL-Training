@@ -25,8 +25,7 @@ public interface PlayerRepository extends JpaRepository<PlayerEntity, Long> {
               AND (:eligible IS NULL OR p.isEligible = :eligible)
               AND (:search IS NULL OR :search = ''
                    OR LOWER(p.fullName) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(COALESCE(p.position, '')) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(COALESCE(p.studentRollNo, '')) LIKE LOWER(CONCAT('%', :search, '%')))
+                   OR LOWER(COALESCE(p.position, '')) LIKE LOWER(CONCAT('%', :search, '%')))
             """)
     @EntityGraph(attributePaths = "team")
     Page<PlayerEntity> searchByTeamId(

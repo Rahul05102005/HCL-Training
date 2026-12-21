@@ -8,6 +8,7 @@ import com.sportx.backend.dto.tournament.TournamentPulseDto;
 import com.sportx.backend.dto.tournament.TournamentResponseDto;
 import com.sportx.backend.service.TournamentService;
 import com.sportx.backend.util.PaginationSupport;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -34,6 +35,10 @@ public class TournamentController {
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN', 'ORGANIZER')")
     @Operation(summary = "Create Tournament", description = "Create a new tournament (Requires ADMIN or ORGANIZER role)")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201",
+                    description = "Created", useReturnTypeSchema = true)
+    })
     public ResponseEntity<ApiResponse<TournamentResponseDto>> createTournament(
             @Valid @RequestBody TournamentCreateRequest request,
             Authentication authentication
@@ -46,8 +51,12 @@ public class TournamentController {
     @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("@securityEvaluator.isTournamentOwner(authentication, #id)")
     @Operation(summary = "Replace Tournament", description = "Replace the editable tournament fields; the organizer remains unchanged.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    description = "Replaced", useReturnTypeSchema = true)
+    })
     public ResponseEntity<ApiResponse<TournamentResponseDto>> replaceTournament(
-            @PathVariable Long id, @Valid @RequestBody TournamentCreateRequest request) {
+            @Parameter(description = "Tournament ID") @PathVariable Long id, @Valid @RequestBody TournamentCreateRequest request) {
         TournamentResponseDto response = tournamentService.replaceTournament(id, request);
         return ResponseEntity.ok(ApiResponse.ok("Tournament replaced", response));
     }
@@ -55,8 +64,12 @@ public class TournamentController {
     @PatchMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("@securityEvaluator.isTournamentOwner(authentication, #id)")
     @Operation(summary = "Update Tournament Fields", description = "Update only the tournament fields supplied in the request.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    description = "Updated", useReturnTypeSchema = true)
+    })
     public ResponseEntity<ApiResponse<TournamentResponseDto>> updateTournament(
-            @PathVariable Long id, @Valid @RequestBody TournamentPatchRequest request) {
+            @Parameter(description = "Tournament ID") @PathVariable Long id, @Valid @RequestBody TournamentPatchRequest request) {
         TournamentResponseDto response = tournamentService.updateTournament(id, request);
         return ResponseEntity.ok(ApiResponse.ok("Tournament updated", response));
     }
@@ -64,13 +77,21 @@ public class TournamentController {
     @DeleteMapping("/{id}")
     @PreAuthorize("@securityEvaluator.isTournamentOwner(authentication, #id)")
     @Operation(summary = "Delete Empty Tournament", description = "Delete a tournament only while it has no teams, fixtures, standings, or announcements.")
-    public ResponseEntity<Void> deleteTournament(@PathVariable Long id) {
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "204",
+                    description = "Deleted")
+    })
+    public ResponseEntity<Void> deleteTournament(@Parameter(description = "Tournament ID") @PathVariable Long id) {
         tournamentService.deleteTournament(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping
     @Operation(summary = "List Tournaments", description = "Retrieve paginated list of tournaments with optional status filter, search keyword, and sorting")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    description = "Tournament page", useReturnTypeSchema = true)
+    })
     public ResponseEntity<ApiResponse<List<TournamentResponseDto>>> getAllTournaments(
             @Parameter(description = "Optional tournament status filter (UPCOMING, ONGOING, COMPLETED, CANCELLED)")
             @RequestParam(required = false) String status,
@@ -90,22 +111,38 @@ public class TournamentController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get Tournament Details", description = "Retrieve detailed information for a specific tournament")
-    public ResponseEntity<ApiResponse<TournamentResponseDto>> getTournamentById(@PathVariable Long id) {
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    description = "Tournament details", useReturnTypeSchema = true)
+    })
+    public ResponseEntity<ApiResponse<TournamentResponseDto>> getTournamentById(@Parameter(description = "Tournament ID") @PathVariable Long id) {
         TournamentResponseDto response = tournamentService.getTournamentById(id);
         return ResponseEntity.ok(ApiResponse.ok("Tournament retrieved", response));
     }
 
     @PostMapping("/{id}/fixtures/generate")
     @PreAuthorize("@securityEvaluator.isTournamentOwner(authentication, #id)")
-    @Operation(summary = "Generate Fixtures", description = "Automatically generates Round-Robin fixtures for all approved teams (Requires Tournament Owner/Admin)")
-    public ResponseEntity<ApiResponse<List<MatchResponseDto>>> generateFixtures(@PathVariable Long id) {
+    @Operation(summary = "Generate Fixtures", description = "Generates fixtures according to the tournament format for all approved teams (Requires Tournament Owner/Admin)")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    description = "Generated matches", useReturnTypeSchema = true),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409",
+                    description = "Fixtures already exist", content = @io.swagger.v3.oas.annotations.media.Content(
+                            mediaType = "application/problem+json", schema = @io.swagger.v3.oas.annotations.media.Schema(
+                                    implementation = org.springframework.http.ProblemDetail.class)))
+    })
+    public ResponseEntity<ApiResponse<List<MatchResponseDto>>> generateFixtures(@Parameter(description = "Tournament ID") @PathVariable Long id) {
         List<MatchResponseDto> fixtures = tournamentService.generateFixtures(id);
         return ResponseEntity.ok(ApiResponse.ok("Fixtures generated successfully", fixtures));
     }
 
     @GetMapping("/{id}/pulse")
     @Operation(summary = "Tournament Pulse", description = "Aggregates real-time pulse data: live matches, completion rate, leaderboards, and recent alerts")
-    public ResponseEntity<ApiResponse<TournamentPulseDto>> getTournamentPulse(@PathVariable Long id) {
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    description = "Tournament pulse", useReturnTypeSchema = true)
+    })
+    public ResponseEntity<ApiResponse<TournamentPulseDto>> getTournamentPulse(@Parameter(description = "Tournament ID") @PathVariable Long id) {
         TournamentPulseDto pulse = tournamentService.getTournamentPulse(id);
         return ResponseEntity.ok(ApiResponse.ok("Tournament Pulse data retrieved", pulse));
     }

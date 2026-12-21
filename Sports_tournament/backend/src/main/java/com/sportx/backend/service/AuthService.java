@@ -28,6 +28,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final com.sportx.backend.security.RefreshGrants grants;
     private final JwtTokenProvider tokenProvider;
     private final GoogleTokenVerifier googleTokenVerifier;
 
@@ -41,7 +42,7 @@ public class AuthService {
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
 
         String accessToken = tokenProvider.generateToken(authentication);
-        String refreshToken = tokenProvider.generateRefreshToken(principal.getUsername());
+        String refreshToken = grants.issue(principal.getUsername());
 
         UserSummaryDto userSummary = UserSummaryDto.builder()
                 .id(principal.getId())
@@ -70,11 +71,11 @@ public class AuthService {
         }
 
         String requestedRole = request.getRole() == null || request.getRole().isBlank()
-                ? "ROLE_ORGANIZER"
+                ? "ROLE_VIEWER"
                 : request.getRole().trim().toUpperCase();
         final String roleName = requestedRole.startsWith("ROLE_") ? requestedRole : "ROLE_" + requestedRole;
-        if (!java.util.Set.of("ROLE_ORGANIZER", "ROLE_REFEREE", "ROLE_PLAYER").contains(roleName)) {
-            throw new BadRequestException("Registration role must be ORGANIZER, REFEREE, or PLAYER");
+        if (!java.util.Set.of("ROLE_ORGANIZER", "ROLE_REFEREE", "ROLE_PLAYER", "ROLE_VIEWER", "ROLE_TEAM_MANAGER").contains(roleName)) {
+            throw new BadRequestException("Unsupported registration role");
         }
 
         RoleEntity role = roleRepository.findByName(roleName)
@@ -133,7 +134,7 @@ public class AuthService {
         }
 
         String accessToken = tokenProvider.generateTokenFromUsername(user.getUsername(), user.getId(), user.getRole().getName());
-        String refreshToken = tokenProvider.generateRefreshToken(user.getUsername());
+        String refreshToken = grants.issue(user.getUsername());
 
         UserSummaryDto userSummary = UserSummaryDto.builder()
                 .id(user.getId())
@@ -152,18 +153,28 @@ public class AuthService {
                 .build();
     }
 
-    @Transactional(readOnly = true)
-    public AuthResponse refreshToken(RefreshTokenRequest request) {
-        if (!tokenProvider.validateToken(request.getRefreshToken())) {
-            throw new BadRequestException("Invalid or expired refresh token");
-        }
+    public void logout(RefreshTokenRequest request) {
+        grants.consume(request.getRefreshToken());
+    }
 
-        String username = tokenProvider.getUsernameFromJwt(request.getRefreshToken());
+    @Transactional
+    public void changeRole(Long id, String role) {
+        if (!java.util.Set.of("ROLE_ADMIN", "ROLE_ORGANIZER", "ROLE_REFEREE", "ROLE_PLAYER",
+                "ROLE_TEAM_MANAGER", "ROLE_VIEWER").contains(role)) throw new BadRequestException("Unknown role");
+        var user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        user.setRole(roleRepository.findByName(role)
+                .orElseGet(() -> roleRepository.save(RoleEntity.builder().name(role).build())));
+    }
+
+    @Transactional
+    public AuthResponse refreshToken(RefreshTokenRequest request) {
+        String username = grants.consume(request.getRefreshToken());
         UserEntity user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + username));
+                .filter(account -> Boolean.TRUE.equals(account.getActive()))
+                .orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Invalid account"));
 
         String newAccessToken = tokenProvider.generateTokenFromUsername(user.getUsername(), user.getId(), user.getRole().getName());
-        String newRefreshToken = tokenProvider.generateRefreshToken(user.getUsername());
+        String newRefreshToken = grants.issue(user.getUsername());
 
         UserSummaryDto userSummary = UserSummaryDto.builder()
                 .id(user.getId())

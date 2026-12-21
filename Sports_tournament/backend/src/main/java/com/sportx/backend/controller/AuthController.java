@@ -36,7 +36,7 @@ public class AuthController {
     }
 
     @PostMapping(path = "/register", consumes = MediaType.APPLICATION_JSON_VALUE)
-    @Operation(summary = "User Registration", description = "Register a new account (ORGANIZER, REFEREE, PLAYER, etc.)")
+    @Operation(summary = "User Registration", description = "Register a non-admin account. The default role is VIEWER.")
     public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest request) {
         AuthResponse response = authService.register(request);
         return new ResponseEntity<>(ApiResponse.ok("Registration successful", response), HttpStatus.CREATED);
@@ -47,6 +47,13 @@ public class AuthController {
     public ResponseEntity<ApiResponse<AuthResponse>> refresh(@Valid @RequestBody RefreshTokenRequest request) {
         AuthResponse response = authService.refreshToken(request);
         return ResponseEntity.ok(ApiResponse.ok("Token refreshed successfully", response));
+    }
+
+    @PostMapping("/logout")
+    @Operation(summary = "Log out", description = "Consume the current refresh token. Access expires within five minutes.")
+    @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    public void logout(@Valid @RequestBody RefreshTokenRequest request) {
+        authService.logout(request);
     }
 
     @GetMapping("/me")

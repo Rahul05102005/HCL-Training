@@ -26,8 +26,8 @@ public class MatchController {
     private final MatchService matchService;
 
     @PostMapping(path = "/fixtures", consumes = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN', 'ORGANIZER')")
-    @Operation(summary = "Schedule Fixture", description = "Schedule a fixture with conflict detection (rest periods and venue availability)")
+    @PreAuthorize("hasAnyRole('ADMIN', 'ORGANIZER') and @securityEvaluator.isTournamentOwner(authentication, #request.tournamentId)")
+    @Operation(summary = "Schedule Fixture", description = "Admins and tournament owners can schedule a fixture. The service checks rest periods and venue availability.")
     public ResponseEntity<ApiResponse<FixtureResponseDto>> createFixture(@Valid @RequestBody FixtureCreateRequest request) {
         FixtureResponseDto fixture = matchService.createFixture(request);
         return new ResponseEntity<>(ApiResponse.ok("Fixture scheduled successfully", fixture), HttpStatus.CREATED);
@@ -72,8 +72,8 @@ public class MatchController {
     }
 
     @PostMapping(path = "/matches/{id}/score-events", consumes = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN', 'ORGANIZER', 'REFEREE')")
-    @Operation(summary = "Log Score Event", description = "Log a goal, point, or card; updates running score and match status to LIVE")
+    @PreAuthorize("@securityEvaluator.canScore(authentication, #id)")
+    @Operation(summary = "Log Score Event", description = "Admins, tournament owners and assigned referees can record goals, points and cards on an active match.")
     public ResponseEntity<ApiResponse<ScoreEventResponseDto>> addScoreEvent(
             @PathVariable Long id,
             @Valid @RequestBody ScoreEventRequest request
@@ -98,7 +98,7 @@ public class MatchController {
     }
 
     @PostMapping(path = "/matches/{id}/finalize", consumes = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN', 'ORGANIZER', 'REFEREE')")
+    @PreAuthorize("@securityEvaluator.canScore(authentication, #id)")
     @Operation(summary = "Finalize Match", description = "Finalizes the match, locks the scores, marks the winner, and updates standings tables atomically in an ACID transaction")
     public ResponseEntity<ApiResponse<MatchResponseDto>> finalizeMatch(
             @PathVariable Long id,

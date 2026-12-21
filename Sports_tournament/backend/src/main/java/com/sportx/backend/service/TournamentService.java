@@ -45,23 +45,13 @@ public class TournamentService {
         UserEntity organizer = userRepository.findById(principal.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + principal.getId()));
 
-        if (!TournamentDateValidator.isValidRange(request.startDate(), request.endDate())) {
-            throw new BadRequestException("Tournament end date cannot be before start date");
-        }
-
+        validateTournamentRules(request.startDate(), request.endDate(), request.minTeams(), request.maxTeams());
         int minTeams = request.minTeams() != null ? request.minTeams() : 4;
         int maxTeams = request.maxTeams() != null ? request.maxTeams() : 16;
-        if (minTeams > maxTeams) {
-            throw new BadRequestException("Minimum team count cannot exceed maximum team count");
-        }
-
-        String format = request.format().trim().toUpperCase(Locale.ROOT);
-        if (!Set.of("ROUND_ROBIN", "KNOCKOUT", "HYBRID").contains(format)) {
-            throw new BadRequestException("Format must be ROUND_ROBIN, KNOCKOUT, or HYBRID");
-        }
+        String format = normalizeFormat(request.format());
 
         TournamentEntity tournament = TournamentEntity.builder()
-                .name(request.name())
+                .name(request.name().strip())
                 .sport(sport)
                 .organizer(organizer)
                 .format(format)
@@ -79,14 +69,8 @@ public class TournamentService {
 
     @Transactional(readOnly = true)
     public List<TournamentResponseDto> getAllTournaments(String status, String search) {
-        List<TournamentEntity> list;
-        if (search != null && !search.trim().isEmpty()) {
-            list = tournamentRepository.searchTournaments(search.trim());
-        } else if (status != null && !status.trim().isEmpty()) {
-            list = tournamentRepository.findByStatus(status.toUpperCase());
-        } else {
-            list = tournamentRepository.findAllBy();
-        }
+        List<TournamentEntity> list = filtered(status, search, org.springframework.data.domain.Pageable.unpaged())
+                .getContent();
 
         Map<Long, Long> teamCounts = loadTeamCounts(list.stream().map(TournamentEntity::getId).toList());
         return list.stream()
@@ -100,29 +84,37 @@ public class TournamentService {
             String status, String search, int page, int size, String sort, String direction) {
         var pageRequest = PaginationSupport.request(page, size, sort, direction,
                 "startDate", "endDate", "name", "status");
-        Page<TournamentEntity> tournaments;
-        if (search != null && !search.trim().isEmpty()) {
-            tournaments = tournamentRepository.searchTournaments(search.trim(), pageRequest);
-        } else if (status != null && !status.trim().isEmpty()) {
-            tournaments = tournamentRepository.findByStatus(status.trim().toUpperCase(), pageRequest);
-        } else {
-            tournaments = tournamentRepository.findAllBy(pageRequest);
-        }
+        Page<TournamentEntity> tournaments = filtered(status, search,
+                pageRequest.withSort(pageRequest.getSort().and(org.springframework.data.domain.Sort.by("id"))));
         Map<Long, Long> teamCounts = loadTeamCounts(tournaments.getContent().stream()
                 .map(TournamentEntity::getId).toList());
         return tournaments.map(tournament -> mapToTournamentResponseDto(tournament,
                 teamCounts.getOrDefault(tournament.getId(), 0L)));
     }
 
+    private Page<TournamentEntity> filtered(String status, String search, org.springframework.data.domain.Pageable page) {
+        String state = status == null ? "" : status.strip().toUpperCase(Locale.ROOT);
+        String term = search == null ? "" : search.strip();
+        if (!state.isEmpty()) {
+            if (!Set.of("UPCOMING", "ONGOING", "COMPLETED", "CANCELLED").contains(state)) {
+                throw new BadRequestException("Unknown tournament status: " + state);
+            }
+            return term.isEmpty() ? tournamentRepository.findByStatus(state, page)
+                    : tournamentRepository.searchByStatus(state, term, page);
+        }
+        return term.isEmpty() ? tournamentRepository.findAllBy(page)
+                : tournamentRepository.searchTournaments(term, page);
+    }
+
     @Transactional
     public TournamentResponseDto replaceTournament(Long id, TournamentCreateRequest request) {
-        TournamentEntity tournament = findTournament(id);
+        TournamentEntity tournament = lockTournament(id);
         SportEntity sport = sportRepository.findById(request.sportId())
                 .orElseThrow(() -> new ResourceNotFoundException("Sport not found: " + request.sportId()));
         String format = normalizeFormat(request.format());
         validateTournamentRules(request.startDate(), request.endDate(), request.minTeams(), request.maxTeams());
 
-        tournament.setName(request.name());
+        tournament.setName(request.name().strip());
         tournament.setSport(sport);
         tournament.setFormat(format);
         tournament.setStartDate(request.startDate());
@@ -130,12 +122,12 @@ public class TournamentService {
         tournament.setMinTeams(request.minTeams() != null ? request.minTeams() : 4);
         tournament.setMaxTeams(request.maxTeams() != null ? request.maxTeams() : 16);
         tournament.setDescription(request.description());
-        return mapToTournamentResponseDto(tournament);
+        return checkedUpdate(tournament);
     }
 
     @Transactional
     public TournamentResponseDto updateTournament(Long id, TournamentPatchRequest request) {
-        TournamentEntity tournament = findTournament(id);
+        TournamentEntity tournament = lockTournament(id);
         if (request.getName() != null) {
             if (request.getName().isBlank()) {
                 throw new BadRequestException("Tournament name cannot be blank");
@@ -157,12 +149,12 @@ public class TournamentService {
 
         validateTournamentRules(tournament.getStartDate(), tournament.getEndDate(),
                 tournament.getMinTeams(), tournament.getMaxTeams());
-        return mapToTournamentResponseDto(tournament);
+        return checkedUpdate(tournament);
     }
 
     @Transactional
     public void deleteTournament(Long id) {
-        TournamentEntity tournament = findTournament(id);
+        TournamentEntity tournament = lockTournament(id);
         if (teamRepository.existsByTournamentId(id)
                 || fixtureRepository.existsByTournamentId(id)
                 || announcementRepository.existsByTournamentId(id)
@@ -173,8 +165,17 @@ public class TournamentService {
         tournamentRepository.delete(tournament);
     }
 
-    private TournamentEntity findTournament(Long id) {
-        return tournamentRepository.findById(id)
+    private TournamentResponseDto checkedUpdate(TournamentEntity tournament) {
+        long enrolled = teamRepository.countByTournamentId(tournament.getId());
+        if (enrolled > tournament.getMaxTeams()) {
+            throw new com.sportx.backend.exception.ConflictException(
+                    "Maximum capacity cannot be less than the " + enrolled + " registered teams");
+        }
+        return mapToTournamentResponseDto(tournament, enrolled);
+    }
+
+    private TournamentEntity lockTournament(Long id) {
+        return tournamentRepository.lockById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Tournament not found: " + id));
     }
 

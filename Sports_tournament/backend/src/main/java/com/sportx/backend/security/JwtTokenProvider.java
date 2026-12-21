@@ -21,8 +21,6 @@ public class JwtTokenProvider {
     @Value("${sportx.jwt.expiration-ms}")
     private long jwtExpirationMs;
 
-    @Value("${sportx.jwt.refresh-expiration-ms}")
-    private long refreshExpirationMs;
 
     private SecretKey getSigningKey() {
         // Secrets generated with Node's base64url encoding may contain '-' or '_'.
@@ -44,6 +42,8 @@ public class JwtTokenProvider {
 
         return Jwts.builder()
                 .claims(claims)
+                .id(java.util.UUID.randomUUID().toString())
+                .claim("kind", "access")
                 .subject(username)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
@@ -51,18 +51,9 @@ public class JwtTokenProvider {
                 .compact();
     }
 
-    public String generateRefreshToken(String username) {
-        return Jwts.builder()
-                .subject(username)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + refreshExpirationMs))
-                .signWith(getSigningKey(), Jwts.SIG.HS256)
-                .compact();
-    }
-
     public String getUsernameFromJwt(String token) {
         return Jwts.parser()
-                .verifyWith(getSigningKey())
+                .verifyWith(getSigningKey()).require("kind", "access")
                 .build()
                 .parseSignedClaims(token)
                 .getPayload()
@@ -71,7 +62,7 @@ public class JwtTokenProvider {
 
     public boolean validateToken(String authToken) {
         try {
-            Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(authToken);
+            Jwts.parser().verifyWith(getSigningKey()).require("kind", "access").build().parseSignedClaims(authToken);
             return true;
         } catch (JwtException | IllegalArgumentException e) {
             return false;

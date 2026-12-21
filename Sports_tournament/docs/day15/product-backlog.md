@@ -40,3 +40,15 @@ All stories are listed as **Todo** for this planning backlog. This does not cert
 6. Copy the resulting board URL into this section after confirming all eight items and fields are present.
 
 No duplicate issues or board were created from this environment.
+
+## Sprint 4 follow-up from Day 36
+
+| Priority | Item | Acceptance check |
+|---|---|---|
+| High | Automate MySQL and Postman verification | Fresh CI database migrates, restarts and passes the collection |
+| High | Review self-service organizer and referee enrollment | Document approval rules and test allowed registrations |
+| High | Coordinate refresh across browser tabs | Two tabs remain usable after simultaneous expiry |
+| Medium | Measure tournament listing at scale | Record latency and explain the query plan with production-sized test data |
+| Medium | Check simultaneous scoring | A stale write returns conflict without duplicating points |
+
+See the [retrospective](../../../Daily_Tasks/day36/RETROSPECTIVE.md).

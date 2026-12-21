@@ -35,5 +35,7 @@ public class TeamCreateRequest {
 
     @Schema(description = "Optional team crest image URL")
     @Size(max = 255, message = "Logo URL must not exceed 255 characters")
+    @Size(max = 255)
+    @jakarta.validation.constraints.Pattern(regexp = "^https?://[^ ]+$|^$", message = "Use an HTTP or HTTPS logo URL")
     private String logoUrl;
 }

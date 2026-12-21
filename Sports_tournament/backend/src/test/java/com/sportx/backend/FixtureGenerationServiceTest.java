@@ -107,25 +107,25 @@ class FixtureGenerationServiceTest {
     @Test
     void validatesEligibilityAndDuplicateFixtures() {
         TournamentEntity underEnrolled = buildTournament(5L, "ROUND_ROBIN", "UPCOMING", 4);
-        when(tournamentRepository.findById(5L)).thenReturn(Optional.of(underEnrolled));
+        when(tournamentRepository.lockById(5L)).thenReturn(Optional.of(underEnrolled));
         when(fixtureRepository.existsByTournamentId(5L)).thenReturn(false);
         when(teamRepository.findApprovedTeamsByTournamentId(5L)).thenReturn(buildTeams(underEnrolled, 2));
         assertThrows(BadRequestException.class, () -> service.generate(5L));
 
         TournamentEntity hybridTooSmall = buildTournament(6L, "HYBRID", "UPCOMING", 2);
-        when(tournamentRepository.findById(6L)).thenReturn(Optional.of(hybridTooSmall));
+        when(tournamentRepository.lockById(6L)).thenReturn(Optional.of(hybridTooSmall));
         when(fixtureRepository.existsByTournamentId(6L)).thenReturn(false);
         when(teamRepository.findApprovedTeamsByTournamentId(6L)).thenReturn(buildTeams(hybridTooSmall, 3));
         assertThrows(BadRequestException.class, () -> service.generate(6L));
 
         TournamentEntity duplicate = buildTournament(7L, "ROUND_ROBIN", "ONGOING", 2);
-        when(tournamentRepository.findById(7L)).thenReturn(Optional.of(duplicate));
+        when(tournamentRepository.lockById(7L)).thenReturn(Optional.of(duplicate));
         when(fixtureRepository.existsByTournamentId(7L)).thenReturn(true);
         assertThrows(ConflictException.class, () -> service.generate(7L));
     }
 
     private void stubGenerationRepos(TournamentEntity tournament, List<TeamEntity> teams) {
-        when(tournamentRepository.findById(tournament.getId())).thenReturn(Optional.of(tournament));
+        when(tournamentRepository.lockById(tournament.getId())).thenReturn(Optional.of(tournament));
         when(fixtureRepository.existsByTournamentId(tournament.getId())).thenReturn(false);
         when(teamRepository.findApprovedTeamsByTournamentId(tournament.getId())).thenReturn(teams);
         when(venueRepository.findByStatus("AVAILABLE")).thenReturn(List.of(

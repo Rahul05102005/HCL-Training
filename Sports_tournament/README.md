@@ -54,7 +54,7 @@ Open `http://localhost:5173` in your browser after the startup helper launches t
 
 ## 🔑 Demo User Credentials
 
-In `dev` and `test`, the backend seeds accounts with BCrypt-encoded passwords. In development, the shared demo password is `password123`. Do not use these demo accounts in production. You can also use the **One-Click Role Demo Sign-in** buttons on the Login page:
+In `dev` and `test`, the backend seeds accounts with BCrypt-encoded passwords. For a fresh development database the shared demo password comes from `SPORTX_DEMO_PASSWORD`. Do not use these demo accounts in production. You can also use the **One-Click Role Demo Sign-in** buttons on the Login page:
 
 | Role | Username | Password | Permissions |
 | :--- | :--- | :--- | :--- |
@@ -147,3 +147,9 @@ Sports tournament/
     │   └── types/           # TypeScript interfaces matching backend models
     └── package.json         # React 18, Redux Toolkit, Lucide, Zod dependencies
 ```
+
+## Days 31-38
+
+Use [the exported contract](../Daily_Tasks/day31/sportx-openapi.json), [review guide](../Daily_Tasks/day36/DEMO-GUIDE.md) and [Postman instructions](../Daily_Tasks/day38/README.md). Flyway V4 adds version counters on tournaments and matches. V5 stores refresh grant digests. After upgrading, sign in again. The five-minute access token is renewed with a single-use refresh value. Logout revokes that value.
+
+Admin role changes use PUT /api/v1/users/{id}/role and a JSON body such as {"role":"ROLE_TEAM_MANAGER"}. Existing PLAYER managers retain their own team rights. Public rosters omit private values. Only assigned referees, tournament owners with the organizer role and admins can submit scores.

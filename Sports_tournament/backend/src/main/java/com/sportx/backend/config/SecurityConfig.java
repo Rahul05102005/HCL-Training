@@ -70,7 +70,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Public Auth, Health & Docs
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
-                        .requestMatchers("/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/google", "/api/v1/auth/refresh").permitAll()
+                        .requestMatchers("/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/google", "/api/v1/auth/refresh", "/api/v1/auth/logout").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // Public Read-Only endpoints for Tournament Public View / Live scores
                         .requestMatchers(HttpMethod.GET, "/api/v1/tournaments/**").permitAll()
@@ -79,6 +79,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/sports/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/venues/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/teams/**").permitAll()
+                        .requestMatchers("/api/v1/users/**").hasRole("ADMIN")
                         // Tournament Administration
                         .requestMatchers(HttpMethod.POST, "/api/v1/tournaments/**").hasAnyRole("ADMIN", "ORGANIZER")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/tournaments/**").hasAnyRole("ADMIN", "ORGANIZER")
@@ -88,7 +89,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/matches/*/score-events").hasAnyRole("ADMIN", "ORGANIZER", "REFEREE")
                         .requestMatchers("/api/v1/matches/*/finalize").hasAnyRole("ADMIN", "ORGANIZER", "REFEREE")
                         // Team Registration & Management
-                        .requestMatchers(HttpMethod.POST, "/api/v1/teams/**").hasAnyRole("ADMIN", "ORGANIZER", "PLAYER")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/teams/**").hasAnyRole("ADMIN", "ORGANIZER", "PLAYER", "TEAM_MANAGER")
                         // All other endpoints require authentication
                         .anyRequest().authenticated()
                 );

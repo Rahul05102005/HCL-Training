@@ -50,7 +50,7 @@ public class FixtureGenerationService {
 
     @Transactional
     public List<MatchResponseDto> generate(Long tournamentId) {
-        TournamentEntity tournament = tournamentRepository.findById(tournamentId)
+        TournamentEntity tournament = tournamentRepository.lockById(tournamentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Tournament not found: " + tournamentId));
 
         validateTournamentEligibility(tournament);

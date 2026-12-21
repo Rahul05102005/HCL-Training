@@ -38,6 +38,6 @@ public class RegisterRequest {
     @Size(max = 20, message = "Phone must not exceed 20 characters")
     private String phone;
 
-    @Schema(description = "Requested account role (ROLE_ORGANIZER, ROLE_REFEREE, or ROLE_PLAYER)", example = "ROLE_ORGANIZER")
+    @Schema(description = "Requested account role (ROLE_ORGANIZER, ROLE_REFEREE, ROLE_TEAM_MANAGER, ROLE_VIEWER or ROLE_PLAYER)", example = "ROLE_ORGANIZER")
     private String role;
 }

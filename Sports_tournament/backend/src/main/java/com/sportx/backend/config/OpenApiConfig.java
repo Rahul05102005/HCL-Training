@@ -51,7 +51,7 @@ public class OpenApiConfig {
         return (operation, handlerMethod) -> {
             String methodName = handlerMethod.getMethod().getName();
             boolean authController = handlerMethod.getBeanType().getSimpleName().equals("AuthController");
-            boolean publicAuthentication = authController && Set.of("login", "register", "googleLogin", "refresh").contains(methodName);
+            boolean publicAuthentication = authController && Set.of("login", "register", "googleLogin", "logout", "refresh").contains(methodName);
             boolean publicRead = methodName.startsWith("get") && !methodName.equals("getCurrentUser");
             boolean protectedOperation = !publicAuthentication && !publicRead;
 
@@ -61,23 +61,26 @@ public class OpenApiConfig {
 
             if (Set.of("createTournament", "createTeam", "addPlayer", "createFixture", "addScoreEvent", "register")
                     .contains(methodName)) {
-                operation.getResponses().addApiResponse("201",
-                        new io.swagger.v3.oas.models.responses.ApiResponse().description("Resource created"));
+                var created = operation.getResponses().remove("200");
+                if (created != null) operation.getResponses().put("201", created.description("Resource created"));
             }
             if (methodName.equals("deleteTournament")) {
+                operation.getResponses().remove("200");
                 operation.getResponses().addApiResponse("204",
                         new io.swagger.v3.oas.models.responses.ApiResponse().description("Tournament deleted"));
             }
 
             if (protectedOperation) {
-                operation.addSecurityItem(new SecurityRequirement().addList(SECURITY_SCHEME_NAME));
+                if (operation.getSecurity() == null) {
+                    operation.addSecurityItem(new SecurityRequirement().addList(SECURITY_SCHEME_NAME));
+                }
                 addErrorResponse(operation.getResponses(), "401", "Authentication is required or credentials are invalid");
                 addErrorResponse(operation.getResponses(), "403", "The caller does not have the required role or ownership");
             }
-            if (methodName.equals("login") || methodName.equals("googleLogin") || methodName.equals("refresh")) {
+            if (methodName.equals("login") || methodName.equals("googleLogin") || methodName.equals("logout") || methodName.equals("refresh")) {
                 addErrorResponse(operation.getResponses(), "401", "Credentials or token are invalid");
             }
-            if (!Set.of("login", "googleLogin", "refresh", "getAllSports", "getAllVenues").contains(methodName)) {
+            if (!Set.of("login", "googleLogin", "logout", "refresh", "getAllSports", "getAllVenues").contains(methodName)) {
                 addErrorResponse(operation.getResponses(), "404", "A referenced resource does not exist");
             }
             if (methodName.equals("register") || Set.of("createTournament", "replaceTournament", "updateTournament",
@@ -85,17 +88,20 @@ public class OpenApiConfig {
                     .contains(methodName)) {
                 addErrorResponse(operation.getResponses(), "409", "The request conflicts with the current resource state");
             }
+            operation.getResponses().forEach((code, response) -> {
+                if (code.startsWith("2") && response.getContent() != null) {
+                    response.getContent().remove("application/problem+json");
+                }
+            });
+            SportXExamples.apply(operation, methodName);
             addPaginationHeaders(operation, handlerMethod);
             return operation;
         };
     }
 
     private void addErrorResponse(ApiResponses responses, String code, String description) {
-        if (responses.containsKey(code)) {
-            return;
-        }
         Content content = new Content().addMediaType("application/problem+json",
-                new io.swagger.v3.oas.models.media.MediaType().schema(
+                new io.swagger.v3.oas.models.media.MediaType().example(java.util.Map.of("status", Integer.parseInt(code), "detail", description)).schema(
                         new io.swagger.v3.oas.models.media.Schema<ProblemDetail>().$ref("#/components/schemas/ProblemDetail")));
         responses.addApiResponse(code, new io.swagger.v3.oas.models.responses.ApiResponse()
                 .description(description)

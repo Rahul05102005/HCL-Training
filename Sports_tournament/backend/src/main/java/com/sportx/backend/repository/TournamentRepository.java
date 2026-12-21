@@ -18,6 +18,16 @@ public interface TournamentRepository extends JpaRepository<TournamentEntity, Lo
     @Query("select e from TournamentEntity e where e.id = :id")
     java.util.Optional<TournamentEntity> lockById(@Param("id") Long id);
 
+    @Query("""
+            SELECT t FROM TournamentEntity t
+            WHERE t.status = :status AND
+              (LOWER(t.name) LIKE LOWER(CONCAT('%', :term, '%'))
+               OR LOWER(t.sport.name) LIKE LOWER(CONCAT('%', :term, '%')))
+            """)
+    @EntityGraph(attributePaths = {"sport", "organizer"})
+    Page<TournamentEntity> searchByStatus(@Param("status") String status, @Param("term") String term,
+                                          Pageable pageable);
+
     boolean existsByIdAndOrganizerId(Long id, Long organizerId);
 
     List<TournamentEntity> findByOrganizerId(Long organizerId);

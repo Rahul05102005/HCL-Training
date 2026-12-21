@@ -120,4 +120,60 @@ class AuthControllerTest {
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/auth/me"))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void rotateAndRevoke() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var response = mockMvc.perform(post("/api/v1/auth/login")
+                .contentType("application/json")
+                .content(mapper.writeValueAsString(java.util.Map.of("username","admin","password","password123"))))
+                .andExpect(status().isOk()).andReturn().getResponse();
+        var pair = mapper.readTree(response.getContentAsByteArray()).path("data");
+        var refresh = pair.path("refreshToken").asText();
+        String body = mapper.writeValueAsString(java.util.Map.of("refreshToken",refresh));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/auth/me")
+                .header("Authorization","Bearer " + refresh)).andExpect(status().isUnauthorized());
+        var next = mockMvc.perform(post("/api/v1/auth/refresh").contentType("application/json").content(body))
+                .andExpect(status().isOk()).andReturn().getResponse();
+        mockMvc.perform(post("/api/v1/auth/refresh").contentType("application/json").content(body))
+                .andExpect(status().isUnauthorized());
+        var rotated = mapper.readTree(next.getContentAsByteArray()).path("data").path("refreshToken").asText();
+        String logout = mapper.writeValueAsString(java.util.Map.of("refreshToken",rotated));
+        mockMvc.perform(post("/api/v1/auth/logout").contentType("application/json").content(logout))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(post("/api/v1/auth/refresh").contentType("application/json").content(logout))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void unassignedRefereeCannotScoreOrAssignRoles() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var registration = java.util.Map.of("username", "newreferee", "email", "referee@example.test",
+                "password", "training-only", "fullName", "Review Referee", "role", "REFEREE");
+        var response = mockMvc.perform(post("/api/v1/auth/register").contentType("application/json")
+                .content(mapper.writeValueAsBytes(registration))).andExpect(status().isCreated())
+                .andReturn().getResponse();
+        var data = mapper.readTree(response.getContentAsByteArray()).path("data");
+        String bearer = "Bearer " + data.path("accessToken").asText();
+        mockMvc.perform(post("/api/v1/matches/1/score-events").header("Authorization", bearer)
+                .contentType("application/json").content(mapper.writeValueAsBytes(
+                        java.util.Map.of("teamId", 1, "eventType", "GOAL", "minuteOccurred", 10))))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .put("/api/v1/users/1/role").header("Authorization", bearer).contentType("application/json")
+                .content(mapper.writeValueAsBytes(java.util.Map.of("role","ROLE_VIEWER"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @org.springframework.security.test.context.support.WithUserDetails("admin")
+    @org.springframework.transaction.annotation.Transactional
+    void adminCanAssignTeamManager() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .put("/api/v1/users/4/role").contentType("application/json")
+                .content(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsBytes(
+                        java.util.Map.of("role","ROLE_TEAM_MANAGER"))))
+                .andExpect(status().isNoContent());
+    }
 }

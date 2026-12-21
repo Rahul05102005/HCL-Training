@@ -119,6 +119,15 @@ class TournamentControllerTest {
                 .andExpect(jsonPath("$.message").exists());
     }
 
+    @Test
+    void exportContract() throws Exception {
+        var result = mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk()).andReturn();
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var json = mapper.readTree(result.getResponse().getContentAsByteArray());
+        org.junit.jupiter.api.Assertions.assertTrue(json.path("openapi").asText().startsWith("3.0."));
+        mapper.writerWithDefaultPrettyPrinter().writeValue(new java.io.File("target/openapi.json"), json);
+    }
+
     @org.springframework.beans.factory.annotation.Autowired
     private com.sportx.backend.service.TournamentService tournaments;
 
@@ -159,6 +168,22 @@ class TournamentControllerTest {
         var restored = repository.findById(1L).orElseThrow();
         org.junit.jupiter.api.Assertions.assertEquals(original.getName(), restored.getName());
         org.junit.jupiter.api.Assertions.assertEquals(original.getVersion(), restored.getVersion());
+    }
+
+    @Test
+    void publicRosterHidesStudentDetails() throws Exception {
+        mockMvc.perform(get("/api/v1/teams/1/players"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].contactEmail").doesNotExist())
+                .andExpect(jsonPath("$.data[0].studentRollNo").doesNotExist());
+    }
+
+    @Test
+    void publicReadRoutes() throws Exception {
+        for (var route : java.util.List.of("sports", "venues", "teams/1", "tournaments/1/pulse",
+                "matches/live", "matches/1", "matches/1/score-events", "standings/tournament/1")) {
+            mockMvc.perform(get("/api/v1/" + route)).andExpect(status().isOk());
+        }
     }
 
     @Test

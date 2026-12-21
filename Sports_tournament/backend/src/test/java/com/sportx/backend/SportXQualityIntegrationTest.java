@@ -175,7 +175,7 @@ class SportXQualityIntegrationTest {
     }
 
     @Test
-    @WithMockUser(roles = "REFEREE")
+    @WithUserDetails("referee1")
     @Transactional
     void completedMatchRejectsAdditionalScoreEvents() throws Exception {
         ScoreEventRequest event = ScoreEventRequest.builder()

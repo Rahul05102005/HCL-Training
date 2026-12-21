@@ -1,3 +1,4 @@
+import sessionApi from "../api/client";
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -47,6 +48,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCreateTournament }) => {
 
   const handleLogout = () => {
     setMobileMenuOpen(false);
+    const refreshToken = localStorage.getItem('sportx_refresh_token');
+    if (refreshToken) void sessionApi.post('/auth/logout', { refreshToken }).catch(() => undefined);
     dispatch(logout());
     navigate('/login');
   };

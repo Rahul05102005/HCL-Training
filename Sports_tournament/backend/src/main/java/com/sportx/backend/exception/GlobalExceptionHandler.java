@@ -58,7 +58,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadCredentialsException.class)
     public org.springframework.http.ResponseEntity<ProblemDetail> handleBadCredentials(
             BadCredentialsException ex, HttpServletRequest request) {
-        return problem(HttpStatus.UNAUTHORIZED, "Unauthorized", "Invalid username or password", request);
+        return problem(HttpStatus.UNAUTHORIZED, "Unauthorized", request.getRequestURI().matches(".*/auth/(refresh|logout)")
+                ? "Invalid or expired refresh token" : "Invalid username or password", request);
     }
 
     @ExceptionHandler(AccessDeniedException.class)

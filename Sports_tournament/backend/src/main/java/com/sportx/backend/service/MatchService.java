@@ -145,9 +145,6 @@ public class MatchService {
         MatchEntity match = matchRepository.findById(matchId)
                 .orElseThrow(() -> new ResourceNotFoundException("Match not found: " + matchId));
 
-        if ("COMPLETED".equals(match.getMatchStatus()) || "ABANDONED".equals(match.getMatchStatus())) {
-            throw new BadRequestException("Cannot record score events for a " + match.getMatchStatus().toLowerCase(Locale.ROOT) + " match");
-        }
         return responseMapper.toMatchResponse(match);
     }
 
