@@ -1,0 +1,17 @@
+{
+  "saved": {
+    "id": 5,
+    "title": "Restart Check",
+    "author": "HCL Review",
+    "isbn": "9780000000002",
+    "price": 105
+  },
+  "restored": {
+    "id": 5,
+    "title": "Restart Check",
+    "author": "HCL Review",
+    "isbn": "9780000000002",
+    "price": 105
+  },
+  "sql": "+----+---------------+------------+---------------+--------+\r\n| id | title         | author     | isbn          | price  |\r\n+----+---------------+------------+---------------+--------+\r\n|  5 | Restart Check | HCL Review | 9780000000002 | 105.00 |\r\n+----+---------------+------------+---------------+--------+\r\n"
+}

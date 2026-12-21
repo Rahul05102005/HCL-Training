@@ -1,0 +1,200 @@
+{
+  "assertions": {
+    "total": 22,
+    "pending": 0,
+    "failed": 0
+  },
+  "records": [
+    {
+      "name": "Create",
+      "request": "POST http://127.0.0.1:8032/api/books",
+      "status": 201,
+      "body": {
+        "id": 4,
+        "title": "Northanger Abbey",
+        "author": "Jane Austen",
+        "isbn": "9780141439792",
+        "price": 425.5
+      }
+    },
+    {
+      "name": "All",
+      "request": "GET http://127.0.0.1:8032/api/books",
+      "status": 200,
+      "body": [
+        {
+          "id": 1,
+          "title": "Emma",
+          "author": "Jane Austen",
+          "isbn": "9780141439587",
+          "price": 299
+        },
+        {
+          "id": 2,
+          "title": "Frankenstein",
+          "author": "Mary Shelley",
+          "isbn": "9780141439471",
+          "price": 349
+        },
+        {
+          "id": 3,
+          "title": "Persuasion",
+          "author": "Jane Austen",
+          "isbn": "9780141439686",
+          "price": 249.5
+        },
+        {
+          "id": 4,
+          "title": "Northanger Abbey",
+          "author": "Jane Austen",
+          "isbn": "9780141439792",
+          "price": 425.5
+        }
+      ]
+    },
+    {
+      "name": "Read",
+      "request": "GET http://127.0.0.1:8032/api/books/4",
+      "status": 200,
+      "body": {
+        "id": 4,
+        "title": "Northanger Abbey",
+        "author": "Jane Austen",
+        "isbn": "9780141439792",
+        "price": 425.5
+      }
+    },
+    {
+      "name": "Author",
+      "request": "GET http://127.0.0.1:8032/api/books/search?author=AuSt",
+      "status": 200,
+      "body": [
+        {
+          "id": 1,
+          "title": "Emma",
+          "author": "Jane Austen",
+          "isbn": "9780141439587",
+          "price": 299
+        },
+        {
+          "id": 3,
+          "title": "Persuasion",
+          "author": "Jane Austen",
+          "isbn": "9780141439686",
+          "price": 249.5
+        },
+        {
+          "id": 4,
+          "title": "Northanger Abbey",
+          "author": "Jane Austen",
+          "isbn": "9780141439792",
+          "price": 425.5
+        }
+      ]
+    },
+    {
+      "name": "Title",
+      "request": "GET http://127.0.0.1:8032/api/books/search/title?title=ANGER",
+      "status": 200,
+      "body": [
+        {
+          "id": 4,
+          "title": "Northanger Abbey",
+          "author": "Jane Austen",
+          "isbn": "9780141439792",
+          "price": 425.5
+        }
+      ]
+    },
+    {
+      "name": "ISBN",
+      "request": "GET http://127.0.0.1:8032/api/books/isbn/9780141439792",
+      "status": 200,
+      "body": {
+        "id": 4,
+        "title": "Northanger Abbey",
+        "author": "Jane Austen",
+        "isbn": "9780141439792",
+        "price": 425.5
+      }
+    },
+    {
+      "name": "JPQL",
+      "request": "GET http://127.0.0.1:8032/api/books/priced-above?amount=299",
+      "status": 200,
+      "body": [
+        {
+          "id": 2,
+          "title": "Frankenstein",
+          "author": "Mary Shelley",
+          "isbn": "9780141439471",
+          "price": 349
+        },
+        {
+          "id": 4,
+          "title": "Northanger Abbey",
+          "author": "Jane Austen",
+          "isbn": "9780141439792",
+          "price": 425.5
+        }
+      ]
+    },
+    {
+      "name": "Native",
+      "request": "GET http://127.0.0.1:8032/api/books/native?author=Jane%20Austen",
+      "status": 200,
+      "body": [
+        {
+          "id": 1,
+          "title": "Emma",
+          "author": "Jane Austen",
+          "isbn": "9780141439587",
+          "price": 299
+        },
+        {
+          "id": 3,
+          "title": "Persuasion",
+          "author": "Jane Austen",
+          "isbn": "9780141439686",
+          "price": 249.5
+        },
+        {
+          "id": 4,
+          "title": "Northanger Abbey",
+          "author": "Jane Austen",
+          "isbn": "9780141439792",
+          "price": 425.5
+        }
+      ]
+    },
+    {
+      "name": "Update",
+      "request": "PUT http://127.0.0.1:8032/api/books/4",
+      "status": 200,
+      "body": {
+        "id": 4,
+        "title": "Northanger Abbey",
+        "author": "Jane Austen",
+        "isbn": "9780141439792",
+        "price": 399
+      }
+    },
+    {
+      "name": "Delete",
+      "request": "DELETE http://127.0.0.1:8032/api/books/4",
+      "status": 204,
+      "body": null
+    },
+    {
+      "name": "Missing",
+      "request": "GET http://127.0.0.1:8032/api/books/4",
+      "status": 404,
+      "body": {
+        "status": 404,
+        "error": "Not Found",
+        "message": "Book 4 not found",
+        "path": "/api/books/4"
+      }
+    }
+  ]
+}
