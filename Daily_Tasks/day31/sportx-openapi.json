@@ -1,0 +1,5619 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "SportX – Smart Sports Tournament Management Platform API",
+    "description": "Production-grade RESTful APIs for tournament creation, smart scheduling, squad validation, live scoring, and leaderboard tracking.",
+    "contact": {
+      "name": "SportX Engineering Team",
+      "email": "support@sportx.dev"
+    },
+    "license": {
+      "name": "Apache 2.0",
+      "url": "https://springdoc.org"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost",
+      "description": "Generated server url"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authentication",
+      "description": "Endpoints for user login, registration, token refresh and profile lookup"
+    },
+    {
+      "name": "Standings",
+      "description": "Endpoints for tournament standings, points tables, and team rankings"
+    },
+    {
+      "name": "Catalog",
+      "description": "Endpoints for sports and venue master catalog"
+    },
+    {
+      "name": "Teams & Players",
+      "description": "Endpoints for team registration, squad validation, and roster management"
+    },
+    {
+      "name": "Matches & Scoring",
+      "description": "Endpoints for fixture scheduling, live score updates, timeline events, and match finalization"
+    },
+    {
+      "name": "Tournaments",
+      "description": "Endpoints for creating, managing, and monitoring sports tournaments"
+    }
+  ],
+  "paths": {
+    "/api/v1/users/{id}/role": {
+      "put": {
+        "tags": [
+          "user-controller"
+        ],
+        "summary": "Assign user role",
+        "description": "Admin only. Supply a role name such as ROLE_TEAM_MANAGER.",
+        "operationId": "changeRole",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleRequest"
+              },
+              "example": {
+                "role": "ROLE_TEAM_MANAGER"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or credentials are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Authentication is required or credentials are invalid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not have the required role or ownership",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 403,
+                  "detail": "The caller does not have the required role or ownership"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer Authentication": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tournaments/{id}": {
+      "get": {
+        "tags": [
+          "Tournaments"
+        ],
+        "summary": "Get Tournament Details",
+        "description": "Retrieve detailed information for a specific tournament",
+        "operationId": "getTournamentById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTournamentResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "sportId": 1,
+                    "name": "Winter Cup",
+                    "id": 1,
+                    "status": "UPCOMING"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Tournaments"
+        ],
+        "summary": "Replace Tournament",
+        "description": "Replace the editable tournament fields; the organizer remains unchanged.",
+        "operationId": "replaceTournament",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TournamentCreateRequest"
+              },
+              "example": {
+                "name": "Winter Cup",
+                "startDate": "2035-01-10",
+                "minTeams": 4,
+                "maxTeams": 8,
+                "sportId": 1,
+                "endDate": "2035-01-15",
+                "format": "ROUND_ROBIN"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTournamentResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "sportId": 1,
+                    "name": "Winter Cup",
+                    "id": 1,
+                    "status": "UPCOMING"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or credentials are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Authentication is required or credentials are invalid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not have the required role or ownership",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 403,
+                  "detail": "The caller does not have the required role or ownership"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current resource state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 409,
+                  "detail": "The request conflicts with the current resource state"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer Authentication": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Tournaments"
+        ],
+        "summary": "Delete Empty Tournament",
+        "description": "Delete a tournament only while it has no teams, fixtures, standings, or announcements.",
+        "operationId": "deleteTournament",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Tournament deleted"
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or credentials are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Authentication is required or credentials are invalid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not have the required role or ownership",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 403,
+                  "detail": "The caller does not have the required role or ownership"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current resource state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 409,
+                  "detail": "The request conflicts with the current resource state"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer Authentication": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Tournaments"
+        ],
+        "summary": "Update Tournament Fields",
+        "description": "Update only the tournament fields supplied in the request.",
+        "operationId": "updateTournament",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TournamentPatchRequest"
+              },
+              "example": {
+                "name": "Winter Cup Finals"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTournamentResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "name": "Winter Cup Finals",
+                    "id": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or credentials are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Authentication is required or credentials are invalid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not have the required role or ownership",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 403,
+                  "detail": "The caller does not have the required role or ownership"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current resource state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 409,
+                  "detail": "The request conflicts with the current resource state"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer Authentication": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tournaments": {
+      "get": {
+        "tags": [
+          "Tournaments"
+        ],
+        "summary": "List Tournaments",
+        "description": "Retrieve paginated list of tournaments with optional status filter, search keyword, and sorting",
+        "operationId": "getAllTournaments",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Optional tournament status filter (UPCOMING, ONGOING, COMPLETED, CANCELLED)",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Optional keyword matching tournament name or sport",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Page size (1–100)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Whitelisted sort field: startDate, endDate, name, or status",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "startDate"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "Sort direction: asc or desc",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "asc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Total-Elements": {
+                "description": "Number of rows matching the query",
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              },
+              "X-Page": {
+                "description": "Zero-based page returned",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Page-Size": {
+                "description": "Requested page size",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Total-Pages": {
+                "description": "Number of pages matching the query",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Has-Next": {
+                "description": "Whether another page exists",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "X-Has-Previous": {
+                "description": "Whether a previous page exists",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListTournamentResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": [
+                    {
+                      "sportId": 1,
+                      "name": "Winter Cup",
+                      "id": 1,
+                      "status": "UPCOMING"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tournaments"
+        ],
+        "summary": "Create Tournament",
+        "description": "Create a new tournament (Requires ADMIN or ORGANIZER role)",
+        "operationId": "createTournament",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TournamentCreateRequest"
+              },
+              "example": {
+                "name": "Winter Cup",
+                "startDate": "2035-01-10",
+                "minTeams": 4,
+                "maxTeams": 8,
+                "sportId": 1,
+                "endDate": "2035-01-15",
+                "format": "ROUND_ROBIN"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Resource created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTournamentResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "sportId": 1,
+                    "name": "Winter Cup",
+                    "id": 1,
+                    "status": "UPCOMING"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or credentials are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Authentication is required or credentials are invalid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not have the required role or ownership",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 403,
+                  "detail": "The caller does not have the required role or ownership"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current resource state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 409,
+                  "detail": "The request conflicts with the current resource state"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer Authentication": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tournaments/{id}/fixtures/generate": {
+      "post": {
+        "tags": [
+          "Tournaments"
+        ],
+        "summary": "Generate Fixtures",
+        "description": "Automatically generates Round-Robin fixtures for all approved teams (Requires Tournament Owner/Admin)",
+        "operationId": "generateFixtures",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListMatchResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": [
+                    {
+                      "matchStatus": "SCHEDULED",
+                      "fixtureId": 7,
+                      "id": 3
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or credentials are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Authentication is required or credentials are invalid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not have the required role or ownership",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 403,
+                  "detail": "The caller does not have the required role or ownership"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer Authentication": []
+          }
+        ]
+      }
+    },
+    "/api/v1/teams": {
+      "post": {
+        "tags": [
+          "Teams & Players"
+        ],
+        "summary": "Register Team",
+        "description": "Register a college sports team for a tournament",
+        "operationId": "createTeam",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamCreateRequest"
+              },
+              "example": {
+                "collegeName": "City College",
+                "tournamentId": 1,
+                "name": "Titans"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Resource created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTeamResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "registrationStatus": "APPROVED",
+                    "tournamentId": 1,
+                    "name": "Titans",
+                    "id": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or credentials are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Authentication is required or credentials are invalid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not have the required role or ownership",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 403,
+                  "detail": "The caller does not have the required role or ownership"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current resource state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 409,
+                  "detail": "The request conflicts with the current resource state"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer Authentication": []
+          }
+        ]
+      }
+    },
+    "/api/v1/teams/{id}/players": {
+      "get": {
+        "tags": [
+          "Teams & Players"
+        ],
+        "summary": "Get Team Players",
+        "description": "Retrieve players in the team squad with optional search, eligibility filter, and pagination",
+        "operationId": "getPlayersByTeam",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Optional keyword matching player name or position",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eligible",
+            "in": "query",
+            "description": "Optional eligibility filter (true or false)",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Page size (1–100)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort field: fullName, jerseyNumber, or id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "jerseyNumber"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "Sort direction: asc or desc",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "asc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Total-Elements": {
+                "description": "Number of rows matching the query",
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              },
+              "X-Page": {
+                "description": "Zero-based page returned",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Page-Size": {
+                "description": "Requested page size",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Total-Pages": {
+                "description": "Number of pages matching the query",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Has-Next": {
+                "description": "Whether another page exists",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "X-Has-Previous": {
+                "description": "Whether a previous page exists",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListPlayerResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": [
+                    {
+                      "jerseyNumber": 10,
+                      "teamId": 1,
+                      "id": 4,
+                      "fullName": "Sam Rao"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Teams & Players"
+        ],
+        "summary": "Add Player to Team",
+        "description": "Add a new player to the team roster with squad size checks",
+        "operationId": "addPlayer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlayerCreateRequest"
+              },
+              "example": {
+                "jerseyNumber": 10,
+                "fullName": "Sam Rao",
+                "position": "Forward"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Resource created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePlayerResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "jerseyNumber": 10,
+                    "teamId": 1,
+                    "id": 4,
+                    "fullName": "Sam Rao"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or credentials are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Authentication is required or credentials are invalid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not have the required role or ownership",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 403,
+                  "detail": "The caller does not have the required role or ownership"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current resource state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 409,
+                  "detail": "The request conflicts with the current resource state"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer Authentication": []
+          }
+        ]
+      }
+    },
+    "/api/v1/matches/{id}/score-events": {
+      "get": {
+        "tags": [
+          "Matches & Scoring"
+        ],
+        "summary": "Get Score Events",
+        "description": "Retrieve chronological timeline events for a match",
+        "operationId": "getScoreEvents",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Page size (1–100)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort field: minuteOccurred, createdAt, or id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "minuteOccurred"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "Sort direction: asc or desc",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "asc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Total-Elements": {
+                "description": "Number of rows matching the query",
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              },
+              "X-Page": {
+                "description": "Zero-based page returned",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Page-Size": {
+                "description": "Requested page size",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Total-Pages": {
+                "description": "Number of pages matching the query",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Has-Next": {
+                "description": "Whether another page exists",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "X-Has-Previous": {
+                "description": "Whether a previous page exists",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListScoreEventResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": [
+                    {
+                      "minuteOccurred": 12,
+                      "matchId": 3,
+                      "eventType": "GOAL",
+                      "id": 8
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Matches & Scoring"
+        ],
+        "summary": "Log Score Event",
+        "description": "Admins, tournament owners and assigned referees can record goals, points and cards on an active match.",
+        "operationId": "addScoreEvent",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScoreEventRequest"
+              },
+              "example": {
+                "teamId": 1,
+                "eventType": "GOAL",
+                "minuteOccurred": 12
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Resource created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseScoreEventResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "minuteOccurred": 12,
+                    "matchId": 3,
+                    "eventType": "GOAL",
+                    "id": 8
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or credentials are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Authentication is required or credentials are invalid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not have the required role or ownership",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 403,
+                  "detail": "The caller does not have the required role or ownership"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current resource state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 409,
+                  "detail": "The request conflicts with the current resource state"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer Authentication": []
+          }
+        ]
+      }
+    },
+    "/api/v1/matches/{id}/finalize": {
+      "post": {
+        "tags": [
+          "Matches & Scoring"
+        ],
+        "summary": "Finalize Match",
+        "description": "Finalizes the match, locks the scores, marks the winner, and updates standings tables atomically in an ACID transaction",
+        "operationId": "finalizeMatch",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalizeMatchRequest"
+              },
+              "example": {
+                "awayScore": 1,
+                "notes": "Full time",
+                "homeScore": 2
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMatchResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "matchStatus": "COMPLETED",
+                    "awayScore": 1,
+                    "homeScore": 2,
+                    "id": 3
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or credentials are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Authentication is required or credentials are invalid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not have the required role or ownership",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 403,
+                  "detail": "The caller does not have the required role or ownership"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current resource state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 409,
+                  "detail": "The request conflicts with the current resource state"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer Authentication": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fixtures": {
+      "post": {
+        "tags": [
+          "Matches & Scoring"
+        ],
+        "summary": "Schedule Fixture",
+        "description": "Admins and tournament owners can schedule a fixture. The service checks rest periods and venue availability.",
+        "operationId": "createFixture",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FixtureCreateRequest"
+              },
+              "example": {
+                "refereeId": 3,
+                "venueId": 1,
+                "awayTeamId": 2,
+                "tournamentId": 1,
+                "homeTeamId": 1,
+                "roundName": "Round 1",
+                "scheduledTime": "2035-01-11T10:00:00"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Resource created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseFixtureResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "status": "SCHEDULED",
+                    "tournamentId": 1,
+                    "id": 7
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or credentials are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Authentication is required or credentials are invalid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not have the required role or ownership",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 403,
+                  "detail": "The caller does not have the required role or ownership"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current resource state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 409,
+                  "detail": "The request conflicts with the current resource state"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer Authentication": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "User Registration",
+        "description": "Register a non-admin account. The default role is VIEWER.",
+        "operationId": "register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              },
+              "example": {
+                "fullName": "Review Reader",
+                "email": "reader@example.org",
+                "username": "reader1",
+                "password": "replace-this-example",
+                "role": "ROLE_VIEWER"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Resource created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAuthResponse"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "user": {
+                      "fullName": "Ravi Kumar",
+                      "email": "organizer@example.org",
+                      "username": "organizer1",
+                      "id": 2,
+                      "role": "ROLE_ORGANIZER"
+                    },
+                    "tokenType": "Bearer",
+                    "accessToken": "<access-token>",
+                    "refreshToken": "<refresh-token>",
+                    "expiresIn": 300
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current resource state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 409,
+                  "detail": "The request conflicts with the current resource state"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Refresh Access Token",
+        "description": "Obtain a fresh JWT access token using a valid refresh token",
+        "operationId": "refresh",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenRequest"
+              },
+              "example": {
+                "refreshToken": "paste-current-refresh-token"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAuthResponse"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "user": {
+                      "fullName": "Ravi Kumar",
+                      "email": "organizer@example.org",
+                      "username": "organizer1",
+                      "id": 2,
+                      "role": "ROLE_ORGANIZER"
+                    },
+                    "tokenType": "Bearer",
+                    "accessToken": "<access-token>",
+                    "refreshToken": "<refresh-token>",
+                    "expiresIn": 300
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials or token are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Credentials or token are invalid"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Log out",
+        "description": "Consume the current refresh token. Access expires within five minutes.",
+        "operationId": "logout",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenRequest"
+              },
+              "example": {
+                "refreshToken": "paste-current-refresh-token"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials or token are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Credentials or token are invalid"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "User Login",
+        "description": "Authenticate with username/password and receive JWT access and refresh tokens",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "example": {
+                "password": "your-local-password",
+                "username": "organizer1"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAuthResponse"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "user": {
+                      "fullName": "Ravi Kumar",
+                      "email": "organizer@example.org",
+                      "username": "organizer1",
+                      "id": 2,
+                      "role": "ROLE_ORGANIZER"
+                    },
+                    "tokenType": "Bearer",
+                    "accessToken": "<access-token>",
+                    "refreshToken": "<refresh-token>",
+                    "expiresIn": 300
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials or token are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Credentials or token are invalid"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/google": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Google Sign-In",
+        "description": "Authenticate or auto-provision user using Google credentials",
+        "operationId": "googleLogin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleLoginRequest"
+              },
+              "example": {
+                "credential": "paste-google-id-token"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAuthResponse"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "user": {
+                      "fullName": "Ravi Kumar",
+                      "email": "organizer@example.org",
+                      "username": "organizer1",
+                      "id": 2,
+                      "role": "ROLE_ORGANIZER"
+                    },
+                    "tokenType": "Bearer",
+                    "accessToken": "<access-token>",
+                    "refreshToken": "<refresh-token>",
+                    "expiresIn": 300
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials or token are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Credentials or token are invalid"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/venues": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "List Venues",
+        "description": "Retrieve list of all sports facilities and venues",
+        "operationId": "getAllVenues",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListVenueResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": [
+                    {
+                      "name": "Main Ground",
+                      "capacity": 500,
+                      "id": 1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tournaments/{tournamentId}/teams": {
+      "get": {
+        "tags": [
+          "Teams & Players"
+        ],
+        "summary": "List Tournament Teams",
+        "description": "Retrieve registered teams for a tournament with optional search filter and pagination",
+        "operationId": "getTeamsByTournament",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Optional keyword matching team name, short code, or college name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Page size (1–100)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort field: name, createdAt, or id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "name"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "Sort direction: asc or desc",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "asc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Total-Elements": {
+                "description": "Number of rows matching the query",
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              },
+              "X-Page": {
+                "description": "Zero-based page returned",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Page-Size": {
+                "description": "Requested page size",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Total-Pages": {
+                "description": "Number of pages matching the query",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Has-Next": {
+                "description": "Whether another page exists",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "X-Has-Previous": {
+                "description": "Whether a previous page exists",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListTeamResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": [
+                    {
+                      "registrationStatus": "APPROVED",
+                      "tournamentId": 1,
+                      "name": "Titans",
+                      "id": 1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tournaments/{tournamentId}/matches": {
+      "get": {
+        "tags": [
+          "Matches & Scoring"
+        ],
+        "summary": "List Tournament Matches",
+        "description": "Retrieve scheduled, live, and completed matches for a tournament with optional status filter",
+        "operationId": "getMatchesByTournament",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Optional status filter: SCHEDULED, LIVE, HALF_TIME, COMPLETED, or ABANDONED",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Page size (1–100)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort field: fixture.scheduledTime, matchStatus, or id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "fixture.scheduledTime"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "Sort direction: asc or desc",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "asc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Total-Elements": {
+                "description": "Number of rows matching the query",
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              },
+              "X-Page": {
+                "description": "Zero-based page returned",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Page-Size": {
+                "description": "Requested page size",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Total-Pages": {
+                "description": "Number of pages matching the query",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Has-Next": {
+                "description": "Whether another page exists",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "X-Has-Previous": {
+                "description": "Whether a previous page exists",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListMatchResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": [
+                    {
+                      "awayScore": 0,
+                      "matchStatus": "LIVE",
+                      "tournamentId": 1,
+                      "homeTeamName": "Titans",
+                      "id": 3,
+                      "awayTeamName": "Lions",
+                      "homeScore": 1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tournaments/{id}/pulse": {
+      "get": {
+        "tags": [
+          "Tournaments"
+        ],
+        "summary": "Tournament Pulse",
+        "description": "Aggregates real-time pulse data: live matches, completion rate, leaderboards, and recent alerts",
+        "operationId": "getTournamentPulse",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTournamentPulseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "completedMatches": 3,
+                    "totalFixtures": 6,
+                    "tournamentId": 1,
+                    "totalTeams": 4
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teams/{id}": {
+      "get": {
+        "tags": [
+          "Teams & Players"
+        ],
+        "summary": "Get Team Details",
+        "description": "Retrieve details and squad status of a specific team",
+        "operationId": "getTeamById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseTeamResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "registrationStatus": "APPROVED",
+                    "tournamentId": 1,
+                    "name": "Titans",
+                    "id": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/standings/tournament/{tournamentId}": {
+      "get": {
+        "tags": [
+          "Standings"
+        ],
+        "summary": "Get Tournament Standings",
+        "description": "Retrieve ranked leaderboard for a tournament (ordered by points, goal diff, goals scored)",
+        "operationId": "getStandings",
+        "parameters": [
+          {
+            "name": "tournamentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListStandingResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": [
+                    {
+                      "points": 9,
+                      "teamName": "Titans",
+                      "rank": 1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sports": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "List Sports",
+        "description": "Retrieve list of all supported sports with squad and rule metadata",
+        "operationId": "getAllSports",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListSportResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": [
+                    {
+                      "category": "TEAM",
+                      "name": "Football",
+                      "id": 1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{id}": {
+      "get": {
+        "tags": [
+          "Matches & Scoring"
+        ],
+        "summary": "Get Match Details",
+        "description": "Retrieve details and current score of a specific match",
+        "operationId": "getMatchById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMatchResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "awayScore": 0,
+                    "matchStatus": "LIVE",
+                    "tournamentId": 1,
+                    "homeTeamName": "Titans",
+                    "id": 3,
+                    "awayTeamName": "Lions",
+                    "homeScore": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/matches/live": {
+      "get": {
+        "tags": [
+          "Matches & Scoring"
+        ],
+        "summary": "Get Live Matches",
+        "description": "Retrieve all matches that are currently in LIVE status",
+        "operationId": "getLiveMatches",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Page size (1–100)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort field: id, currentMinute, or homeScore",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "id"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "Sort direction: asc or desc",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "asc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Total-Elements": {
+                "description": "Number of rows matching the query",
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              },
+              "X-Page": {
+                "description": "Zero-based page returned",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Page-Size": {
+                "description": "Requested page size",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Total-Pages": {
+                "description": "Number of pages matching the query",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "X-Has-Next": {
+                "description": "Whether another page exists",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "X-Has-Previous": {
+                "description": "Whether a previous page exists",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListMatchResponseDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": [
+                    {
+                      "awayScore": 0,
+                      "matchStatus": "LIVE",
+                      "tournamentId": 1,
+                      "homeTeamName": "Titans",
+                      "id": 3,
+                      "awayTeamName": "Lions",
+                      "homeScore": 1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Get Current User",
+        "description": "Retrieve profile details of the authenticated caller",
+        "operationId": "getCurrentUser",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseUserSummaryDto"
+                },
+                "example": {
+                  "message": "Success",
+                  "timestamp": "2035-01-10T10:00:00",
+                  "success": true,
+                  "data": {
+                    "fullName": "Ravi Kumar",
+                    "email": "organizer@example.org",
+                    "username": "organizer1",
+                    "id": 2,
+                    "role": "ROLE_ORGANIZER"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or validation failure",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 400,
+                  "detail": "Invalid request or validation failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required or credentials are invalid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 401,
+                  "detail": "Authentication is required or credentials are invalid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not have the required role or ownership",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 403,
+                  "detail": "The caller does not have the required role or ownership"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A referenced resource does not exist",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 404,
+                  "detail": "A referenced resource does not exist"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The requested response format is not supported",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 406,
+                  "detail": "The requested response format is not supported"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "status": 500,
+                  "detail": "Unexpected server error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer Authentication": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProblemDetail": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri"
+          },
+          "message": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "RFC 9457 problem response with a message extension retained for SportX clients"
+      },
+      "RoleRequest": {
+        "required": [
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "TournamentCreateRequest": {
+        "required": [
+          "endDate",
+          "format",
+          "name",
+          "sportId",
+          "startDate"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string",
+            "description": "Tournament display title",
+            "example": "Coimbatore Inter-Collegiate Cup 2026"
+          },
+          "sportId": {
+            "type": "integer",
+            "description": "Sport ID from the catalog",
+            "format": "int64",
+            "example": 1
+          },
+          "format": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": "string",
+            "description": "Competition format: ROUND_ROBIN, KNOCKOUT, or HYBRID",
+            "example": "ROUND_ROBIN"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Tournament start date (today or future)",
+            "format": "date",
+            "example": "2026-12-20"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Tournament end date (today or future)",
+            "format": "date",
+            "example": "2026-12-30"
+          },
+          "minTeams": {
+            "maximum": 256,
+            "minimum": 2,
+            "type": "integer",
+            "description": "Minimum teams required",
+            "format": "int32",
+            "example": 4
+          },
+          "maxTeams": {
+            "maximum": 256,
+            "minimum": 2,
+            "type": "integer",
+            "description": "Maximum teams allowed",
+            "format": "int32",
+            "example": 8
+          },
+          "description": {
+            "maxLength": 2000,
+            "minLength": 0,
+            "type": "string",
+            "description": "Rules and overview text",
+            "example": "Inter-engineering football championship."
+          }
+        },
+        "description": "Payload for creating a new sports tournament"
+      },
+      "ApiResponseTournamentResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TournamentResponseDto"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TournamentResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Tournament ID",
+            "format": "int64",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Tournament name",
+            "example": "Tamil Nadu Inter-Engineering Super Cup 2026"
+          },
+          "sportId": {
+            "type": "integer",
+            "description": "Sport ID",
+            "format": "int64",
+            "example": 1
+          },
+          "sportName": {
+            "type": "string",
+            "description": "Sport display name",
+            "example": "Football"
+          },
+          "organizerId": {
+            "type": "integer",
+            "description": "Organizer user ID",
+            "format": "int64",
+            "example": 2
+          },
+          "organizerName": {
+            "type": "string",
+            "description": "Organizer full name",
+            "example": "Prof. K. Rajasekaran"
+          },
+          "format": {
+            "type": "string",
+            "description": "Tournament format",
+            "example": "ROUND_ROBIN"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Start date",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "End date",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "description": "Tournament status",
+            "example": "ONGOING"
+          },
+          "minTeams": {
+            "type": "integer",
+            "description": "Minimum teams required",
+            "format": "int32",
+            "example": 4
+          },
+          "maxTeams": {
+            "type": "integer",
+            "description": "Maximum teams allowed",
+            "format": "int32",
+            "example": 8
+          },
+          "currentTeamsCount": {
+            "type": "integer",
+            "description": "Currently enrolled teams count",
+            "format": "int32",
+            "example": 4
+          },
+          "description": {
+            "type": "string",
+            "description": "Tournament summary"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation timestamp",
+            "format": "date-time"
+          }
+        },
+        "description": "Tournament details returned by the API"
+      },
+      "ApiResponseListMatchResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchResponseDto"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MatchResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fixtureId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tournamentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tournamentName": {
+            "type": "string"
+          },
+          "homeTeamId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "homeTeamName": {
+            "type": "string"
+          },
+          "homeCollegeName": {
+            "type": "string"
+          },
+          "awayTeamId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "awayTeamName": {
+            "type": "string"
+          },
+          "awayCollegeName": {
+            "type": "string"
+          },
+          "homeScore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "awayScore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "matchStatus": {
+            "type": "string"
+          },
+          "currentMinute": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "scheduledTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "venueName": {
+            "type": "string"
+          },
+          "venueLocation": {
+            "type": "string"
+          },
+          "refereeName": {
+            "type": "string"
+          },
+          "roundName": {
+            "type": "string"
+          },
+          "winnerTeamId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "winnerTeamName": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "draw": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TeamCreateRequest": {
+        "required": [
+          "collegeName",
+          "name",
+          "tournamentId"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string",
+            "description": "Official team name",
+            "example": "GCT Titans"
+          },
+          "shortName": {
+            "maxLength": 10,
+            "minLength": 0,
+            "type": "string",
+            "description": "Short team abbreviation",
+            "example": "GCT"
+          },
+          "collegeName": {
+            "maxLength": 150,
+            "minLength": 0,
+            "type": "string",
+            "description": "Represented college or institution",
+            "example": "Government College of Technology"
+          },
+          "tournamentId": {
+            "type": "integer",
+            "description": "Target tournament ID",
+            "format": "int64",
+            "example": 1
+          },
+          "logoUrl": {
+            "pattern": "^https?://[^ ]+$|^$",
+            "type": "string",
+            "description": "Optional team crest image URL"
+          }
+        },
+        "description": "Payload to register a team into a tournament"
+      },
+      "ApiResponseTeamResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TeamResponseDto"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TeamResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "string"
+          },
+          "collegeName": {
+            "type": "string"
+          },
+          "tournamentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tournamentName": {
+            "type": "string"
+          },
+          "managerId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "managerName": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": "string"
+          },
+          "registrationStatus": {
+            "type": "string"
+          },
+          "playerCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "squadValid": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PlayerCreateRequest": {
+        "required": [
+          "fullName"
+        ],
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string",
+            "description": "Full name of the student athlete",
+            "example": "Ramesh Kannan"
+          },
+          "jerseyNumber": {
+            "maximum": 99,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Jersey number within the team (1 to 99)",
+            "format": "int32",
+            "example": 10
+          },
+          "position": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string",
+            "description": "Playing position or role",
+            "example": "Midfielder"
+          },
+          "studentRollNo": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string",
+            "description": "College student roll number",
+            "example": "22CS301"
+          },
+          "contactEmail": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string",
+            "description": "Student contact email",
+            "example": "ramesh.k@college.edu"
+          },
+          "isCaptain": {
+            "type": "boolean",
+            "description": "Whether the player is designated team captain",
+            "example": false
+          }
+        },
+        "description": "Request payload to add a player to a team roster"
+      },
+      "ApiResponsePlayerResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PlayerResponseDto"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PlayerResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "teamId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "jerseyNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "position": {
+            "type": "string"
+          },
+          "studentRollNo": {
+            "type": "string"
+          },
+          "contactEmail": {
+            "type": "string"
+          },
+          "isEligible": {
+            "type": "boolean"
+          },
+          "isCaptain": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ScoreEventRequest": {
+        "required": [
+          "eventType",
+          "teamId"
+        ],
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "integer",
+            "description": "Scoring or penalized team ID",
+            "format": "int64",
+            "example": 1
+          },
+          "playerId": {
+            "type": "integer",
+            "description": "Optional player ID associated with the event",
+            "format": "int64",
+            "example": 1
+          },
+          "eventType": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string",
+            "description": "Event type (e.g. GOAL, POINT, YELLOW_CARD, RED_CARD)",
+            "example": "GOAL"
+          },
+          "minuteOccurred": {
+            "type": "integer",
+            "description": "Match minute when the event occurred",
+            "format": "int32",
+            "example": 67
+          },
+          "extraInfo": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Optional commentary note",
+            "example": "Top-corner strike from outside the box"
+          }
+        },
+        "description": "Live match event such as a goal, point, or disciplinary card"
+      },
+      "ApiResponseScoreEventResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ScoreEventResponseDto"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ScoreEventResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "matchId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "teamId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "playerId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "jerseyNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "minuteOccurred": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "extraInfo": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FinalizeMatchRequest": {
+        "required": [
+          "awayScore",
+          "homeScore"
+        ],
+        "type": "object",
+        "properties": {
+          "homeScore": {
+            "type": "integer",
+            "description": "Final home team score",
+            "format": "int32",
+            "example": 2
+          },
+          "awayScore": {
+            "type": "integer",
+            "description": "Final away team score",
+            "format": "int32",
+            "example": 1
+          },
+          "notes": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Official referee notes",
+            "example": "Match completed cleanly with no disciplinary incidents."
+          }
+        },
+        "description": "Payload to lock final scores and update tournament standings"
+      },
+      "ApiResponseMatchResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MatchResponseDto"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FixtureCreateRequest": {
+        "required": [
+          "awayTeamId",
+          "homeTeamId",
+          "scheduledTime",
+          "tournamentId"
+        ],
+        "type": "object",
+        "properties": {
+          "tournamentId": {
+            "type": "integer",
+            "description": "Tournament ID",
+            "format": "int64",
+            "example": 1
+          },
+          "homeTeamId": {
+            "type": "integer",
+            "description": "Home team ID",
+            "format": "int64",
+            "example": 1
+          },
+          "awayTeamId": {
+            "type": "integer",
+            "description": "Away team ID",
+            "format": "int64",
+            "example": 2
+          },
+          "venueId": {
+            "type": "integer",
+            "description": "Optional venue ID (checked for 2-hour booking buffer)",
+            "format": "int64",
+            "example": 1
+          },
+          "refereeId": {
+            "type": "integer",
+            "description": "Optional referee user ID (checked for ROLE_REFEREE and 2-hour buffer)",
+            "format": "int64",
+            "example": 3
+          },
+          "scheduledTime": {
+            "type": "string",
+            "description": "Kickoff date and time within tournament dates",
+            "format": "date-time"
+          },
+          "roundName": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string",
+            "description": "Round or stage label",
+            "example": "Round 2"
+          }
+        },
+        "description": "Payload for scheduling a conflict-checked match fixture"
+      },
+      "ApiResponseFixtureResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FixtureResponseDto"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FixtureResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tournamentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tournamentName": {
+            "type": "string"
+          },
+          "homeTeamId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "homeTeamName": {
+            "type": "string"
+          },
+          "awayTeamId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "awayTeamName": {
+            "type": "string"
+          },
+          "venueId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "venueName": {
+            "type": "string"
+          },
+          "refereeId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "refereeName": {
+            "type": "string"
+          },
+          "scheduledTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "roundName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "RegisterRequest": {
+        "required": [
+          "email",
+          "fullName",
+          "password",
+          "username"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "maxLength": 50,
+            "minLength": 3,
+            "type": "string",
+            "description": "Unique login username",
+            "example": "coach_arun"
+          },
+          "email": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string",
+            "description": "Unique email address",
+            "example": "coach.arun@college.edu"
+          },
+          "password": {
+            "maxLength": 2147483647,
+            "minLength": 6,
+            "type": "string",
+            "description": "Password (minimum 6 characters)",
+            "example": "securePass123"
+          },
+          "fullName": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string",
+            "description": "Display full name",
+            "example": "Coach Arunkumar"
+          },
+          "phone": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": "string",
+            "description": "Contact phone number",
+            "example": "+91 94444 11223"
+          },
+          "role": {
+            "type": "string",
+            "description": "Requested account role (ROLE_ORGANIZER, ROLE_REFEREE, ROLE_TEAM_MANAGER, ROLE_VIEWER or ROLE_PLAYER)",
+            "example": "ROLE_ORGANIZER"
+          }
+        },
+        "description": "New account registration payload"
+      },
+      "ApiResponseAuthResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AuthResponse"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AuthResponse": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "tokenType": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserSummaryDto"
+          }
+        }
+      },
+      "UserSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "username": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "RefreshTokenRequest": {
+        "required": [
+          "refreshToken"
+        ],
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "description": "Single-use value returned by login or refresh",
+            "example": "paste-current-refresh-value"
+          }
+        }
+      },
+      "LoginRequest": {
+        "required": [
+          "password",
+          "username"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "Username or email address",
+            "example": "admin"
+          },
+          "password": {
+            "type": "string",
+            "description": "Account password",
+            "example": "password123"
+          }
+        },
+        "description": "Login request credentials"
+      },
+      "GoogleLoginRequest": {
+        "required": [
+          "credential"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "googleId": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": "string"
+          },
+          "credential": {
+            "type": "string"
+          },
+          "idToken": {
+            "type": "string"
+          }
+        }
+      },
+      "TournamentPatchRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "sportId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "format": {
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "minTeams": {
+            "maximum": 256,
+            "minimum": 2,
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxTeams": {
+            "maximum": 256,
+            "minimum": 2,
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": {
+            "maxLength": 2000,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "description": "Fields to update on a tournament. Omitted fields keep their current values."
+      },
+      "ApiResponseListVenueResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VenueResponseDto"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "VenueResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "facilities": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponseListTournamentResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TournamentResponseDto"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ApiResponseListTeamResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeamResponseDto"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ApiResponseTournamentPulseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TournamentPulseDto"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "StandingResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Standing row ID",
+            "format": "int64",
+            "example": 1
+          },
+          "tournamentId": {
+            "type": "integer",
+            "description": "Tournament ID",
+            "format": "int64",
+            "example": 1
+          },
+          "teamId": {
+            "type": "integer",
+            "description": "Team ID",
+            "format": "int64",
+            "example": 1
+          },
+          "teamName": {
+            "type": "string",
+            "description": "Team name",
+            "example": "BIT Thunderbolts"
+          },
+          "shortName": {
+            "type": "string",
+            "description": "Short code",
+            "example": "BIT"
+          },
+          "collegeName": {
+            "type": "string",
+            "description": "College name",
+            "example": "Bannari Amman Institute of Technology"
+          },
+          "played": {
+            "type": "integer",
+            "description": "Matches played",
+            "format": "int32",
+            "example": 1
+          },
+          "won": {
+            "type": "integer",
+            "description": "Matches won",
+            "format": "int32",
+            "example": 1
+          },
+          "drawn": {
+            "type": "integer",
+            "description": "Matches drawn",
+            "format": "int32",
+            "example": 0
+          },
+          "lost": {
+            "type": "integer",
+            "description": "Matches lost",
+            "format": "int32",
+            "example": 0
+          },
+          "scoreFor": {
+            "type": "integer",
+            "description": "Goals or points scored",
+            "format": "int32",
+            "example": 2
+          },
+          "scoreAgainst": {
+            "type": "integer",
+            "description": "Goals or points conceded",
+            "format": "int32",
+            "example": 1
+          },
+          "goalDifference": {
+            "type": "integer",
+            "description": "Goal or score difference",
+            "format": "int32",
+            "example": 1
+          },
+          "points": {
+            "type": "integer",
+            "description": "Total ranking points",
+            "format": "int32",
+            "example": 3
+          },
+          "formGuide": {
+            "type": "string",
+            "description": "Recent up-to-5 match form sequence",
+            "example": "W"
+          },
+          "rank": {
+            "type": "integer",
+            "description": "Calculated rank",
+            "format": "int32",
+            "example": 1
+          }
+        },
+        "description": "Ranked team standing row for a tournament"
+      },
+      "TournamentPulseDto": {
+        "type": "object",
+        "properties": {
+          "tournamentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tournamentName": {
+            "type": "string"
+          },
+          "sportName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "totalTeams": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalFixtures": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "completedMatches": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "liveMatchesCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "completionPercentage": {
+            "type": "number",
+            "format": "double"
+          },
+          "leaderTeam": {
+            "$ref": "#/components/schemas/StandingResponseDto"
+          },
+          "liveMatches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchResponseDto"
+            }
+          },
+          "upcomingMatches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchResponseDto"
+            }
+          },
+          "recentResults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchResponseDto"
+            }
+          },
+          "recentAnnouncements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ApiResponseListPlayerResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayerResponseDto"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ApiResponseListStandingResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StandingResponseDto"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ApiResponseListSportResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SportResponseDto"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SportResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "minSquadSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxSquadSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "matchDurationMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rulesConfig": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiResponseListScoreEventResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScoreEventResponseDto"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ApiResponseUserSummaryDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/UserSummaryDto"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "Bearer Authentication": {
+        "type": "http",
+        "name": "Bearer Authentication",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

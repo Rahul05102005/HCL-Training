@@ -1,0 +1,608 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "HCL Day 31 – Books Management API",
+    "description": "RESTful Books API documentation using OpenAPI 3.0",
+    "contact": {
+      "name": "HCL Training Project"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8031",
+      "description": "Generated server url"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Books",
+      "description": "Manage the practice library. Two books are loaded at startup."
+    }
+  ],
+  "paths": {
+    "/api/books/{id}": {
+      "get": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "Find a book",
+        "description": "Read one saved book by ID.",
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Book ID from the catalog",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read one saved book by ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResponse"
+                },
+                "example": {
+                  "id": 1,
+                  "title": "Emma",
+                  "author": "Jane Austen",
+                  "isbn": "9780141439587",
+                  "price": 299
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "Invalid ID or JSON body",
+                  "path": "/api/books/abc"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Book 999 not found",
+                  "path": "/api/books/999"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 405,
+                  "error": "Method Not Allowed",
+                  "message": "Unsupported HTTP method",
+                  "path": "/api/books/1"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 500,
+                  "error": "Internal Server Error",
+                  "message": "Unexpected server error",
+                  "path": "/api/books"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "Replace a book",
+        "description": "Replace all fields and keep the existing ID.",
+        "operationId": "replace",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Book ID from the catalog",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "description": "All four fields are required",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookRequest"
+              },
+              "example": {
+                "title": "Emma",
+                "author": "Jane Austen",
+                "isbn": "9780141439587",
+                "price": 299
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Replace all fields and keep the existing ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResponse"
+                },
+                "example": {
+                  "id": 1,
+                  "title": "Emma",
+                  "author": "Jane Austen",
+                  "isbn": "9780141439587",
+                  "price": 299
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "Invalid ID or JSON body",
+                  "path": "/api/books/abc"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Book 999 not found",
+                  "path": "/api/books/999"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 405,
+                  "error": "Method Not Allowed",
+                  "message": "Unsupported HTTP method",
+                  "path": "/api/books/1"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 415,
+                  "error": "Unsupported Media Type",
+                  "message": "Send application/json",
+                  "path": "/api/books"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 500,
+                  "error": "Internal Server Error",
+                  "message": "Unexpected server error",
+                  "path": "/api/books"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "Delete a book",
+        "description": "Remove a book by ID. The response has no body.",
+        "operationId": "delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Book ID from the catalog",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Remove a book by ID. The response has no body."
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "Invalid ID or JSON body",
+                  "path": "/api/books/abc"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 404,
+                  "error": "Not Found",
+                  "message": "Book 999 not found",
+                  "path": "/api/books/999"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 405,
+                  "error": "Method Not Allowed",
+                  "message": "Unsupported HTTP method",
+                  "path": "/api/books/1"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 500,
+                  "error": "Internal Server Error",
+                  "message": "Unexpected server error",
+                  "path": "/api/books"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/books": {
+      "get": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "List all books",
+        "description": "Return the catalog ordered by ID.",
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "Return the catalog ordered by ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookResponse"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "title": "Emma",
+                    "author": "Jane Austen",
+                    "isbn": "9780141439587",
+                    "price": 299
+                  }
+                ]
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 405,
+                  "error": "Method Not Allowed",
+                  "message": "Unsupported HTTP method",
+                  "path": "/api/books/1"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 500,
+                  "error": "Internal Server Error",
+                  "message": "Unexpected server error",
+                  "path": "/api/books"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "Add a book",
+        "description": "Save a book with an automatically assigned ID.",
+        "operationId": "create",
+        "requestBody": {
+          "description": "All four fields are required",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookRequest"
+              },
+              "example": {
+                "title": "Emma",
+                "author": "Jane Austen",
+                "isbn": "9780141439587",
+                "price": 299
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Save a book with an automatically assigned ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResponse"
+                },
+                "example": {
+                  "id": 3,
+                  "title": "Emma",
+                  "author": "Jane Austen",
+                  "isbn": "9780141439587",
+                  "price": 299
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 400,
+                  "error": "Bad Request",
+                  "message": "Invalid ID or JSON body",
+                  "path": "/api/books/abc"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 405,
+                  "error": "Method Not Allowed",
+                  "message": "Unsupported HTTP method",
+                  "path": "/api/books/1"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 415,
+                  "error": "Unsupported Media Type",
+                  "message": "Send application/json",
+                  "path": "/api/books"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "status": 500,
+                  "error": "Internal Server Error",
+                  "message": "Unexpected server error",
+                  "path": "/api/books"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BookRequest": {
+        "required": [
+          "author",
+          "isbn",
+          "price",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string",
+            "example": "Emma"
+          },
+          "author": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string",
+            "example": "Jane Austen"
+          },
+          "isbn": {
+            "pattern": "([0-9]{9}[0-9X]|[0-9]{13})",
+            "type": "string",
+            "description": "10 or 13 characters without hyphens",
+            "example": "9780141439587"
+          },
+          "price": {
+            "type": "number",
+            "example": 299
+          }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      },
+      "BookResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "isbn": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

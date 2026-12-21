@@ -1,0 +1,221 @@
+{
+  "info": {
+    "name": "Day 31 Books Management API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8031"
+    }
+  ],
+  "item": [
+    {
+      "name": "List books",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Verify response', function () { const result = pm.response.json(); pm.expect(result).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create book",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/books",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Persuasion\",\n  \"author\": \"Jane Austen\",\n  \"isbn\": \"9780141439686\",\n  \"price\": 249.5\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Verify response', function () { const result = pm.response.json(); pm.expect(result.price).to.equal(249.5); pm.expect(result.id).to.be.a(\"number\"); pm.collectionVariables.set(\"bookId\",result.id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read by ID",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/{{bookId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Verify response', function () { const result = pm.response.json(); pm.expect(result.isbn).to.equal(\"9780141439686\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replace book",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/api/books/{{bookId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Persuasion\",\n  \"author\": \"Jane Austen\",\n  \"isbn\": \"9780141439686\",\n  \"price\": 199\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Verify response', function () { const result = pm.response.json(); pm.expect(result.price).to.equal(199); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read saved edit",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/{{bookId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Verify response', function () { const result = pm.response.json(); pm.expect(result.price).to.equal(199); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid body",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/books",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\",\n  \"author\": \"Jane Austen\",\n  \"isbn\": \"9780141439686\",\n  \"price\": -1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Verify response', function () { const result = pm.response.json(); pm.expect(result.status).to.equal(400); pm.expect(result.message).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unsupported method",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/books/{{bookId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 405', () => pm.response.to.have.status(405));",
+              "pm.test('Verify response', function () { const result = pm.response.json(); pm.expect(result.error).to.equal(\"Method Not Allowed\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete book",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/books/{{bookId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));",
+              "pm.test('Verify response', function () { pm.expect(pm.response.text()).to.equal(\"\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing book",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/{{bookId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('Verify response', function () { const result = pm.response.json(); pm.expect(result.status).to.equal(404); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
