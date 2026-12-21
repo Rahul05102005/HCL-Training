@@ -1,0 +1,9 @@
+﻿Assignment 7 Maven verification
+Date: 2026-12-21 (local)
+Command: mvn clean verify (forked javac; repository cached under Assignment 7/.maven-repository)
+
+[INFO] Compiling 16 source files with javac [release 21]
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Building jar: target/assignment7-security-jwt-1.0.0.jar
+[INFO] BUILD SUCCESS
+EXIT CODE: 0

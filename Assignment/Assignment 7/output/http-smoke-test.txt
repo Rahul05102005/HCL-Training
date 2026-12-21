@@ -1,0 +1,12 @@
+Assignment 7 live HTTP smoke check
+Date: 2026-12-21 (local)
+Access tokens are omitted from this report.
+GET /api/public/hello => 200; Hello! This endpoint is public.
+POST /api/auth/login (ADMIN) => 200; role=ADMIN; tokenType=Bearer; expiresInSeconds=900
+POST /api/auth/login (STUDENT) => 200; role=STUDENT; tokenType=Bearer; expiresInSeconds=900
+GET /api/admin/dashboard as ADMIN => 200
+GET /api/student/dashboard as STUDENT => 200
+GET /api/admin/dashboard as STUDENT => 403 (expected 403)
+GET /api/student/dashboard without token => 401 (expected 401)
+GET /api/student/dashboard with invalid token => 401 (expected 401)
+GET /v3/api-docs => 200

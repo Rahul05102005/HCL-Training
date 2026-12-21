@@ -1,0 +1,23 @@
+{
+  "info": {
+    "name": "Assignment 7 - Spring Security and JWT",
+    "description": "Local training collection. Start the app on port 8080. Login requests save demo access tokens for subsequent Bearer-authenticated calls.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8080"},
+    {"key": "adminToken", "value": ""},
+    {"key": "studentToken", "value": ""}
+  ],
+  "item": [
+    {"name": "Public hello", "request": {"method": "GET", "url": "{{baseUrl}}/api/public/hello"}},
+    {"name": "Register student demo", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"username\": \"postman.student\",\n  \"password\": \"Training@123\"\n}"}, "url": "{{baseUrl}}/api/auth/register"}},
+    {"name": "Login ADMIN", "event": [{"listen": "test", "script": {"exec": ["pm.test('login succeeds', function () { pm.response.to.have.status(200); });", "pm.collectionVariables.set('adminToken', pm.response.json().accessToken);"]}}], "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"username\": \"admin.demo\",\n  \"password\": \"Admin@123\"\n}"}, "url": "{{baseUrl}}/api/auth/login"}},
+    {"name": "ADMIN dashboard", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}], "url": "{{baseUrl}}/api/admin/dashboard"}},
+    {"name": "Login STUDENT", "event": [{"listen": "test", "script": {"exec": ["pm.test('login succeeds', function () { pm.response.to.have.status(200); });", "pm.collectionVariables.set('studentToken', pm.response.json().accessToken);"]}}], "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"username\": \"student.demo\",\n  \"password\": \"Student@123\"\n}"}, "url": "{{baseUrl}}/api/auth/login"}},
+    {"name": "STUDENT dashboard", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{studentToken}}"}], "url": "{{baseUrl}}/api/student/dashboard"}},
+    {"name": "STUDENT denied from ADMIN dashboard (expect 403)", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{studentToken}}"}], "url": "{{baseUrl}}/api/admin/dashboard"}},
+    {"name": "Protected route without token (expect 401)", "request": {"method": "GET", "url": "{{baseUrl}}/api/student/dashboard"}},
+    {"name": "Invalid token (expect 401)", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer not.a.valid.jwt"}], "url": "{{baseUrl}}/api/student/dashboard"}}
+  ]
+}
