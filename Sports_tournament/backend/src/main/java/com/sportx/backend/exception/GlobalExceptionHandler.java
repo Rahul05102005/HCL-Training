@@ -106,9 +106,9 @@ public class GlobalExceptionHandler {
                 "Send a supported request content type.", request);
     }
 
-    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ExceptionHandler({DataIntegrityViolationException.class, org.springframework.dao.OptimisticLockingFailureException.class})
     public org.springframework.http.ResponseEntity<ProblemDetail> handleDataConflict(
-            DataIntegrityViolationException ex, HttpServletRequest request) {
+            org.springframework.dao.DataAccessException ex, HttpServletRequest request) {
         return problem(HttpStatus.CONFLICT, "Conflict",
                 "The request conflicts with an existing record.", request);
     }

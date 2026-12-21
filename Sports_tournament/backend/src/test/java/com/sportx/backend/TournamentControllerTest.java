@@ -118,4 +118,58 @@ class TournamentControllerTest {
                 .andExpect(jsonPath("$.type").value("about:blank"))
                 .andExpect(jsonPath("$.message").exists());
     }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.sportx.backend.service.TournamentService tournaments;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private jakarta.persistence.EntityManagerFactory factory;
+
+    @Test
+    void listingUsesBoundedQueries() {
+        var stats = factory.unwrap(org.hibernate.SessionFactory.class).getStatistics();
+        stats.setStatisticsEnabled(true);
+        stats.clear();
+        try {
+            var page = tournaments.getTournamentsPage(null, null, 0, 20, "name", "asc");
+            org.junit.jupiter.api.Assertions.assertFalse(page.isEmpty());
+            org.junit.jupiter.api.Assertions.assertTrue(stats.getPrepareStatementCount() <= 3);
+        } finally {
+            stats.setStatisticsEnabled(false);
+        }
+    }
+
+    @Autowired
+    private org.springframework.transaction.support.TransactionTemplate transaction;
+
+    @Autowired
+    private com.sportx.backend.repository.TournamentRepository repository;
+
+    @Test
+    void failedTournamentRemovalRollsBackFlushedEdit() {
+        var original = repository.findById(1L).orElseThrow();
+        org.junit.jupiter.api.Assertions.assertThrows(com.sportx.backend.exception.ConflictException.class,
+                () -> transaction.executeWithoutResult(status -> {
+                    var patch = new com.sportx.backend.dto.tournament.TournamentPatchRequest();
+                    patch.setName("Pending removal");
+                    tournaments.updateTournament(1L, patch);
+                    repository.flush();
+                    tournaments.deleteTournament(1L);
+                }));
+        var restored = repository.findById(1L).orElseThrow();
+        org.junit.jupiter.api.Assertions.assertEquals(original.getName(), restored.getName());
+        org.junit.jupiter.api.Assertions.assertEquals(original.getVersion(), restored.getVersion());
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void teamRosterUsesPlayerForeignKey(@Autowired com.sportx.backend.repository.TeamRepository teams,
+                                        @Autowired com.sportx.backend.repository.PlayerRepository players) {
+        var team = teams.findById(1L).orElseThrow();
+        org.junit.jupiter.api.Assertions.assertFalse(team.getPlayers().isEmpty());
+        org.junit.jupiter.api.Assertions.assertEquals(players.countByTeamId(1L), team.getPlayers().size());
+        for (var player : team.getPlayers()) {
+            org.junit.jupiter.api.Assertions.assertEquals(team.getId(), player.getTeam().getId());
+        }
+    }
 }

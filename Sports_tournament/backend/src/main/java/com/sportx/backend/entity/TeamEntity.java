@@ -17,6 +17,10 @@ public class TeamEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @OneToMany(mappedBy = "team", fetch = FetchType.LAZY)
+    @Builder.Default
+    private java.util.List<PlayerEntity> players = new java.util.ArrayList<>();
+
     @Column(nullable = false, length = 100)
     private String name;
 

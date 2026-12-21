@@ -18,6 +18,13 @@ public class TournamentEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    private long version;
+
+    @OneToMany(mappedBy = "tournament")
+    @Builder.Default
+    private java.util.List<TeamEntity> teams = new java.util.ArrayList<>();
+
     @Column(nullable = false, length = 120)
     private String name;
 

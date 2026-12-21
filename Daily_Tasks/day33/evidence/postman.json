@@ -1,0 +1,713 @@
+{
+  "assertions": {
+    "total": 38,
+    "pending": 0,
+    "failed": 0
+  },
+  "records": [
+    {
+      "name": "Author",
+      "request": "POST http://127.0.0.1:8033/api/authors",
+      "status": 201,
+      "body": {
+        "id": 4,
+        "name": "Review Author",
+        "email": "review84b34c50-cbe4-4894-b381-68cb577c4a90@example.org",
+        "books": []
+      }
+    },
+    {
+      "name": "Book A",
+      "request": "POST http://127.0.0.1:8033/api/books",
+      "status": 201,
+      "body": {
+        "id": 8,
+        "title": "Review A",
+        "isbn": "1797832356303",
+        "price": 149,
+        "availableCopies": 1,
+        "authorId": 4,
+        "authorName": "Review Author",
+        "version": 0
+      }
+    },
+    {
+      "name": "Book B",
+      "request": "POST http://127.0.0.1:8033/api/books",
+      "status": 201,
+      "body": {
+        "id": 9,
+        "title": "Review B",
+        "isbn": "2797832356303",
+        "price": 149,
+        "availableCopies": 2,
+        "authorId": 4,
+        "authorName": "Review Author",
+        "version": 0
+      }
+    },
+    {
+      "name": "Relationship",
+      "request": "GET http://127.0.0.1:8033/api/authors/4",
+      "status": 200,
+      "body": {
+        "id": 4,
+        "name": "Review Author",
+        "email": "review84b34c50-cbe4-4894-b381-68cb577c4a90@example.org",
+        "books": [
+          {
+            "id": 8,
+            "title": "Review A",
+            "isbn": "1797832356303",
+            "price": 149,
+            "availableCopies": 1,
+            "authorId": 4,
+            "authorName": "Review Author",
+            "version": 0
+          },
+          {
+            "id": 9,
+            "title": "Review B",
+            "isbn": "2797832356303",
+            "price": 149,
+            "availableCopies": 2,
+            "authorId": 4,
+            "authorName": "Review Author",
+            "version": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "All books",
+      "request": "GET http://127.0.0.1:8033/api/books",
+      "status": 200,
+      "body": [
+        {
+          "id": 1,
+          "title": "Emma",
+          "isbn": "9780141439587",
+          "price": 299,
+          "availableCopies": 3,
+          "authorId": 1,
+          "authorName": "Jane Austen",
+          "version": 0
+        },
+        {
+          "id": 2,
+          "title": "Persuasion",
+          "isbn": "9780141439686",
+          "price": 249.5,
+          "availableCopies": 2,
+          "authorId": 1,
+          "authorName": "Jane Austen",
+          "version": 0
+        },
+        {
+          "id": 3,
+          "title": "Frankenstein",
+          "isbn": "9780141439471",
+          "price": 349,
+          "availableCopies": 0,
+          "authorId": 2,
+          "authorName": "Mary Shelley",
+          "version": 0
+        },
+        {
+          "id": 4,
+          "title": "Oliver Twist",
+          "isbn": "9780141439747",
+          "price": 250,
+          "availableCopies": 2,
+          "authorId": 3,
+          "authorName": "Charles Dickens",
+          "version": 0
+        },
+        {
+          "id": 5,
+          "title": "Great Expectations",
+          "isbn": "9780141439563",
+          "price": 375,
+          "availableCopies": 4,
+          "authorId": 3,
+          "authorName": "Charles Dickens",
+          "version": 0
+        },
+        {
+          "id": 6,
+          "title": "Bleak House",
+          "isbn": "9780141439723",
+          "price": 420,
+          "availableCopies": 2,
+          "authorId": 3,
+          "authorName": "Charles Dickens",
+          "version": 0
+        },
+        {
+          "id": 7,
+          "title": "Little Dorrit",
+          "isbn": "9780141439969",
+          "price": 275,
+          "availableCopies": 1,
+          "authorId": 3,
+          "authorName": "Charles Dickens",
+          "version": 0
+        },
+        {
+          "id": 8,
+          "title": "Review A",
+          "isbn": "1797832356303",
+          "price": 149,
+          "availableCopies": 1,
+          "authorId": 4,
+          "authorName": "Review Author",
+          "version": 0
+        },
+        {
+          "id": 9,
+          "title": "Review B",
+          "isbn": "2797832356303",
+          "price": 149,
+          "availableCopies": 2,
+          "authorId": 4,
+          "authorName": "Review Author",
+          "version": 0
+        }
+      ]
+    },
+    {
+      "name": "Page",
+      "request": "GET http://127.0.0.1:8033/api/books/page?page=0&size=5&sortBy=title&direction=asc",
+      "status": 200,
+      "body": {
+        "content": [
+          {
+            "id": 6,
+            "title": "Bleak House",
+            "isbn": "9780141439723",
+            "price": 420,
+            "availableCopies": 2,
+            "authorId": 3,
+            "authorName": "Charles Dickens",
+            "version": 0
+          },
+          {
+            "id": 1,
+            "title": "Emma",
+            "isbn": "9780141439587",
+            "price": 299,
+            "availableCopies": 3,
+            "authorId": 1,
+            "authorName": "Jane Austen",
+            "version": 0
+          },
+          {
+            "id": 3,
+            "title": "Frankenstein",
+            "isbn": "9780141439471",
+            "price": 349,
+            "availableCopies": 0,
+            "authorId": 2,
+            "authorName": "Mary Shelley",
+            "version": 0
+          },
+          {
+            "id": 5,
+            "title": "Great Expectations",
+            "isbn": "9780141439563",
+            "price": 375,
+            "availableCopies": 4,
+            "authorId": 3,
+            "authorName": "Charles Dickens",
+            "version": 0
+          },
+          {
+            "id": 7,
+            "title": "Little Dorrit",
+            "isbn": "9780141439969",
+            "price": 275,
+            "availableCopies": 1,
+            "authorId": 3,
+            "authorName": "Charles Dickens",
+            "version": 0
+          }
+        ],
+        "currentPage": 0,
+        "pageSize": 5,
+        "totalElements": 9,
+        "totalPages": 2,
+        "first": true,
+        "last": false
+      }
+    },
+    {
+      "name": "Sorted",
+      "request": "GET http://127.0.0.1:8033/api/books?sortBy=title&direction=asc",
+      "status": 200,
+      "body": [
+        {
+          "id": 6,
+          "title": "Bleak House",
+          "isbn": "9780141439723",
+          "price": 420,
+          "availableCopies": 2,
+          "authorId": 3,
+          "authorName": "Charles Dickens",
+          "version": 0
+        },
+        {
+          "id": 1,
+          "title": "Emma",
+          "isbn": "9780141439587",
+          "price": 299,
+          "availableCopies": 3,
+          "authorId": 1,
+          "authorName": "Jane Austen",
+          "version": 0
+        },
+        {
+          "id": 3,
+          "title": "Frankenstein",
+          "isbn": "9780141439471",
+          "price": 349,
+          "availableCopies": 0,
+          "authorId": 2,
+          "authorName": "Mary Shelley",
+          "version": 0
+        },
+        {
+          "id": 5,
+          "title": "Great Expectations",
+          "isbn": "9780141439563",
+          "price": 375,
+          "availableCopies": 4,
+          "authorId": 3,
+          "authorName": "Charles Dickens",
+          "version": 0
+        },
+        {
+          "id": 7,
+          "title": "Little Dorrit",
+          "isbn": "9780141439969",
+          "price": 275,
+          "availableCopies": 1,
+          "authorId": 3,
+          "authorName": "Charles Dickens",
+          "version": 0
+        },
+        {
+          "id": 4,
+          "title": "Oliver Twist",
+          "isbn": "9780141439747",
+          "price": 250,
+          "availableCopies": 2,
+          "authorId": 3,
+          "authorName": "Charles Dickens",
+          "version": 0
+        },
+        {
+          "id": 2,
+          "title": "Persuasion",
+          "isbn": "9780141439686",
+          "price": 249.5,
+          "availableCopies": 2,
+          "authorId": 1,
+          "authorName": "Jane Austen",
+          "version": 0
+        },
+        {
+          "id": 8,
+          "title": "Review A",
+          "isbn": "1797832356303",
+          "price": 149,
+          "availableCopies": 1,
+          "authorId": 4,
+          "authorName": "Review Author",
+          "version": 0
+        },
+        {
+          "id": 9,
+          "title": "Review B",
+          "isbn": "2797832356303",
+          "price": 149,
+          "availableCopies": 2,
+          "authorId": 4,
+          "authorName": "Review Author",
+          "version": 0
+        }
+      ]
+    },
+    {
+      "name": "Lazy",
+      "request": "GET http://127.0.0.1:8033/api/authors?lazyDemo=true",
+      "status": 200,
+      "body": [
+        {
+          "id": 1,
+          "name": "Jane Austen",
+          "email": "jane@example.org",
+          "books": [
+            {
+              "id": 1,
+              "title": "Emma",
+              "isbn": "9780141439587",
+              "price": 299,
+              "availableCopies": 3,
+              "authorId": 1,
+              "authorName": "Jane Austen",
+              "version": 0
+            },
+            {
+              "id": 2,
+              "title": "Persuasion",
+              "isbn": "9780141439686",
+              "price": 249.5,
+              "availableCopies": 2,
+              "authorId": 1,
+              "authorName": "Jane Austen",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "Mary Shelley",
+          "email": "mary@example.org",
+          "books": [
+            {
+              "id": 3,
+              "title": "Frankenstein",
+              "isbn": "9780141439471",
+              "price": 349,
+              "availableCopies": 0,
+              "authorId": 2,
+              "authorName": "Mary Shelley",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "Charles Dickens",
+          "email": "charles@example.org",
+          "books": [
+            {
+              "id": 4,
+              "title": "Oliver Twist",
+              "isbn": "9780141439747",
+              "price": 250,
+              "availableCopies": 2,
+              "authorId": 3,
+              "authorName": "Charles Dickens",
+              "version": 0
+            },
+            {
+              "id": 5,
+              "title": "Great Expectations",
+              "isbn": "9780141439563",
+              "price": 375,
+              "availableCopies": 4,
+              "authorId": 3,
+              "authorName": "Charles Dickens",
+              "version": 0
+            },
+            {
+              "id": 6,
+              "title": "Bleak House",
+              "isbn": "9780141439723",
+              "price": 420,
+              "availableCopies": 2,
+              "authorId": 3,
+              "authorName": "Charles Dickens",
+              "version": 0
+            },
+            {
+              "id": 7,
+              "title": "Little Dorrit",
+              "isbn": "9780141439969",
+              "price": 275,
+              "availableCopies": 1,
+              "authorId": 3,
+              "authorName": "Charles Dickens",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "Review Author",
+          "email": "review84b34c50-cbe4-4894-b381-68cb577c4a90@example.org",
+          "books": [
+            {
+              "id": 8,
+              "title": "Review A",
+              "isbn": "1797832356303",
+              "price": 149,
+              "availableCopies": 1,
+              "authorId": 4,
+              "authorName": "Review Author",
+              "version": 0
+            },
+            {
+              "id": 9,
+              "title": "Review B",
+              "isbn": "2797832356303",
+              "price": 149,
+              "availableCopies": 2,
+              "authorId": 4,
+              "authorName": "Review Author",
+              "version": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fetch join",
+      "request": "GET http://127.0.0.1:8033/api/authors",
+      "status": 200,
+      "body": [
+        {
+          "id": 1,
+          "name": "Jane Austen",
+          "email": "jane@example.org",
+          "books": [
+            {
+              "id": 1,
+              "title": "Emma",
+              "isbn": "9780141439587",
+              "price": 299,
+              "availableCopies": 3,
+              "authorId": 1,
+              "authorName": "Jane Austen",
+              "version": 0
+            },
+            {
+              "id": 2,
+              "title": "Persuasion",
+              "isbn": "9780141439686",
+              "price": 249.5,
+              "availableCopies": 2,
+              "authorId": 1,
+              "authorName": "Jane Austen",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "Mary Shelley",
+          "email": "mary@example.org",
+          "books": [
+            {
+              "id": 3,
+              "title": "Frankenstein",
+              "isbn": "9780141439471",
+              "price": 349,
+              "availableCopies": 0,
+              "authorId": 2,
+              "authorName": "Mary Shelley",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "Charles Dickens",
+          "email": "charles@example.org",
+          "books": [
+            {
+              "id": 4,
+              "title": "Oliver Twist",
+              "isbn": "9780141439747",
+              "price": 250,
+              "availableCopies": 2,
+              "authorId": 3,
+              "authorName": "Charles Dickens",
+              "version": 0
+            },
+            {
+              "id": 5,
+              "title": "Great Expectations",
+              "isbn": "9780141439563",
+              "price": 375,
+              "availableCopies": 4,
+              "authorId": 3,
+              "authorName": "Charles Dickens",
+              "version": 0
+            },
+            {
+              "id": 6,
+              "title": "Bleak House",
+              "isbn": "9780141439723",
+              "price": 420,
+              "availableCopies": 2,
+              "authorId": 3,
+              "authorName": "Charles Dickens",
+              "version": 0
+            },
+            {
+              "id": 7,
+              "title": "Little Dorrit",
+              "isbn": "9780141439969",
+              "price": 275,
+              "availableCopies": 1,
+              "authorId": 3,
+              "authorName": "Charles Dickens",
+              "version": 0
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "Review Author",
+          "email": "review84b34c50-cbe4-4894-b381-68cb577c4a90@example.org",
+          "books": [
+            {
+              "id": 8,
+              "title": "Review A",
+              "isbn": "1797832356303",
+              "price": 149,
+              "availableCopies": 1,
+              "authorId": 4,
+              "authorName": "Review Author",
+              "version": 0
+            },
+            {
+              "id": 9,
+              "title": "Review B",
+              "isbn": "2797832356303",
+              "price": 149,
+              "availableCopies": 2,
+              "authorId": 4,
+              "authorName": "Review Author",
+              "version": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Before rollback",
+      "request": "GET http://127.0.0.1:8033/api/books/9",
+      "status": 200,
+      "body": {
+        "id": 9,
+        "title": "Review B",
+        "isbn": "2797832356303",
+        "price": 149,
+        "availableCopies": 2,
+        "authorId": 4,
+        "authorName": "Review Author",
+        "version": 0
+      }
+    },
+    {
+      "name": "Failure",
+      "request": "POST http://127.0.0.1:8033/api/books/9/borrow?failAfterFlush=true",
+      "status": 409,
+      "body": {
+        "status": 409,
+        "error": "Conflict",
+        "message": "Demo failure after inventory flush",
+        "path": "/api/books/9/borrow"
+      }
+    },
+    {
+      "name": "After rollback",
+      "request": "GET http://127.0.0.1:8033/api/books/9",
+      "status": 200,
+      "body": {
+        "id": 9,
+        "title": "Review B",
+        "isbn": "2797832356303",
+        "price": 149,
+        "availableCopies": 2,
+        "authorId": 4,
+        "authorName": "Review Author",
+        "version": 0
+      }
+    },
+    {
+      "name": "Borrow",
+      "request": "POST http://127.0.0.1:8033/api/books/8/borrow",
+      "status": 201,
+      "body": {
+        "recordId": 1,
+        "bookId": 8,
+        "borrower": "Ravi",
+        "availableCopies": 0,
+        "version": 1
+      }
+    },
+    {
+      "name": "Unavailable",
+      "request": "POST http://127.0.0.1:8033/api/books/8/borrow",
+      "status": 409,
+      "body": {
+        "status": 409,
+        "error": "Conflict",
+        "message": "No copies available",
+        "path": "/api/books/8/borrow"
+      }
+    },
+    {
+      "name": "Update",
+      "request": "PUT http://127.0.0.1:8033/api/books/9",
+      "status": 200,
+      "body": {
+        "id": 9,
+        "title": "Review B",
+        "isbn": "2797832356303",
+        "price": 175,
+        "availableCopies": 2,
+        "authorId": 4,
+        "authorName": "Review Author",
+        "version": 1
+      }
+    },
+    {
+      "name": "Stale",
+      "request": "PUT http://127.0.0.1:8033/api/books/9",
+      "status": 409,
+      "body": {
+        "status": 409,
+        "error": "Conflict",
+        "message": "Book changed. Reload the latest version and retry.",
+        "path": "/api/books/9"
+      }
+    },
+    {
+      "name": "Winning price",
+      "request": "GET http://127.0.0.1:8033/api/books/9",
+      "status": 200,
+      "body": {
+        "id": 9,
+        "title": "Review B",
+        "isbn": "2797832356303",
+        "price": 175,
+        "availableCopies": 2,
+        "authorId": 4,
+        "authorName": "Review Author",
+        "version": 1
+      }
+    },
+    {
+      "name": "Delete",
+      "request": "DELETE http://127.0.0.1:8033/api/books/9",
+      "status": 204,
+      "body": null
+    },
+    {
+      "name": "Missing",
+      "request": "GET http://127.0.0.1:8033/api/books/9",
+      "status": 404,
+      "body": {
+        "status": 404,
+        "error": "Not Found",
+        "message": "Book not found",
+        "path": "/api/books/9"
+      }
+    }
+  ]
+}

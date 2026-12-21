@@ -1,0 +1,30 @@
+Day 33
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.769 s -- in com.hcl.day33.BookTest
+2026-12-21T11:19:13.461+05:30  INFO 30532 --- [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://127.0.0.1:33833/hcl_day33_test (MySQL 8.0)
+2026-12-21T11:19:13.949+05:30  INFO 30532 --- [           main] o.f.core.internal.command.DbValidate     : Successfully validated 4 migrations (execution time 00:00.271s)
+2026-12-21T11:19:22.395+05:30  INFO 30532 --- [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 4 migrations to schema `hcl_day33_test`, now at version v4 (execution time 00:04.513s)
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 136.7 s -- in com.hcl.day33.LibraryTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+SportX
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 269.5 s -- in com.sportx.backend.AuthControllerTest
+2026-12-21T11:20:47.112+05:30  INFO 12680 --- [sportx-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.264s)
+2026-12-21T11:20:47.563+05:30  INFO 12680 --- [sportx-backend] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "PUBLIC", now at version v1 (execution time 00:00.214s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.166 s -- in com.sportx.backend.DatabaseMigrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.81 s -- in com.sportx.backend.FixtureGenerationServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 57.68 s -- in com.sportx.backend.GlobalExceptionHandler500Test
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.161 s -- in com.sportx.backend.GoogleTokenVerifierTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 22.33 s -- in com.sportx.backend.MatchServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.sportx.backend.ResponseMapperTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.sportx.backend.SportXBackendApplicationTests
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.150 s -- in com.sportx.backend.SportXQualityIntegrationTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.578 s -- in com.sportx.backend.TournamentControllerTest
+[INFO] Tests run: 54, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+Default H2 test run
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.245 s -- in com.hcl.day33.BookTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 85.39 s -- in com.hcl.day33.LibraryTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

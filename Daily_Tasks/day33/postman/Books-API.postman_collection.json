@@ -1,0 +1,466 @@
+{
+  "info": {
+    "name": "Day 33 JPA relationships and transactions",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8033"
+    }
+  ],
+  "item": [
+    {
+      "name": "Author",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/authors",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Review Author\",\n  \"email\": \"review{{$guid}}@example.org\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.books).to.eql([]); pm.collectionVariables.set('authorId',result.id); const stamp=String(Date.now()).slice(-12); pm.collectionVariables.set('isbnA','1'+stamp); pm.collectionVariables.set('isbnB','2'+stamp);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Book A",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/books",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Review A\",\n  \"isbn\": \"{{isbnA}}\",\n  \"price\": 149,\n  \"availableCopies\": 1,\n  \"authorId\": {{authorId}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.version).to.equal(0); pm.collectionVariables.set('bookA',result.id);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Book B",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/books",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Review B\",\n  \"isbn\": \"{{isbnB}}\",\n  \"price\": 149,\n  \"availableCopies\": 2,\n  \"authorId\": {{authorId}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.version).to.equal(0); pm.collectionVariables.set('bookB',result.id);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Relationship",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/authors/{{authorId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.books.length).to.equal(2);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "All books",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.length).to.be.above(7);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Page",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/page?page=0&size=5&sortBy=title&direction=asc",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.content.length).to.equal(5); pm.expect(result.first).to.equal(true); pm.expect(result.last).to.equal(false);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sorted",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books?sortBy=title&direction=asc",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); const titles=result.map(x=>x.title);pm.expect(titles).to.eql([...titles].sort());});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lazy",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/authors?lazyDemo=true",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.length).to.be.above(3);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fetch join",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/authors",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(new Set(result.map(x=>x.id)).size).to.equal(result.length);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Before rollback",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/{{bookB}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.availableCopies).to.equal(2);pm.collectionVariables.set(\"version\",result.version);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Failure",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/books/{{bookB}}/borrow?failAfterFlush=true",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"borrower\": \"Ravi\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.message).to.include(\"flush\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "After rollback",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/{{bookB}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.availableCopies).to.equal(2); pm.expect(result.version).to.equal(0);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Borrow",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/books/{{bookA}}/borrow",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"borrower\": \"Ravi\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.availableCopies).to.equal(0);pm.expect(result.version).to.equal(1);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unavailable",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/books/{{bookA}}/borrow",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"borrower\": \"Priya\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.message).to.include(\"No copies\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/api/books/{{bookB}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Review B\",\n  \"isbn\": \"{{isbnB}}\",\n  \"price\": 175,\n  \"availableCopies\": 2,\n  \"authorId\": {{authorId}},\n  \"version\": {{version}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.version).to.equal(1);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stale",
+      "request": {
+        "method": "PUT",
+        "url": "{{base}}/api/books/{{bookB}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Review B\",\n  \"isbn\": \"{{isbnB}}\",\n  \"price\": 190,\n  \"availableCopies\": 2,\n  \"authorId\": {{authorId}},\n  \"version\": {{version}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.message).to.include(\"version\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Winning price",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/{{bookB}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.price).to.equal(175);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/books/{{bookB}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204',()=>pm.response.to.have.status(204));",
+              "pm.test('Verify response',function(){pm.expect(pm.response.text()).to.equal(\"\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/books/{{bookB}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404',()=>pm.response.to.have.status(404));",
+              "pm.test('Verify response',function(){const result=pm.response.json(); pm.expect(result.status).to.equal(404);});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

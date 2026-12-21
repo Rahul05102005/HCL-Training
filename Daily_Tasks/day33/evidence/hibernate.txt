@@ -1,0 +1,18 @@
+BEGIN LAZY
+select a1_0.id,a1_0.email,a1_0.name from authors a1_0
+select b1_0.author_id,b1_0.id,b1_0.available_copies,b1_0.isbn,b1_0.price,b1_0.title,b1_0.version from books b1_0 where b1_0.author_id=? order by b1_0.id
+select b1_0.author_id,b1_0.id,b1_0.available_copies,b1_0.isbn,b1_0.price,b1_0.title,b1_0.version from books b1_0 where b1_0.author_id=? order by b1_0.id
+select b1_0.author_id,b1_0.id,b1_0.available_copies,b1_0.isbn,b1_0.price,b1_0.title,b1_0.version from books b1_0 where b1_0.author_id=? order by b1_0.id
+BEGIN FETCH JOIN
+select distinct a1_0.id,b1_0.author_id,b1_0.id,b1_0.available_copies,b1_0.isbn,b1_0.price,b1_0.title,b1_0.version,a1_0.email,a1_0.name from authors a1_0 left join books b1_0 on a1_0.id=b1_0.author_id order by a1_0.id,b1_0.id
+QUERY COUNTS authors=3 lazy=4 join=1
+
+QUERY COUNTS authors=3 lazy=4 join=1
+ROLLBACK copies=3 -> 3 version=0 -> 0 loans=0 attempts=0 -> 1
+CONCURRENT book=5 bothRead=0 winnerVersion=1 copies=4 -> 3 loser=ObjectOptimisticLockingFailureException
+
+2026-12-21T11:20:36.476+05:30 DEBUG 30532 --- [           main] org.hibernate.SQL                        : update books set author_id=?,available_copies=?,isbn=?,price=?,title=?,version=? where id=? and version=?
+2026-12-21T11:20:40.717+05:30 DEBUG 30532 --- [           main] org.hibernate.SQL                        : update books set author_id=?,available_copies=?,isbn=?,price=?,title=?,version=? where id=? and version=?
+2026-12-21T11:20:40.950+05:30 DEBUG 30532 --- [           main] org.hibernate.SQL                        : update books set author_id=?,available_copies=?,isbn=?,price=?,title=?,version=? where id=? and version=?
+2026-12-21T11:20:41.278+05:30 DEBUG 30532 --- [pool-2-thread-1] org.hibernate.SQL                        : update books set author_id=?,available_copies=?,isbn=?,price=?,title=?,version=? where id=? and version=?
+2026-12-21T11:20:41.293+05:30 DEBUG 30532 --- [pool-2-thread-2] org.hibernate.SQL                        : update books set author_id=?,available_copies=?,isbn=?,price=?,title=?,version=? where id=? and version=?

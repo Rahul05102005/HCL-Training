@@ -17,6 +17,9 @@ public class MatchEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    private long version;
+
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fixture_id", unique = true, nullable = false)
     private FixtureEntity fixture;
