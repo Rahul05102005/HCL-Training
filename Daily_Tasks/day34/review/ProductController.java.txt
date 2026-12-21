@@ -1,0 +1,28 @@
+package com.hcl.day34.controller;
+
+import com.hcl.day34.entity.Product;
+import com.hcl.day34.repository.ProductRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/products")
+public class ProductController {
+    @Autowired ProductRepository products;
+
+    @PostMapping("/createProduct")
+    public Product create(@RequestBody Product product) {
+        return products.save(product);
+    }
+
+    @GetMapping
+    public List<Product> all() {
+        return products.findAll();
+    }
+
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable long id) {
+        products.delete(products.findById(id).get());
+    }
+}

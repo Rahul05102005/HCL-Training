@@ -14,6 +14,10 @@ import java.util.List;
 @Repository
 public interface TournamentRepository extends JpaRepository<TournamentEntity, Long> {
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select e from TournamentEntity e where e.id = :id")
+    java.util.Optional<TournamentEntity> lockById(@Param("id") Long id);
+
     boolean existsByIdAndOrganizerId(Long id, Long organizerId);
 
     List<TournamentEntity> findByOrganizerId(Long organizerId);

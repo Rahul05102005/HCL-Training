@@ -1,0 +1,3 @@
+# Product API prompt
+
+Generate a Java 21 Spring Boot 3 Maven Product API under com.hcl.day34. Model id, name, description, category, decimal price, quantity and creation/update timestamps. Use a JPA entity, JpaRepository with derived search and Pageable, transactional service, request and response DTOs, and REST controller. Support CRUD including PUT and PATCH at /api/products, plus /search and /page. Validate required fields and numeric limits, handle missing IDs and duplicate names with JSON errors, integrate MySQL using Flyway and test with H2. Include tests for HTTP behavior and business rules.

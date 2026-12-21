@@ -1,0 +1,226 @@
+{
+  "database": "8.0.43\t2\r\n1\t1\r\n2\t1\r\n",
+  "requests": {
+    "total": 12,
+    "pending": 0,
+    "failed": 0
+  },
+  "assertions": {
+    "total": 24,
+    "pending": 0,
+    "failed": 0
+  },
+  "results": [
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8034/api/products",
+      "body": "{\n  \"name\": \"Training Net 5b811eee-3ad1-4363-9f9c-ab832dda2778\",\n  \"description\": \"Mesh\",\n  \"category\": \"Sports\",\n  \"price\": 125.5,\n  \"quantity\": 4\n}",
+      "status": 201,
+      "response": {
+        "id": 3,
+        "name": "Training Net 5b811eee-3ad1-4363-9f9c-ab832dda2778",
+        "description": "Mesh",
+        "category": "Sports",
+        "price": 125.5,
+        "quantity": 4,
+        "createdAt": "2026-12-21T14:19:05.6003144",
+        "updatedAt": "2026-12-21T14:19:05.6003144"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8034/api/products",
+      "status": 200,
+      "response": [
+        {
+          "id": 1,
+          "name": "Court Ball",
+          "description": "Indoor practice ball",
+          "category": "Sports",
+          "price": 250,
+          "quantity": 12,
+          "createdAt": "2026-12-21T14:18:58",
+          "updatedAt": "2026-12-21T14:18:58"
+        },
+        {
+          "id": 2,
+          "name": "Water Bottle",
+          "description": "750 ml",
+          "category": "Accessories",
+          "price": 180,
+          "quantity": 8,
+          "createdAt": "2026-12-21T14:18:58",
+          "updatedAt": "2026-12-21T14:18:58"
+        },
+        {
+          "id": 3,
+          "name": "Training Net 5b811eee-3ad1-4363-9f9c-ab832dda2778",
+          "description": "Mesh",
+          "category": "Sports",
+          "price": 125.5,
+          "quantity": 4,
+          "createdAt": "2026-12-21T14:19:05.600314",
+          "updatedAt": "2026-12-21T14:19:05.600314"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8034/api/products/3",
+      "status": 200,
+      "response": {
+        "id": 3,
+        "name": "Training Net 5b811eee-3ad1-4363-9f9c-ab832dda2778",
+        "description": "Mesh",
+        "category": "Sports",
+        "price": 125.5,
+        "quantity": 4,
+        "createdAt": "2026-12-21T14:19:05.600314",
+        "updatedAt": "2026-12-21T14:19:05.600314"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8034/api/products",
+      "body": "{\n  \"name\": \"Training Net 5b811eee-3ad1-4363-9f9c-ab832dda2778\",\n  \"description\": \"Nylon\",\n  \"category\": \"Sports\",\n  \"price\": 125.5,\n  \"quantity\": 4\n}",
+      "status": 409,
+      "response": {
+        "type": "about:blank",
+        "title": "Conflict",
+        "status": 409,
+        "detail": "Product conflicts with existing data. Check the name.",
+        "instance": "/api/products"
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "http://127.0.0.1:8034/api/products/3",
+      "body": "{\n  \"name\": \"Training Net 5b811eee-3ad1-4363-9f9c-ab832dda2778\",\n  \"description\": \"Nylon\",\n  \"category\": \"Sports\",\n  \"price\": 125.5,\n  \"quantity\": 4\n}",
+      "status": 200,
+      "response": {
+        "id": 3,
+        "name": "Training Net 5b811eee-3ad1-4363-9f9c-ab832dda2778",
+        "description": "Nylon",
+        "category": "Sports",
+        "price": 125.5,
+        "quantity": 4,
+        "createdAt": "2026-12-21T14:19:05.600314",
+        "updatedAt": "2026-12-21T14:19:06.1119607"
+      }
+    },
+    {
+      "method": "PATCH",
+      "url": "http://127.0.0.1:8034/api/products/3",
+      "body": "{\n  \"quantity\": 0\n}",
+      "status": 200,
+      "response": {
+        "id": 3,
+        "name": "Training Net 5b811eee-3ad1-4363-9f9c-ab832dda2778",
+        "description": "Nylon",
+        "category": "Sports",
+        "price": 125.5,
+        "quantity": 0,
+        "createdAt": "2026-12-21T14:19:05.600314",
+        "updatedAt": "2026-12-21T14:19:06.2374263"
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8034/api/products/search?q=training",
+      "status": 200,
+      "response": {
+        "content": [
+          {
+            "id": 3,
+            "name": "Training Net 5b811eee-3ad1-4363-9f9c-ab832dda2778",
+            "description": "Nylon",
+            "category": "Sports",
+            "price": 125.5,
+            "quantity": 0,
+            "createdAt": "2026-12-21T14:19:05.600314",
+            "updatedAt": "2026-12-21T14:19:06.237426"
+          }
+        ],
+        "page": {
+          "size": 20,
+          "number": 0,
+          "totalElements": 1,
+          "totalPages": 1
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8034/api/products/page?page=0&size=1",
+      "status": 200,
+      "response": {
+        "content": [
+          {
+            "id": 1,
+            "name": "Court Ball",
+            "description": "Indoor practice ball",
+            "category": "Sports",
+            "price": 250,
+            "quantity": 12,
+            "createdAt": "2026-12-21T14:18:58",
+            "updatedAt": "2026-12-21T14:18:58"
+          }
+        ],
+        "page": {
+          "size": 1,
+          "number": 0,
+          "totalElements": 3,
+          "totalPages": 3
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8034/api/products",
+      "body": "{\n  \"name\": \" \",\n  \"description\": \"Mesh\",\n  \"category\": \"Sports\",\n  \"price\": 125.5,\n  \"quantity\": -1\n}",
+      "status": 400,
+      "response": {
+        "type": "about:blank",
+        "title": "Bad Request",
+        "status": 400,
+        "detail": "Check the product fields",
+        "instance": "/api/products",
+        "errors": [
+          "quantity must be greater than or equal to 0",
+          "name must not be blank"
+        ]
+      }
+    },
+    {
+      "method": "PATCH",
+      "url": "http://127.0.0.1:8034/api/products/3",
+      "body": "{\n  \"id\": 1\n}",
+      "status": 400,
+      "response": {
+        "type": "about:blank",
+        "title": "Bad Request",
+        "status": 400,
+        "detail": "Unknown product field or invalid type",
+        "instance": "/api/products/3"
+      }
+    },
+    {
+      "method": "DELETE",
+      "url": "http://127.0.0.1:8034/api/products/3",
+      "status": 204,
+      "response": null
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8034/api/products/3",
+      "status": 404,
+      "response": {
+        "type": "about:blank",
+        "title": "Not Found",
+        "status": 404,
+        "detail": "Product 3 was not found",
+        "instance": "/api/products/3"
+      }
+    }
+  ]
+}

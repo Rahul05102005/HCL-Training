@@ -14,6 +14,10 @@ import java.util.List;
 @Repository
 public interface TeamRepository extends JpaRepository<TeamEntity, Long> {
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select e from TeamEntity e where e.id = :id")
+    java.util.Optional<TeamEntity> lockById(@Param("id") Long id);
+
     List<TeamEntity> findByTournamentId(Long tournamentId);
 
     @EntityGraph(attributePaths = {"tournament", "tournament.sport", "manager"})

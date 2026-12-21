@@ -35,7 +35,7 @@ public class TeamService {
 
     @Transactional
     public TeamResponseDto createTeam(TeamCreateRequest request, Authentication authentication) {
-        TournamentEntity tournament = tournamentRepository.findById(request.getTournamentId())
+        TournamentEntity tournament = tournamentRepository.lockById(request.getTournamentId())
                 .orElseThrow(() -> new ResourceNotFoundException("Tournament not found: " + request.getTournamentId()));
 
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
@@ -47,10 +47,16 @@ public class TeamService {
             throw new BadRequestException("Tournament has reached maximum capacity of " + tournament.getMaxTeams() + " teams.");
         }
 
+        String name = request.getName().strip();
+        String code = request.getShortName();
+        if (code == null || code.isBlank()) {
+            int end = name.offsetByCodePoints(0, Math.min(3, name.codePointCount(0, name.length())));
+            code = name.substring(0, end).toUpperCase(java.util.Locale.ROOT);
+        }
         TeamEntity team = TeamEntity.builder()
-                .name(request.getName())
-                .shortName(request.getShortName() != null ? request.getShortName() : request.getName().substring(0, Math.min(3, request.getName().length())).toUpperCase())
-                .collegeName(request.getCollegeName())
+                .name(name)
+                .shortName(code.strip())
+                .collegeName(request.getCollegeName().strip())
                 .tournament(tournament)
                 .manager(manager)
                 .logoUrl(request.getLogoUrl())
@@ -92,7 +98,7 @@ public class TeamService {
 
     @Transactional
     public PlayerResponseDto addPlayerToTeam(Long teamId, PlayerCreateRequest request) {
-        TeamEntity team = teamRepository.findById(teamId)
+        TeamEntity team = teamRepository.lockById(teamId)
                 .orElseThrow(() -> new ResourceNotFoundException("Team not found: " + teamId));
 
         int maxSquad = team.getTournament().getSport().getMaxSquadSize();
@@ -104,7 +110,7 @@ public class TeamService {
 
         PlayerEntity player = PlayerEntity.builder()
                 .team(team)
-                .fullName(request.getFullName())
+                .fullName(request.getFullName().strip())
                 .jerseyNumber(request.getJerseyNumber())
                 .position(request.getPosition())
                 .studentRollNo(request.getStudentRollNo())

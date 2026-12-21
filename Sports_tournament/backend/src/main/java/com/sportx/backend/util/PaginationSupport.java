@@ -30,7 +30,14 @@ public final class PaginationSupport {
         } catch (IllegalArgumentException ex) {
             throw new BadRequestException("Sort direction must be 'asc' or 'desc'");
         }
-        return PageRequest.of(page, size, Sort.by(sortDirection, sort));
+        if ((long) page * size > Integer.MAX_VALUE) {
+            throw new BadRequestException("Page offset exceeds the JPA limit");
+        }
+        Sort order = Sort.by(sortDirection, sort);
+        if (!"id".equals(sort) && Arrays.asList(allowedSorts).contains("id")) {
+            order = order.and(Sort.by("id"));
+        }
+        return PageRequest.of(page, size, order);
     }
 
     public static HttpHeaders headers(Page<?> page) {
