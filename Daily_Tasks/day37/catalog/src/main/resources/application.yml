@@ -1,0 +1,26 @@
+server:
+  port: 8032
+  address: 127.0.0.1
+spring:
+  datasource:
+    url: jdbc:h2:mem:day32;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+springdoc:
+  api-docs:
+    version: OPENAPI_3_0
+  swagger-ui:
+    path: /swagger-ui.html
+---
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: ${BOOKS_URL:jdbc:mysql://localhost:3306/hcl_books}
+    username: ${BOOKS_USER}
+    password: ${BOOKS_PASSWORD}

@@ -1,0 +1,16 @@
+CREATE TABLE authors (id BIGINT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120) NOT NULL UNIQUE);
+CREATE TABLE books (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(150) NOT NULL,
+    author_id BIGINT NOT NULL ,
+    copies INT NOT NULL,
+    version BIGINT NOT NULL DEFAULT 0,
+    FOREIGN KEY (author_id) REFERENCES authors(id)
+);
+CREATE TABLE loans (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    book_id BIGINT NOT NULL,
+    borrower VARCHAR(100) NOT NULL,
+    UNIQUE (book_id, borrower),
+    FOREIGN KEY (book_id) REFERENCES books(id)
+);
