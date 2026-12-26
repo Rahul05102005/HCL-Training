@@ -1,57 +1,31 @@
 package exception;
 
-import java.util.Scanner;
+public class OrderProcessor {
+    private int stock;
 
-public class OrderApp {
-    public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-        OrderProcessor processor = new OrderProcessor(10);
+    public OrderProcessor(int stock) {
+        this.stock = stock;
+    }
 
-        while (true) {
-            System.out.println("\n1. Place Order");
-            System.out.println("2. View Stock");
-            System.out.println("3. Exit");
-            System.out.print("Enter your choice: ");
-
-            try {
-                int choice = Integer.parseInt(scanner.nextLine());
-
-                switch (choice) {
-                    case 1:
-                        System.out.print("Enter quantity: ");
-                        int quantity = Integer.parseInt(scanner.nextLine());
-
-                        try {
-                            processor.processOrder(quantity);
-                        } catch (InsufficientStockException e) {
-                            System.out.println("Order failed: " + e.getMessage());
-
-                            if (e.getCause() != null) {
-                                System.out.println("Cause: " + e.getCause().getMessage());
-                            }
-                        } catch (InvalidQuantityException | NumberFormatException e) {
-                            System.out.println("Invalid order: " + e.getMessage());
-                        }
-                        break;
-
-                    case 2:
-                        System.out.println("Available stock: " + processor.getStock());
-                        break;
-
-                    case 3:
-                        System.out.println("Exiting Order Processor.");
-                        scanner.close();
-                        return;
-
-                    default:
-                        System.out.println("Invalid menu choice.");
-                }
-
-            } catch (NumberFormatException e) {
-                System.out.println("Please enter a valid number.");
-            } catch (RuntimeException e) {
-                System.out.println("Unexpected error: " + e.getMessage());
+    public void processOrder(int quantity) throws InsufficientStockException {
+        try {
+            if (quantity <= 0) {
+                throw new InvalidQuantityException("Quantity must be greater than zero.");
             }
+            if (quantity > stock) {
+                IllegalStateException cause = new IllegalStateException("Inventory reservation failed.");
+                throw new InsufficientStockException("Insufficient stock. Available stock: " + stock, cause);
+            }
+            stock -= quantity;
+            System.out.println("Order placed successfully.");
+            System.out.println("Quantity ordered: " + quantity);
+            System.out.println("Remaining stock: " + stock);
+        } finally {
+            System.out.println("Order processing audit completed.");
         }
+    }
+
+    public int getStock() {
+        return stock;
     }
 }
