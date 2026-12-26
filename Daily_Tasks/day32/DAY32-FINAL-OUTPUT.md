@@ -254,3 +254,5 @@ The existing MySQL and Flyway configuration applied V1 through V5 in the isolate
 ## H. Learning outcome
 
 The repository method name expresses a substring search. JPQL uses entity fields for the price comparison. Native SQL uses the real author column. The examples show why an exact author lookup and a substring search can give different results. Flyway history explains which SQL ran, while reading the same ID from a new JVM verifies persistence.
+
+Day 32 implementation and supporting evidence are complete.
