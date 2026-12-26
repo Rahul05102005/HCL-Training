@@ -47,4 +47,4 @@ No production bug was found or changed for Day 40. The tests document the existi
 
 ## Remaining issues
 
-The core module still prints existing compiler warnings about missing `serialVersionUID` fields on its custom exception classes; these do not fail the build and were outside the Day 40 scope. No commit or push was performed. Proposed commit message: `day-40: junit-5`.
+The core module still prints existing compiler warnings about missing `serialVersionUID` fields on its custom exception classes; these do not fail the build and were outside the Day 40 scope. Day 40 was committed as `day-40: junit-5` and pushed to the `main` branch.
