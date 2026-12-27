@@ -11,6 +11,7 @@ import com.sportx.backend.util.PaginationSupport;
 import com.sportx.backend.security.UserPrincipal;
 import org.springframework.data.domain.Page;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +24,14 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class TournamentService {
+
+    private static final int DEFAULT_MIN_TEAMS = 4;
+    private static final int DEFAULT_MAX_TEAMS = 16;
+    private static final String DEFAULT_TOURNAMENT_STATUS = "UPCOMING";
+    private static final Set<String> VALID_FORMATS = Set.of("ROUND_ROBIN", "KNOCKOUT", "HYBRID");
+    private static final Set<String> VALID_STATUSES = Set.of("UPCOMING", "ONGOING", "COMPLETED", "CANCELLED");
 
     private final TournamentRepository tournamentRepository;
     private final SportRepository sportRepository;
@@ -46,8 +54,8 @@ public class TournamentService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + principal.getId()));
 
         validateTournamentRules(request.startDate(), request.endDate(), request.minTeams(), request.maxTeams());
-        int minTeams = request.minTeams() != null ? request.minTeams() : 4;
-        int maxTeams = request.maxTeams() != null ? request.maxTeams() : 16;
+        int minTeams = request.minTeams() != null ? request.minTeams() : DEFAULT_MIN_TEAMS;
+        int maxTeams = request.maxTeams() != null ? request.maxTeams() : DEFAULT_MAX_TEAMS;
         String format = normalizeFormat(request.format());
 
         TournamentEntity tournament = TournamentEntity.builder()
@@ -60,10 +68,11 @@ public class TournamentService {
                 .minTeams(minTeams)
                 .maxTeams(maxTeams)
                 .description(request.description())
-                .status("UPCOMING")
+                .status(DEFAULT_TOURNAMENT_STATUS)
                 .build();
 
         tournament = tournamentRepository.save(tournament);
+        log.info("Created tournament id={} format={} organizerId={}", tournament.getId(), format, organizer.getId());
         return mapToTournamentResponseDto(tournament);
     }
 
@@ -96,7 +105,7 @@ public class TournamentService {
         String state = status == null ? "" : status.strip().toUpperCase(Locale.ROOT);
         String term = search == null ? "" : search.strip();
         if (!state.isEmpty()) {
-            if (!Set.of("UPCOMING", "ONGOING", "COMPLETED", "CANCELLED").contains(state)) {
+            if (!VALID_STATUSES.contains(state)) {
                 throw new BadRequestException("Unknown tournament status: " + state);
             }
             return term.isEmpty() ? tournamentRepository.findByStatus(state, page)
@@ -119,8 +128,8 @@ public class TournamentService {
         tournament.setFormat(format);
         tournament.setStartDate(request.startDate());
         tournament.setEndDate(request.endDate());
-        tournament.setMinTeams(request.minTeams() != null ? request.minTeams() : 4);
-        tournament.setMaxTeams(request.maxTeams() != null ? request.maxTeams() : 16);
+        tournament.setMinTeams(request.minTeams() != null ? request.minTeams() : DEFAULT_MIN_TEAMS);
+        tournament.setMaxTeams(request.maxTeams() != null ? request.maxTeams() : DEFAULT_MAX_TEAMS);
         tournament.setDescription(request.description());
         return checkedUpdate(tournament);
     }
@@ -163,6 +172,7 @@ public class TournamentService {
                     "A tournament with teams, fixtures, standings, or announcements cannot be deleted");
         }
         tournamentRepository.delete(tournament);
+        log.info("Deleted empty tournament id={}", id);
     }
 
     private TournamentResponseDto checkedUpdate(TournamentEntity tournament) {
@@ -181,7 +191,7 @@ public class TournamentService {
 
     private String normalizeFormat(String value) {
         String format = value.trim().toUpperCase(Locale.ROOT);
-        if (!Set.of("ROUND_ROBIN", "KNOCKOUT", "HYBRID").contains(format)) {
+        if (!VALID_FORMATS.contains(format)) {
             throw new BadRequestException("Format must be ROUND_ROBIN, KNOCKOUT, or HYBRID");
         }
         return format;
@@ -192,8 +202,8 @@ public class TournamentService {
         if (!TournamentDateValidator.isValidRange(startDate, endDate)) {
             throw new BadRequestException("Tournament end date cannot be before start date");
         }
-        int minimum = minTeams == null ? 4 : minTeams;
-        int maximum = maxTeams == null ? 16 : maxTeams;
+        int minimum = minTeams == null ? DEFAULT_MIN_TEAMS : minTeams;
+        int maximum = maxTeams == null ? DEFAULT_MAX_TEAMS : maxTeams;
         if (minimum > maximum) {
             throw new BadRequestException("Minimum team count cannot exceed maximum team count");
         }

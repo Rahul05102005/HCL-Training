@@ -39,6 +39,8 @@ public interface PlayerRepository extends JpaRepository<PlayerEntity, Long> {
 
     long countByTeamId(Long teamId);
 
+    boolean existsByTeamIdAndJerseyNumber(Long teamId, Integer jerseyNumber);
+
     @Query("SELECT p.team.id AS teamId, COUNT(p) AS playerCount FROM PlayerEntity p WHERE p.team.id IN :teamIds GROUP BY p.team.id")
     List<TeamPlayerCountProjection> countPlayersByTeamIds(@Param("teamIds") List<Long> teamIds);
 }

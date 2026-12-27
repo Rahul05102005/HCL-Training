@@ -1,6 +1,5 @@
 package com.sportx.core;
 
-import com.sportx.core.model.DrawResult;
 import com.sportx.core.model.MatchResult;
 import com.sportx.core.model.WinResult;
 import com.sportx.core.domain.Team;

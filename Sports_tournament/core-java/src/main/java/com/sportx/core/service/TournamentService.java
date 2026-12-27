@@ -3,8 +3,6 @@ package com.sportx.core.service;
 import com.sportx.core.comparator.TieBreakerComparator;
 import com.sportx.core.domain.*;
 import com.sportx.core.domain.enums.EventType;
-import com.sportx.core.domain.enums.FixtureStatus;
-import com.sportx.core.domain.enums.MatchStatus;
 import com.sportx.core.exceptions.*;
 import com.sportx.core.fixture.FixtureGenerator;
 import com.sportx.core.fixture.RoundRobinFixtureGenerator;

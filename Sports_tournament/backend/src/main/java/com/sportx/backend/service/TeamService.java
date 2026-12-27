@@ -6,6 +6,7 @@ import com.sportx.backend.entity.TeamEntity;
 import com.sportx.backend.entity.TournamentEntity;
 import com.sportx.backend.entity.UserEntity;
 import com.sportx.backend.exception.BadRequestException;
+import com.sportx.backend.exception.ConflictException;
 import com.sportx.backend.exception.ResourceNotFoundException;
 import com.sportx.backend.repository.PlayerRepository;
 import com.sportx.backend.repository.TeamRepository;
@@ -14,6 +15,7 @@ import com.sportx.backend.repository.UserRepository;
 import com.sportx.backend.repository.TeamPlayerCountProjection;
 import com.sportx.backend.security.UserPrincipal;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,7 +27,11 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class TeamService {
+
+    private static final int DEFAULT_SHORT_NAME_LENGTH = 3;
+    private static final String DEFAULT_REGISTRATION_STATUS = "APPROVED";
 
     private final TeamRepository teamRepository;
     private final PlayerRepository playerRepository;
@@ -50,7 +56,7 @@ public class TeamService {
         String name = request.getName().strip();
         String code = request.getShortName();
         if (code == null || code.isBlank()) {
-            int end = name.offsetByCodePoints(0, Math.min(3, name.codePointCount(0, name.length())));
+            int end = name.offsetByCodePoints(0, Math.min(DEFAULT_SHORT_NAME_LENGTH, name.codePointCount(0, name.length())));
             code = name.substring(0, end).toUpperCase(java.util.Locale.ROOT);
         }
         TeamEntity team = TeamEntity.builder()
@@ -60,10 +66,11 @@ public class TeamService {
                 .tournament(tournament)
                 .manager(manager)
                 .logoUrl(request.getLogoUrl())
-                .registrationStatus("APPROVED")
+                .registrationStatus(DEFAULT_REGISTRATION_STATUS)
                 .build();
 
         team = teamRepository.save(team);
+        log.info("Registered team id={} shortName={} for tournamentId={}", team.getId(), team.getShortName(), tournament.getId());
         return mapToTeamResponseDto(team);
     }
 
@@ -107,6 +114,10 @@ public class TeamService {
         if (currentSquadCount >= maxSquad) {
             throw new BadRequestException("Cannot add player. Maximum squad limit of " + maxSquad + " reached for " + team.getTournament().getSport().getName());
         }
+        if (request.getJerseyNumber() != null
+                && playerRepository.existsByTeamIdAndJerseyNumber(teamId, request.getJerseyNumber())) {
+            throw new ConflictException("Jersey number " + request.getJerseyNumber() + " is already assigned in this team");
+        }
 
         PlayerEntity player = PlayerEntity.builder()
                 .team(team)
@@ -120,6 +131,7 @@ public class TeamService {
                 .build();
 
         player = playerRepository.save(player);
+        log.info("Added player id={} jersey={} to teamId={}", player.getId(), player.getJerseyNumber(), teamId);
         return mapToPlayerResponseDto(player);
     }
 

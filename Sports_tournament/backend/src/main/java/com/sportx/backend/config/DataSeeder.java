@@ -14,8 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Component
 @Profile({"dev", "test"})
@@ -55,7 +53,7 @@ public class DataSeeder implements CommandLineRunner {
         RoleEntity roleOrganizer = roleRepository.save(new RoleEntity(null, "ROLE_ORGANIZER", "Tournament creator and manager"));
         RoleEntity roleReferee = roleRepository.save(new RoleEntity(null, "ROLE_REFEREE", "Official referee for live scoring"));
         RoleEntity rolePlayer = roleRepository.save(new RoleEntity(null, "ROLE_PLAYER", "Team player and student athlete"));
-        RoleEntity roleViewer = roleRepository.save(new RoleEntity(null, "ROLE_VIEWER", "Public spectator"));
+        roleRepository.save(new RoleEntity(null, "ROLE_VIEWER", "Public spectator"));
 
         // 2. Users
         String defaultHash = passwordEncoder.encode(demoPassword);
@@ -90,7 +88,7 @@ public class DataSeeder implements CommandLineRunner {
                 .active(true)
                 .build());
 
-        UserEntity playerUser = userRepository.save(UserEntity.builder()
+        userRepository.save(UserEntity.builder()
                 .username("player1")
                 .email("karthik.s@student.bit.ac.in")
                 .password(defaultHash)
@@ -119,7 +117,7 @@ public class DataSeeder implements CommandLineRunner {
                 .rulesConfig("{\"overs\": 20, \"pointsForWin\": 2, \"pointsForTie\": 1, \"pointsForLoss\": 0}")
                 .build());
 
-        SportEntity basketball = sportRepository.save(SportEntity.builder()
+        sportRepository.save(SportEntity.builder()
                 .name("Basketball")
                 .category("TEAM")
                 .minSquadSize(5)
@@ -128,7 +126,7 @@ public class DataSeeder implements CommandLineRunner {
                 .rulesConfig("{\"quarters\": 4, \"quarterDuration\": 10, \"pointsForWin\": 2, \"pointsForLoss\": 0}")
                 .build());
 
-        SportEntity badminton = sportRepository.save(SportEntity.builder()
+        sportRepository.save(SportEntity.builder()
                 .name("Badminton")
                 .category("DUAL")
                 .minSquadSize(2)
@@ -154,7 +152,7 @@ public class DataSeeder implements CommandLineRunner {
                 .facilities("FIFA 2-Star Turf, Night Lights, Covered Pavilion")
                 .build());
 
-        VenueEntity venueCit = venueRepository.save(VenueEntity.builder()
+        venueRepository.save(VenueEntity.builder()
                 .name("CIT Sports Complex Ground")
                 .location("CIT Campus, Civil Aerodrome, Coimbatore")
                 .capacity(4000)
@@ -162,7 +160,7 @@ public class DataSeeder implements CommandLineRunner {
                 .facilities("Natural Grass, Athlete Pavilion, Commentary Box")
                 .build());
 
-        VenueEntity venueKec = venueRepository.save(VenueEntity.builder()
+        venueRepository.save(VenueEntity.builder()
                 .name("KEC Sports Pavilion")
                 .location("Kongu Engineering College, Perundurai")
                 .capacity(3000)
@@ -184,7 +182,7 @@ public class DataSeeder implements CommandLineRunner {
                 .description("Premier collegiate football championship featuring top engineering colleges across Tamil Nadu.")
                 .build());
 
-        TournamentEntity tournament2 = tournamentRepository.save(TournamentEntity.builder()
+        tournamentRepository.save(TournamentEntity.builder()
                 .name("Kongu Region Collegiate Cricket Trophy 2026")
                 .sport(cricket)
                 .organizer(organizerUser)
@@ -261,7 +259,7 @@ public class DataSeeder implements CommandLineRunner {
                 .isEligible(true)
                 .build());
 
-        PlayerEntity p3 = playerRepository.save(PlayerEntity.builder()
+        playerRepository.save(PlayerEntity.builder()
                 .team(bitTeam)
                 .fullName("Pranav Sundar")
                 .jerseyNumber(1)
@@ -284,7 +282,7 @@ public class DataSeeder implements CommandLineRunner {
                 .isEligible(true)
                 .build());
 
-        PlayerEntity p5 = playerRepository.save(PlayerEntity.builder()
+        playerRepository.save(PlayerEntity.builder()
                 .team(psgTeam)
                 .fullName("Gokulnath Selvam")
                 .jerseyNumber(4)
@@ -307,7 +305,7 @@ public class DataSeeder implements CommandLineRunner {
                 .isEligible(true)
                 .build());
 
-        PlayerEntity p7 = playerRepository.save(PlayerEntity.builder()
+        playerRepository.save(PlayerEntity.builder()
                 .team(kecTeam)
                 .fullName("Saravanan Murugan")
                 .jerseyNumber(8)

@@ -1,6 +1,5 @@
 package com.sportx.backend.security;
 
-import com.sportx.backend.entity.TournamentEntity;
 import com.sportx.backend.entity.TeamEntity;
 import com.sportx.backend.repository.TournamentRepository;
 import com.sportx.backend.repository.TeamRepository;
@@ -19,10 +18,15 @@ public class SecurityEvaluator {
     private final com.sportx.backend.repository.MatchRepository matches;
 
     public boolean isTournamentOwner(Authentication authentication, Long tournamentId) {
-        if (authentication == null || !authentication.isAuthenticated()) return false;
-        if (hasRole(authentication, "ROLE_ADMIN")) return true;
-
-        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return false;
+        }
+        if (hasRole(authentication, "ROLE_ADMIN")) {
+            return true;
+        }
+        if (!(authentication.getPrincipal() instanceof UserPrincipal principal)) {
+            return false;
+        }
         return tournamentRepository.existsByIdAndOrganizerId(tournamentId, principal.getId());
     }
 

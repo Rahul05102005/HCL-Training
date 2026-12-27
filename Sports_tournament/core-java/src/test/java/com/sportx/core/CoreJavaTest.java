@@ -2,7 +2,6 @@ package com.sportx.core;
 
 import com.sportx.core.comparator.TieBreakerComparator;
 import com.sportx.core.domain.*;
-import com.sportx.core.domain.enums.EventType;
 import com.sportx.core.domain.enums.TournamentFormat;
 import com.sportx.core.exceptions.*;
 import com.sportx.core.fixture.RoundRobinFixtureGenerator;
@@ -14,12 +13,9 @@ import com.sportx.core.service.TournamentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.*;

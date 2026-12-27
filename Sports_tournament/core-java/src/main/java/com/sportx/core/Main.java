@@ -9,7 +9,6 @@ import com.sportx.core.model.MatchResult;
 import com.sportx.core.service.TournamentService;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -88,7 +87,7 @@ public class Main {
             System.out.println("✓ 5 players added to " + bitSparks.getName() + " with unique jerseys: " + bitSparks.getAssignedJerseyNumbers());
 
             // Validate Squad (Requires min 5 players)
-            boolean bitEligible = tournamentService.validateSquadEligibility(bitSparks.getId(), 5);
+            tournamentService.validateSquadEligibility(bitSparks.getId(), 5);
             System.out.println("✓ Squad Eligibility Check for " + bitSparks.getName() + ": PASSED (" + bitSparks.getEligiblePlayerCount() + " eligible athletes)");
 
             // 2. Register Team 2: PSG Strikers

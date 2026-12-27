@@ -15,6 +15,7 @@ import com.sportx.backend.repository.TeamRepository;
 import com.sportx.backend.repository.TournamentRepository;
 import com.sportx.backend.repository.VenueRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,7 +31,14 @@ import java.util.Locale;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class FixtureGenerationService {
+
+    private static final int DEFAULT_MORNING_HOUR = 9;
+    private static final int DEFAULT_MORNING_MINUTE = 30;
+    private static final int SLOT_GAP_HOURS = 3;
+    private static final int SLOT_GAP_MINUTES = 30;
+    private static final int EVENING_CUTOFF_HOUR = 19;
 
     private final TournamentRepository tournamentRepository;
     private final TeamRepository teamRepository;
@@ -77,7 +85,7 @@ public class FixtureGenerationService {
         }
 
         List<MatchResponseDto> generatedMatches = new ArrayList<>();
-        LocalDateTime scheduledTime = tournament.getStartDate().atTime(9, 30);
+        LocalDateTime scheduledTime = tournament.getStartDate().atTime(DEFAULT_MORNING_HOUR, DEFAULT_MORNING_MINUTE);
         int venueIndex = 0;
 
         for (PlannedFixture planned : plannedFixtures) {
@@ -107,6 +115,8 @@ public class FixtureGenerationService {
         }
 
         tournament.setStatus("ONGOING");
+        log.info("Generated {} fixtures for tournamentId={} using format={}",
+                generatedMatches.size(), tournamentId, format);
         return generatedMatches;
     }
 
@@ -234,9 +244,9 @@ public class FixtureGenerationService {
     }
 
     private LocalDateTime advanceSlot(LocalDateTime current) {
-        LocalDateTime next = current.plusHours(3).plusMinutes(30);
-        if (next.getHour() >= 19) {
-            return next.plusDays(1).withHour(9).withMinute(30);
+        LocalDateTime next = current.plusHours(SLOT_GAP_HOURS).plusMinutes(SLOT_GAP_MINUTES);
+        if (next.getHour() >= EVENING_CUTOFF_HOUR) {
+            return next.plusDays(1).withHour(DEFAULT_MORNING_HOUR).withMinute(DEFAULT_MORNING_MINUTE);
         }
         return next;
     }
