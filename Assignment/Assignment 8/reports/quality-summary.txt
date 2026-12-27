@@ -1,0 +1,6 @@
+# Checkstyle quality summary
+
+Generated from the Checkstyle `check` goal in `mvn clean verify` on 2026-12-27.
+Result: PASS
+Violations: 0
+Configured source and test source checks completed.

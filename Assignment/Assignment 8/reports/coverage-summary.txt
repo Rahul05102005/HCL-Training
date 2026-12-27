@@ -1,0 +1,10 @@
+# JaCoCo coverage summary
+
+Generated from the successful `mvn clean verify` run on 2026-12-27.
+Source report: `target/site/jacoco/index.html` and `target/site/jacoco/jacoco.xml`.
+
+- Instructions: 245/268 (91.4%)
+- Lines: 55/62 (88.7%)
+- Branches: 14/16 (87.5%)
+- Methods: 27/31 (87.1%)
+- Classes: 10/10 (100.0%)

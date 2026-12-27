@@ -1,0 +1,11 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+Assignment 8 Backend Testing and Code Quality,com.hcl.assignment8.exception,StudentNotFoundException,0,5,0,0,0,2,0,1,0,1
+Assignment 8 Backend Testing and Code Quality,com.hcl.assignment8.exception,ApiExceptionHandler,5,29,0,0,1,7,1,4,1,4
+Assignment 8 Backend Testing and Code Quality,com.hcl.assignment8.controller,GradeController,0,22,0,0,0,6,0,3,0,3
+Assignment 8 Backend Testing and Code Quality,com.hcl.assignment8.entity,Student,3,34,0,0,2,13,1,7,1,7
+Assignment 8 Backend Testing and Code Quality,com.hcl.assignment8.domain,GradeResult,0,12,0,0,0,1,0,1,0,1
+Assignment 8 Backend Testing and Code Quality,com.hcl.assignment8.dto,StudentResponse,0,32,0,0,0,3,0,2,0,2
+Assignment 8 Backend Testing and Code Quality,com.hcl.assignment8.dto,StudentRequest,0,9,0,0,0,1,0,1,0,1
+Assignment 8 Backend Testing and Code Quality,com.hcl.assignment8.service,GradeCalculator,0,49,0,12,0,13,0,9,0,3
+Assignment 8 Backend Testing and Code Quality,com.hcl.assignment8.service,StudentService,10,50,2,2,2,8,3,4,1,4
+Assignment 8 Backend Testing and Code Quality,com.hcl.assignment8,Assignment8Application,5,3,0,0,2,1,1,1,1,1

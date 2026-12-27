@@ -1,0 +1,8 @@
+# Test summary
+
+Generated from Maven Surefire XML after `mvn clean verify` on 2026-12-27.
+Tests: 17
+Failures: 0
+Errors: 0
+Skipped: 0
+Status: PASS
