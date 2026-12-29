@@ -1,0 +1,4 @@
+/target/
+/.maven-repository/
+/logs/
+*.log

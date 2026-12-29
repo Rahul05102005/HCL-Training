@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.hcl.assignment9.StudentManagementLoggingTest
+-------------------------------------------------------------------------------
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.66 s -- in com.hcl.assignment9.StudentManagementLoggingTest

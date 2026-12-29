@@ -1,0 +1,61 @@
+2026-12-29T11:49:01.318+05:30 INFO  [background-preinit] [cid=none] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2026-12-29T11:49:08.438+05:30 INFO  [main] [cid=none] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-auto-1"]
+2026-12-29T11:49:08.449+05:30 INFO  [main] [cid=none] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-29T11:49:08.450+05:30 INFO  [main] [cid=none] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.30]
+2026-12-29T11:49:08.854+05:30 INFO  [main] [cid=none] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-12-29T11:49:12.914+05:30 INFO  [main] [cid=none] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring TestDispatcherServlet ''
+2026-12-29T11:49:13.253+05:30 INFO  [main] [cid=none] o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-auto-1"]
+2026-12-29T11:49:17.373+05:30 DEBUG [main] [cid=feeeb0d1-14e0-4da2-8ee4-ed8fec240e1d] c.h.a.config.CorrelationIdFilter - Request started method=GET path=/actuator/health
+2026-12-29T11:49:17.745+05:30 TRACE [main] [cid=feeeb0d1-14e0-4da2-8ee4-ed8fec240e1d] c.h.a.config.CorrelationIdFilter - Request completed method=GET path=/actuator/health
+2026-12-29T11:49:17.907+05:30 DEBUG [main] [cid=8c543c7e-3f23-4195-88ba-5486ec1f8d85] c.h.a.config.CorrelationIdFilter - Request started method=GET path=/actuator/info
+2026-12-29T11:49:17.935+05:30 TRACE [main] [cid=8c543c7e-3f23-4195-88ba-5486ec1f8d85] c.h.a.config.CorrelationIdFilter - Request completed method=GET path=/actuator/info
+2026-12-29T11:49:17.938+05:30 DEBUG [main] [cid=d6f07e54-6259-4b8f-80de-691465cd1ecb] c.h.a.config.CorrelationIdFilter - Request started method=GET path=/actuator/metrics
+2026-12-29T11:49:17.956+05:30 TRACE [main] [cid=d6f07e54-6259-4b8f-80de-691465cd1ecb] c.h.a.config.CorrelationIdFilter - Request completed method=GET path=/actuator/metrics
+2026-12-29T11:49:18.055+05:30 DEBUG [main] [cid=review-123_A] c.h.a.config.CorrelationIdFilter - Request started method=GET path=/api/students
+2026-12-29T11:49:18.064+05:30 DEBUG [main] [cid=review-123_A] c.h.a.controller.StudentController - List students request received
+2026-12-29T11:49:18.066+05:30 DEBUG [main] [cid=review-123_A] c.h.a.service.StudentService - Student list retrieved count=0
+2026-12-29T11:49:18.095+05:30 TRACE [main] [cid=review-123_A] c.h.a.config.CorrelationIdFilter - Request completed method=GET path=/api/students
+2026-12-29T11:49:18.200+05:30 DEBUG [main] [cid=310fa223-a356-4a88-84bb-9c17ce1baa08] c.h.a.config.CorrelationIdFilter - Request started method=GET path=/api/students
+2026-12-29T11:49:18.207+05:30 DEBUG [main] [cid=310fa223-a356-4a88-84bb-9c17ce1baa08] c.h.a.controller.StudentController - List students request received
+2026-12-29T11:49:18.209+05:30 DEBUG [main] [cid=310fa223-a356-4a88-84bb-9c17ce1baa08] c.h.a.service.StudentService - Student list retrieved count=0
+2026-12-29T11:49:18.214+05:30 TRACE [main] [cid=310fa223-a356-4a88-84bb-9c17ce1baa08] c.h.a.config.CorrelationIdFilter - Request completed method=GET path=/api/students
+2026-12-29T11:49:18.242+05:30 DEBUG [main] [cid=e626145d-39e5-4767-9d69-81475e341fce] c.h.a.config.CorrelationIdFilter - Request started method=GET path=/api/students/99999
+2026-12-29T11:49:18.252+05:30 DEBUG [main] [cid=e626145d-39e5-4767-9d69-81475e341fce] c.h.a.controller.StudentController - Get student request received id=99999
+2026-12-29T11:49:18.253+05:30 TRACE [main] [cid=e626145d-39e5-4767-9d69-81475e341fce] c.h.a.service.StudentService - Looking up student record
+2026-12-29T11:49:18.254+05:30 WARN  [main] [cid=e626145d-39e5-4767-9d69-81475e341fce] c.h.a.service.StudentService - Student not found id=99999
+2026-12-29T11:49:18.265+05:30 WARN  [main] [cid=e626145d-39e5-4767-9d69-81475e341fce] c.h.a.exception.ApiExceptionHandler - Request failed: student was not found
+2026-12-29T11:49:18.279+05:30 TRACE [main] [cid=e626145d-39e5-4767-9d69-81475e341fce] c.h.a.config.CorrelationIdFilter - Request completed method=GET path=/api/students/99999
+2026-12-29T11:49:18.317+05:30 DEBUG [main] [cid=9a1566e7-1e3b-46ac-bd34-d62b4738b3e0] c.h.a.config.CorrelationIdFilter - Request started method=GET path=/api/students
+2026-12-29T11:49:18.319+05:30 DEBUG [main] [cid=9a1566e7-1e3b-46ac-bd34-d62b4738b3e0] c.h.a.controller.StudentController - List students request received
+2026-12-29T11:49:18.320+05:30 DEBUG [main] [cid=9a1566e7-1e3b-46ac-bd34-d62b4738b3e0] c.h.a.service.StudentService - Student list retrieved count=0
+2026-12-29T11:49:18.322+05:30 TRACE [main] [cid=9a1566e7-1e3b-46ac-bd34-d62b4738b3e0] c.h.a.config.CorrelationIdFilter - Request completed method=GET path=/api/students
+2026-12-29T11:49:18.356+05:30 DEBUG [main] [cid=0e8fc9e6-64f5-446c-88f6-be24a7a069ab] c.h.a.config.CorrelationIdFilter - Request started method=POST path=/api/students
+2026-12-29T11:49:18.739+05:30 DEBUG [main] [cid=0e8fc9e6-64f5-446c-88f6-be24a7a069ab] c.h.a.controller.StudentController - Create student request received
+2026-12-29T11:49:18.739+05:30 INFO  [main] [cid=0e8fc9e6-64f5-446c-88f6-be24a7a069ab] c.h.a.service.StudentService - Student created id=1
+2026-12-29T11:49:18.756+05:30 TRACE [main] [cid=0e8fc9e6-64f5-446c-88f6-be24a7a069ab] c.h.a.config.CorrelationIdFilter - Request completed method=POST path=/api/students
+2026-12-29T11:49:18.786+05:30 DEBUG [main] [cid=681863ac-0e23-4fe1-80df-6080c6a6a75f] c.h.a.config.CorrelationIdFilter - Request started method=GET path=/api/students/1
+2026-12-29T11:49:18.788+05:30 DEBUG [main] [cid=681863ac-0e23-4fe1-80df-6080c6a6a75f] c.h.a.controller.StudentController - Get student request received id=1
+2026-12-29T11:49:18.788+05:30 TRACE [main] [cid=681863ac-0e23-4fe1-80df-6080c6a6a75f] c.h.a.service.StudentService - Looking up student record
+2026-12-29T11:49:18.789+05:30 TRACE [main] [cid=681863ac-0e23-4fe1-80df-6080c6a6a75f] c.h.a.config.CorrelationIdFilter - Request completed method=GET path=/api/students/1
+2026-12-29T11:49:18.793+05:30 DEBUG [main] [cid=5eaa849e-bf52-40a7-adde-4400d75e2a32] c.h.a.config.CorrelationIdFilter - Request started method=GET path=/api/students
+2026-12-29T11:49:18.796+05:30 DEBUG [main] [cid=5eaa849e-bf52-40a7-adde-4400d75e2a32] c.h.a.controller.StudentController - List students request received
+2026-12-29T11:49:18.796+05:30 DEBUG [main] [cid=5eaa849e-bf52-40a7-adde-4400d75e2a32] c.h.a.service.StudentService - Student list retrieved count=1
+2026-12-29T11:49:18.802+05:30 TRACE [main] [cid=5eaa849e-bf52-40a7-adde-4400d75e2a32] c.h.a.config.CorrelationIdFilter - Request completed method=GET path=/api/students
+2026-12-29T11:49:18.824+05:30 DEBUG [main] [cid=eb0838cf-94ad-43e5-9cd8-29400aaedc81] c.h.a.config.CorrelationIdFilter - Request started method=PUT path=/api/students/1
+2026-12-29T11:49:18.836+05:30 DEBUG [main] [cid=eb0838cf-94ad-43e5-9cd8-29400aaedc81] c.h.a.controller.StudentController - Update student request received id=1
+2026-12-29T11:49:18.838+05:30 TRACE [main] [cid=eb0838cf-94ad-43e5-9cd8-29400aaedc81] c.h.a.service.StudentService - Looking up student record
+2026-12-29T11:49:18.838+05:30 INFO  [main] [cid=eb0838cf-94ad-43e5-9cd8-29400aaedc81] c.h.a.service.StudentService - Student updated id=1
+2026-12-29T11:49:18.839+05:30 TRACE [main] [cid=eb0838cf-94ad-43e5-9cd8-29400aaedc81] c.h.a.config.CorrelationIdFilter - Request completed method=PUT path=/api/students/1
+2026-12-29T11:49:18.845+05:30 DEBUG [main] [cid=19a3ccd7-96b4-49c2-9eb3-521b62fe1b6a] c.h.a.config.CorrelationIdFilter - Request started method=DELETE path=/api/students/1
+2026-12-29T11:49:18.903+05:30 DEBUG [main] [cid=19a3ccd7-96b4-49c2-9eb3-521b62fe1b6a] c.h.a.controller.StudentController - Delete student request received id=1
+2026-12-29T11:49:18.908+05:30 INFO  [main] [cid=19a3ccd7-96b4-49c2-9eb3-521b62fe1b6a] c.h.a.service.StudentService - Student deleted id=1
+2026-12-29T11:49:18.908+05:30 TRACE [main] [cid=19a3ccd7-96b4-49c2-9eb3-521b62fe1b6a] c.h.a.config.CorrelationIdFilter - Request completed method=DELETE path=/api/students/1
+2026-12-29T11:49:18.918+05:30 DEBUG [main] [cid=38f5f368-657f-4416-a05c-b07eddd48385] c.h.a.config.CorrelationIdFilter - Request started method=GET path=/api/students/1
+2026-12-29T11:49:18.926+05:30 DEBUG [main] [cid=38f5f368-657f-4416-a05c-b07eddd48385] c.h.a.controller.StudentController - Get student request received id=1
+2026-12-29T11:49:18.929+05:30 TRACE [main] [cid=38f5f368-657f-4416-a05c-b07eddd48385] c.h.a.service.StudentService - Looking up student record
+2026-12-29T11:49:18.929+05:30 WARN  [main] [cid=38f5f368-657f-4416-a05c-b07eddd48385] c.h.a.service.StudentService - Student not found id=1
+2026-12-29T11:49:18.930+05:30 WARN  [main] [cid=38f5f368-657f-4416-a05c-b07eddd48385] c.h.a.exception.ApiExceptionHandler - Request failed: student was not found
+2026-12-29T11:49:18.936+05:30 TRACE [main] [cid=38f5f368-657f-4416-a05c-b07eddd48385] c.h.a.config.CorrelationIdFilter - Request completed method=GET path=/api/students/1
+2026-12-29T11:49:18.988+05:30 DEBUG [main] [cid=a8264cf1-452f-4f84-b87f-bdb0671a8f77] c.h.a.config.CorrelationIdFilter - Request started method=POST path=/api/students
+2026-12-29T11:49:19.046+05:30 WARN  [main] [cid=a8264cf1-452f-4f84-b87f-bdb0671a8f77] c.h.a.exception.ApiExceptionHandler - Student request validation failed field=name
+2026-12-29T11:49:19.050+05:30 TRACE [main] [cid=a8264cf1-452f-4f84-b87f-bdb0671a8f77] c.h.a.config.CorrelationIdFilter - Request completed method=POST path=/api/students
