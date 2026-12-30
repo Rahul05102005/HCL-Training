@@ -2,7 +2,6 @@ package com.hcl.assignment9.controller;
 
 import com.hcl.assignment9.dto.StudentRequest;
 import com.hcl.assignment9.dto.StudentResponse;
-import com.hcl.assignment9.model.Student;
 import com.hcl.assignment9.service.StudentService;
 import jakarta.validation.Valid;
 import java.util.List;
