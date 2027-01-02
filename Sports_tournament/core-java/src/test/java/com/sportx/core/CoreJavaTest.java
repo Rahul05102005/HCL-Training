@@ -9,6 +9,7 @@ import com.sportx.core.model.*;
 import com.sportx.core.repository.InMemoryRepository;
 import com.sportx.core.scoring.FootballScoringRule;
 import com.sportx.core.scoring.ScoringRuleFactory;
+import com.sportx.core.service.SchedulingService;
 import com.sportx.core.service.TournamentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -36,6 +37,34 @@ class CoreJavaTest {
                 4, 3, 1, 0
         );
         tournamentService.createTournament(testTournament);
+    }
+
+    @Test
+    @DisplayName("DIP: Core service accepts repository implementations through its constructor")
+    void coreServiceUsesInjectedRepositoryImplementation() {
+        TrackingTournamentRepository injectedTournaments = new TrackingTournamentRepository();
+        TournamentService injectedService = new TournamentService(
+                injectedTournaments,
+                new InMemoryRepository<>(),
+                new InMemoryRepository<>(),
+                new InMemoryRepository<>(),
+                new InMemoryRepository<>(),
+                new SchedulingService());
+
+        injectedService.createTournament(testTournament);
+
+        assertEquals(1, injectedTournaments.saveCalls);
+        assertSame(testTournament, injectedTournaments.findById(testTournament.getId()).orElseThrow());
+    }
+
+    private static final class TrackingTournamentRepository extends InMemoryRepository<Tournament> {
+        private int saveCalls;
+
+        @Override
+        public Tournament save(Tournament entity) {
+            saveCalls++;
+            return super.save(entity);
+        }
     }
 
     @Test

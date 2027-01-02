@@ -22,6 +22,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 @RestControllerAdvice
 @Slf4j
@@ -131,7 +133,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public org.springframework.http.ResponseEntity<ProblemDetail> handleUnexpected(
             Exception ex, HttpServletRequest request) {
-        log.error("Unhandled API exception", ex);
+        log.error("Unhandled API exception type={}", ex.getClass().getSimpleName(),
+                safeStackTrace(ex, new IdentityHashMap<>()));
         return problem(HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error",
                 "An unexpected error occurred. Please try again later.", request);
     }
@@ -142,6 +145,22 @@ public class GlobalExceptionHandler {
     }
 
     public record FieldError(String field, String message) {}
+
+    /** Retains stack frames while removing potentially sensitive exception messages from logs. */
+    private Throwable safeStackTrace(Throwable source, Map<Throwable, Throwable> copies) {
+        Throwable existing = copies.get(source);
+        if (existing != null) return existing;
+        Throwable safe = new Exception(source.getClass().getSimpleName());
+        copies.put(source, safe);
+        safe.setStackTrace(source.getStackTrace());
+        if (source.getCause() != null && source.getCause() != source) {
+            safe.initCause(safeStackTrace(source.getCause(), copies));
+        }
+        for (Throwable suppressed : source.getSuppressed()) {
+            safe.addSuppressed(safeStackTrace(suppressed, copies));
+        }
+        return safe;
+    }
 
     private org.springframework.http.ResponseEntity<ProblemDetail> problem(
             HttpStatus status, String title, String detail, HttpServletRequest request, List<String> details) {

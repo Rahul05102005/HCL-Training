@@ -10,7 +10,8 @@ import com.sportx.backend.exception.ConflictException;
 import com.sportx.backend.exception.ResourceNotFoundException;
 import com.sportx.backend.repository.RoleRepository;
 import com.sportx.backend.repository.UserRepository;
-import com.sportx.backend.security.GoogleTokenVerifier;
+import com.sportx.backend.security.IdentityTokenVerifier;
+import com.sportx.backend.security.VerifiedIdentity;
 import com.sportx.backend.security.JwtTokenProvider;
 import com.sportx.backend.security.RefreshGrants;
 import com.sportx.backend.service.AuthService;
@@ -50,7 +51,7 @@ class AuthServiceTest {
     @Mock
     private JwtTokenProvider tokenProvider;
     @Mock
-    private GoogleTokenVerifier googleTokenVerifier;
+    private IdentityTokenVerifier identityTokenVerifier;
 
     private AuthService authService;
 
@@ -63,7 +64,7 @@ class AuthServiceTest {
                 passwordEncoder,
                 grants,
                 tokenProvider,
-                googleTokenVerifier
+                identityTokenVerifier
         );
     }
 
@@ -102,8 +103,8 @@ class AuthServiceTest {
 
     @Test
     void loginWithGoogleProvisionsNewPlayerAndRejectsInactiveUser() {
-        when(googleTokenVerifier.verify("valid-token"))
-                .thenReturn(new GoogleTokenVerifier.VerifiedGoogleUser(
+        when(identityTokenVerifier.verify("valid-token"))
+                .thenReturn(new VerifiedIdentity(
                         "student@college.edu", "Student Name", "sub-123", ""));
         when(userRepository.findByEmail("student@college.edu")).thenReturn(Optional.empty());
         when(userRepository.existsByUsername("student")).thenReturn(false);
@@ -133,8 +134,8 @@ class AuthServiceTest {
                 .active(false)
                 .role(playerRole)
                 .build();
-        when(googleTokenVerifier.verify("inactive-token"))
-                .thenReturn(new GoogleTokenVerifier.VerifiedGoogleUser(
+        when(identityTokenVerifier.verify("inactive-token"))
+                .thenReturn(new VerifiedIdentity(
                         "inactive@college.edu", "Inactive", "sub-456", ""));
         when(userRepository.findByEmail("inactive@college.edu")).thenReturn(Optional.of(inactive));
 

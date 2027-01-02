@@ -2,6 +2,7 @@ package com.sportx.backend;
 
 import com.sportx.backend.exception.BadRequestException;
 import com.sportx.backend.security.GoogleTokenVerifier;
+import com.sportx.backend.security.VerifiedIdentity;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -25,10 +26,10 @@ class GoogleTokenVerifierTest {
         GoogleTokenVerifier verifier = new GoogleTokenVerifier(builder);
         ReflectionTestUtils.setField(verifier, "clientId", "sportx-client");
 
-        GoogleTokenVerifier.VerifiedGoogleUser user = verifier.verify("header.payload.signature");
+        VerifiedIdentity user = verifier.verify("header.payload.signature");
 
         assertEquals("player@example.com", user.email());
-        assertEquals("google-user-1", user.googleId());
+        assertEquals("google-user-1", user.providerId());
         server.verify();
     }
 

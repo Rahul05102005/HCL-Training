@@ -8,7 +8,8 @@ import com.sportx.backend.exception.ConflictException;
 import com.sportx.backend.exception.ResourceNotFoundException;
 import com.sportx.backend.repository.RoleRepository;
 import com.sportx.backend.repository.UserRepository;
-import com.sportx.backend.security.GoogleTokenVerifier;
+import com.sportx.backend.security.IdentityTokenVerifier;
+import com.sportx.backend.security.VerifiedIdentity;
 import com.sportx.backend.security.JwtTokenProvider;
 import com.sportx.backend.security.RefreshGrants;
 import com.sportx.backend.security.UserPrincipal;
@@ -51,13 +52,20 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final RefreshGrants grants;
     private final JwtTokenProvider tokenProvider;
-    private final GoogleTokenVerifier googleTokenVerifier;
+    private final IdentityTokenVerifier identityTokenVerifier;
 
     @Transactional
     public AuthResponse login(LoginRequest request) {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
-        );
+        final Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
+            );
+        } catch (org.springframework.security.core.AuthenticationException ex) {
+            // Omit the submitted username and credentials from failed-login logs.
+            log.warn("Password authentication rejected reason={}", ex.getClass().getSimpleName());
+            throw ex;
+        }
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
@@ -116,7 +124,7 @@ public class AuthService {
 
     @Transactional
     public AuthResponse loginWithGoogle(GoogleLoginRequest request) {
-        GoogleTokenVerifier.VerifiedGoogleUser googleUser = googleTokenVerifier.verify(request.getCredential());
+        VerifiedIdentity googleUser = identityTokenVerifier.verify(request.getCredential());
         String email = googleUser.email().trim().toLowerCase(Locale.ROOT);
         UserEntity user = userRepository.findByEmail(email).orElse(null);
 

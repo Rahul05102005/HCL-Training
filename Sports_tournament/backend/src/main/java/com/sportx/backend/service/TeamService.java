@@ -116,6 +116,8 @@ public class TeamService {
         }
         if (request.getJerseyNumber() != null
                 && playerRepository.existsByTeamIdAndJerseyNumber(teamId, request.getJerseyNumber())) {
+            log.warn("Player registration rejected for duplicate jersey teamId={} jerseyNumber={}",
+                    teamId, request.getJerseyNumber());
             throw new ConflictException("Jersey number " + request.getJerseyNumber() + " is already assigned in this team");
         }
 

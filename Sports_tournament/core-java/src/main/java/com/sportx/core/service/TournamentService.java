@@ -24,11 +24,11 @@ import java.util.stream.Collectors;
 public class TournamentService {
 
     // Repositories demonstrating generic repository pattern
-    private final Repository<Tournament, Long> tournamentRepo = new InMemoryRepository<>();
-    private final Repository<Team, Long> teamRepo = new InMemoryRepository<>();
-    private final Repository<Fixture, Long> fixtureRepo = new InMemoryRepository<>();
-    private final Repository<Match, Long> matchRepo = new InMemoryRepository<>();
-    private final Repository<Standing, Long> standingRepo = new InMemoryRepository<>();
+    private final Repository<Tournament, Long> tournamentRepo;
+    private final Repository<Team, Long> teamRepo;
+    private final Repository<Fixture, Long> fixtureRepo;
+    private final Repository<Match, Long> matchRepo;
+    private final Repository<Standing, Long> standingRepo;
 
     // Queue rubric: Concurrent Queue for processing live match notifications / asynchronous event dispatch
     private final Queue<String> eventQueue = new ConcurrentLinkedQueue<>();
@@ -39,7 +39,28 @@ public class TournamentService {
     // PriorityQueue rubric: Dynamic priority queue for instant leaderboard ranking using TieBreakerComparator
     private final PriorityQueue<Standing> standingsRankingQueue = new PriorityQueue<>(new TieBreakerComparator());
 
-    private final SchedulingService schedulingService = new SchedulingService();
+    private final SchedulingService schedulingService;
+
+    /** Keeps the original in-memory behavior for existing callers. */
+    public TournamentService() {
+        this(new InMemoryRepository<>(), new InMemoryRepository<>(), new InMemoryRepository<>(),
+                new InMemoryRepository<>(), new InMemoryRepository<>(), new SchedulingService());
+    }
+
+    /** Allows production or test repository implementations to be supplied at the composition boundary. */
+    public TournamentService(Repository<Tournament, Long> tournamentRepo,
+                             Repository<Team, Long> teamRepo,
+                             Repository<Fixture, Long> fixtureRepo,
+                             Repository<Match, Long> matchRepo,
+                             Repository<Standing, Long> standingRepo,
+                             SchedulingService schedulingService) {
+        this.tournamentRepo = Objects.requireNonNull(tournamentRepo, "tournamentRepo");
+        this.teamRepo = Objects.requireNonNull(teamRepo, "teamRepo");
+        this.fixtureRepo = Objects.requireNonNull(fixtureRepo, "fixtureRepo");
+        this.matchRepo = Objects.requireNonNull(matchRepo, "matchRepo");
+        this.standingRepo = Objects.requireNonNull(standingRepo, "standingRepo");
+        this.schedulingService = Objects.requireNonNull(schedulingService, "schedulingService");
+    }
 
     // ------------------------------------------------------------------------
     // Tournament Management

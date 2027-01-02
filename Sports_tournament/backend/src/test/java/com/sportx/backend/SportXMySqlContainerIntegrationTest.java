@@ -27,6 +27,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Testcontainers(disabledWithoutDocker = true)
 class SportXMySqlContainerIntegrationTest {
 
+    // The Testcontainers JUnit extension starts and stops this shared container.
+    @SuppressWarnings("resource")
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0")
             .withDatabaseName("sportx_test_db")

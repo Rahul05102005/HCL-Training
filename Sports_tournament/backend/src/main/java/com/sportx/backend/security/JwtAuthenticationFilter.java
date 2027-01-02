@@ -49,7 +49,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         } catch (io.jsonwebtoken.JwtException | IllegalArgumentException | org.springframework.security.core.AuthenticationException ex) {
-            log.debug("Rejected JWT authentication for {}: {}", request.getRequestURI(), ex.getMessage());
+            log.debug("Rejected JWT authentication for path={} reason={}",
+                    request.getRequestURI(), ex.getClass().getSimpleName());
             SecurityContextHolder.clearContext();
         }
 

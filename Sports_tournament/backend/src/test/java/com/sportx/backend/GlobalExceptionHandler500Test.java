@@ -6,8 +6,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.not;
@@ -30,7 +33,8 @@ class GlobalExceptionHandler500Test {
     private SportVenueService sportVenueService;
 
     @Test
-    void unexpectedServerErrorReturnsSafeProblemDetailWithoutStackTrace() throws Exception {
+    @ExtendWith(OutputCaptureExtension.class)
+    void unexpectedServerErrorReturnsSafeProblemDetailWithoutStackTrace(CapturedOutput output) throws Exception {
         when(sportVenueService.getAllSports())
                 .thenThrow(new RuntimeException("Simulated internal SQL password=secret failure"));
 
@@ -43,5 +47,6 @@ class GlobalExceptionHandler500Test {
                 .andExpect(content().string(not(containsString("Simulated internal SQL"))))
                 .andExpect(content().string(not(containsString("RuntimeException"))))
                 .andExpect(content().string(not(containsString("password=secret"))));
+        org.junit.jupiter.api.Assertions.assertFalse(output.getAll().contains("password=secret"));
     }
 }

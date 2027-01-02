@@ -11,14 +11,15 @@ import org.springframework.web.client.RestClientException;
 
 @Component
 @RequiredArgsConstructor
-public class GoogleTokenVerifier {
+public class GoogleTokenVerifier implements IdentityTokenVerifier {
 
     private final RestClient.Builder restClientBuilder;
 
     @Value("${sportx.google.client-id:}")
     private String clientId;
 
-    public VerifiedGoogleUser verify(String idToken) {
+    @Override
+    public VerifiedIdentity verify(String idToken) {
         if (clientId == null || clientId.isBlank()) {
             throw new BadRequestException("Google sign-in is not configured on the server");
         }
@@ -42,7 +43,7 @@ public class GoogleTokenVerifier {
                 throw new BadCredentialsException("Google ID token is invalid");
             }
 
-            return new VerifiedGoogleUser(
+            return new VerifiedIdentity(
                     tokenInfo.path("email").asText(),
                     tokenInfo.path("name").asText(""),
                     tokenInfo.path("sub").asText(),
@@ -57,6 +58,4 @@ public class GoogleTokenVerifier {
         return "accounts.google.com".equals(issuer) || "https://accounts.google.com".equals(issuer);
     }
 
-    public record VerifiedGoogleUser(String email, String name, String googleId, String avatarUrl) {
-    }
 }

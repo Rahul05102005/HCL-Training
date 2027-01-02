@@ -17,6 +17,7 @@ import com.sportx.backend.repository.VenueRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -30,7 +31,6 @@ import java.util.Locale;
  * ({@code ROUND_ROBIN}, {@code KNOCKOUT}, or {@code HYBRID}), including odd-team bye handling.
  */
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class FixtureGenerationService {
 
@@ -46,14 +46,50 @@ public class FixtureGenerationService {
     private final MatchRepository matchRepository;
     private final VenueRepository venueRepository;
     private final MatchResponseMapper matchResponseMapper;
+    private final FixtureFormatStrategyRegistry strategyRegistry;
 
-    /** Strategy contract for pairing teams according to a tournament format. */
-    @FunctionalInterface
-    interface FixtureFormatStrategy {
-        List<PlannedFixture> buildSchedule(List<TeamEntity> teams);
+    @Autowired
+    public FixtureGenerationService(TournamentRepository tournamentRepository, TeamRepository teamRepository,
+                                    FixtureRepository fixtureRepository, MatchRepository matchRepository,
+                                    VenueRepository venueRepository, MatchResponseMapper matchResponseMapper,
+                                    FixtureFormatStrategyRegistry strategyRegistry) {
+        this.tournamentRepository = tournamentRepository;
+        this.teamRepository = teamRepository;
+        this.fixtureRepository = fixtureRepository;
+        this.matchRepository = matchRepository;
+        this.venueRepository = venueRepository;
+        this.matchResponseMapper = matchResponseMapper;
+        this.strategyRegistry = strategyRegistry;
+        registerBuiltInStrategies();
     }
 
-    private record PlannedFixture(TeamEntity homeTeam, TeamEntity awayTeam, String roundName) {
+    /** Convenience constructor retained for focused service tests and standalone use. */
+    public FixtureGenerationService(TournamentRepository tournamentRepository, TeamRepository teamRepository,
+                                    FixtureRepository fixtureRepository, MatchRepository matchRepository,
+                                    VenueRepository venueRepository, MatchResponseMapper matchResponseMapper) {
+        this(tournamentRepository, teamRepository, fixtureRepository, matchRepository, venueRepository,
+                matchResponseMapper, new FixtureFormatStrategyRegistry());
+    }
+
+    private void registerBuiltInStrategies() {
+        strategyRegistry.register(new FixtureFormatStrategy() {
+            @Override public String format() { return "ROUND_ROBIN"; }
+            @Override public List<PlannedFixture> buildSchedule(List<TeamEntity> teams) {
+                return buildRoundRobin(teams, "");
+            }
+        });
+        strategyRegistry.register(new FixtureFormatStrategy() {
+            @Override public String format() { return "KNOCKOUT"; }
+            @Override public List<PlannedFixture> buildSchedule(List<TeamEntity> teams) {
+                return buildKnockout(teams);
+            }
+        });
+        strategyRegistry.register(new FixtureFormatStrategy() {
+            @Override public String format() { return "HYBRID"; }
+            @Override public List<PlannedFixture> buildSchedule(List<TeamEntity> teams) {
+                return buildHybrid(teams);
+            }
+        });
     }
 
     @Transactional
@@ -76,8 +112,7 @@ public class FixtureGenerationService {
                 ? "ROUND_ROBIN"
                 : tournament.getFormat().trim().toUpperCase(Locale.ROOT);
 
-        FixtureFormatStrategy strategy = resolveStrategy(format);
-        List<PlannedFixture> plannedFixtures = strategy.buildSchedule(teams);
+        List<PlannedFixture> plannedFixtures = strategyRegistry.buildSchedule(format, teams);
 
         List<VenueEntity> venues = venueRepository.findByStatus("AVAILABLE");
         if (venues.isEmpty()) {
@@ -130,15 +165,6 @@ public class FixtureGenerationService {
         if (fixtureRepository.existsByTournamentId(tournament.getId())) {
             throw new ConflictException("Fixtures have already been generated for this tournament");
         }
-    }
-
-    private FixtureFormatStrategy resolveStrategy(String format) {
-        return switch (format) {
-            case "ROUND_ROBIN" -> teams -> buildRoundRobin(teams, "");
-            case "KNOCKOUT" -> this::buildKnockout;
-            case "HYBRID" -> this::buildHybrid;
-            default -> throw new BadRequestException("Unsupported tournament format: " + format);
-        };
     }
 
     /**

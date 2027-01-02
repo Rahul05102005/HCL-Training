@@ -16,6 +16,7 @@ import com.sportx.backend.repository.TeamRepository;
 import com.sportx.backend.repository.TournamentRepository;
 import com.sportx.backend.repository.VenueRepository;
 import com.sportx.backend.service.FixtureGenerationService;
+import com.sportx.backend.service.FixtureFormatStrategyRegistry;
 import com.sportx.backend.service.MatchResponseMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,7 +59,8 @@ class FixtureGenerationServiceTest {
                 fixtureRepository,
                 matchRepository,
                 venueRepository,
-                new MatchResponseMapper()
+                new MatchResponseMapper(),
+                new FixtureFormatStrategyRegistry()
         );
     }
 

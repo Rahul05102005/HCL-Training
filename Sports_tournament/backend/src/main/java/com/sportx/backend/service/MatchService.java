@@ -1,11 +1,23 @@
 package com.sportx.backend.service;
 
-import com.sportx.backend.dto.match.*;
-import com.sportx.backend.entity.*;
+import com.sportx.backend.dto.match.FinalizeMatchRequest;
+import com.sportx.backend.dto.match.FixtureCreateRequest;
+import com.sportx.backend.dto.match.FixtureResponseDto;
+import com.sportx.backend.dto.match.MatchResponseDto;
+import com.sportx.backend.dto.match.ScoreEventRequest;
+import com.sportx.backend.dto.match.ScoreEventResponseDto;
+import com.sportx.backend.entity.FixtureEntity;
+import com.sportx.backend.entity.MatchEntity;
+import com.sportx.backend.entity.PlayerEntity;
+import com.sportx.backend.entity.ScoreEventEntity;
+import com.sportx.backend.entity.TeamEntity;
 import com.sportx.backend.exception.BadRequestException;
-import com.sportx.backend.exception.ConflictException;
 import com.sportx.backend.exception.ResourceNotFoundException;
-import com.sportx.backend.repository.*;
+import com.sportx.backend.repository.FixtureRepository;
+import com.sportx.backend.repository.MatchRepository;
+import com.sportx.backend.repository.PlayerRepository;
+import com.sportx.backend.repository.ScoreEventRepository;
+import com.sportx.backend.repository.TeamRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -27,73 +39,25 @@ import java.util.Set;
 @Slf4j
 public class MatchService {
 
-    private static final int VENUE_CONFLICT_BUFFER_HOURS = 2;
-    private static final int TEAM_REST_BUFFER_HOURS = 3;
-    private static final int REFEREE_CONFLICT_BUFFER_HOURS = 2;
     private static final String STATUS_SCHEDULED = "SCHEDULED";
     private static final String STATUS_LIVE = "LIVE";
     private static final String STATUS_COMPLETED = "COMPLETED";
     private static final String STATUS_ABANDONED = "ABANDONED";
-    private static final String DEFAULT_ROUND_NAME = "Regular Round";
-    private static final String ROLE_REFEREE = "ROLE_REFEREE";
     private static final Set<String> SUPPORTED_MATCH_STATUSES = Set.of(
             STATUS_SCHEDULED, STATUS_LIVE, "HALF_TIME", STATUS_COMPLETED, STATUS_ABANDONED);
     private static final Set<String> POINT_SCORING_EVENTS = Set.of("GOAL", "POINT");
 
     private final MatchRepository matchRepository;
     private final FixtureRepository fixtureRepository;
-    private final TournamentRepository tournamentRepository;
     private final TeamRepository teamRepository;
-    private final VenueRepository venueRepository;
-    private final UserRepository userRepository;
     private final PlayerRepository playerRepository;
     private final ScoreEventRepository scoreEventRepository;
     private final StandingService standingService;
     private final MatchResponseMapper responseMapper;
+    private final FixtureScheduling fixtureSchedulingService;
 
-    @Transactional
     public FixtureResponseDto createFixture(FixtureCreateRequest request) {
-        TournamentEntity tournament = tournamentRepository.findById(request.getTournamentId())
-                .orElseThrow(() -> new ResourceNotFoundException("Tournament not found: " + request.getTournamentId()));
-
-        TeamEntity homeTeam = teamRepository.findById(request.getHomeTeamId())
-                .orElseThrow(() -> new ResourceNotFoundException("Home team not found: " + request.getHomeTeamId()));
-
-        TeamEntity awayTeam = teamRepository.findById(request.getAwayTeamId())
-                .orElseThrow(() -> new ResourceNotFoundException("Away team not found: " + request.getAwayTeamId()));
-
-        validateFixtureTeamsAndDates(tournament, homeTeam, awayTeam, request.getScheduledTime());
-
-        VenueEntity venue = resolveAvailableVenue(request.getVenueId(), request.getScheduledTime());
-        validateTeamRestWindow(homeTeam, request.getScheduledTime());
-        validateTeamRestWindow(awayTeam, request.getScheduledTime());
-        UserEntity referee = resolveAvailableReferee(request.getRefereeId(), request.getScheduledTime());
-
-        FixtureEntity fixture = FixtureEntity.builder()
-                .tournament(tournament)
-                .homeTeam(homeTeam)
-                .awayTeam(awayTeam)
-                .venue(venue)
-                .referee(referee)
-                .scheduledTime(request.getScheduledTime())
-                .roundName(request.getRoundName() != null ? request.getRoundName() : DEFAULT_ROUND_NAME)
-                .status(STATUS_SCHEDULED)
-                .build();
-
-        fixture = fixtureRepository.save(fixture);
-
-        // Pre-create the 1:1 match record alongside the fixture.
-        MatchEntity match = MatchEntity.builder()
-                .fixture(fixture)
-                .homeScore(0)
-                .awayScore(0)
-                .matchStatus(STATUS_SCHEDULED)
-                .build();
-        matchRepository.save(match);
-
-        log.info("Scheduled fixture id={} for tournamentId={} ({} vs {}) at {}",
-                fixture.getId(), tournament.getId(), homeTeam.getShortName(), awayTeam.getShortName(), fixture.getScheduledTime());
-        return responseMapper.toFixtureResponse(fixture);
+        return fixtureSchedulingService.createFixture(request);
     }
 
     @Transactional(readOnly = true)
@@ -240,62 +204,4 @@ public class MatchService {
                 .orElseThrow(() -> new ResourceNotFoundException("Match not found: " + matchId));
     }
 
-    private void validateFixtureTeamsAndDates(TournamentEntity tournament, TeamEntity homeTeam,
-                                              TeamEntity awayTeam, LocalDateTime scheduledTime) {
-        if (Objects.equals(homeTeam.getId(), awayTeam.getId())) {
-            throw new BadRequestException("Home team and away team cannot be the same");
-        }
-        if (!Objects.equals(homeTeam.getTournament().getId(), tournament.getId())
-                || !Objects.equals(awayTeam.getTournament().getId(), tournament.getId())) {
-            throw new BadRequestException("Both teams must belong to the selected tournament");
-        }
-        LocalDateTime firstTournamentMoment = tournament.getStartDate().atStartOfDay();
-        LocalDateTime afterTournament = tournament.getEndDate().plusDays(1).atStartOfDay();
-        if (scheduledTime.isBefore(firstTournamentMoment) || !scheduledTime.isBefore(afterTournament)) {
-            throw new BadRequestException("Fixture time must fall within the tournament dates");
-        }
-    }
-
-    private VenueEntity resolveAvailableVenue(Long venueId, LocalDateTime scheduledTime) {
-        if (venueId == null) {
-            return null;
-        }
-        VenueEntity venue = venueRepository.findById(venueId)
-                .orElseThrow(() -> new ResourceNotFoundException("Venue not found: " + venueId));
-
-        LocalDateTime startWindow = scheduledTime.minusHours(VENUE_CONFLICT_BUFFER_HOURS);
-        LocalDateTime endWindow = scheduledTime.plusHours(VENUE_CONFLICT_BUFFER_HOURS);
-        if (!fixtureRepository.findVenueConflicts(venue.getId(), startWindow, endWindow).isEmpty()) {
-            throw new ConflictException("Venue conflict: " + venue.getName()
-                    + " is already booked within " + VENUE_CONFLICT_BUFFER_HOURS + " hours of this slot.");
-        }
-        return venue;
-    }
-
-    private void validateTeamRestWindow(TeamEntity team, LocalDateTime scheduledTime) {
-        LocalDateTime startWindow = scheduledTime.minusHours(TEAM_REST_BUFFER_HOURS);
-        LocalDateTime endWindow = scheduledTime.plusHours(TEAM_REST_BUFFER_HOURS);
-        if (!fixtureRepository.findTeamConflicts(team.getId(), startWindow, endWindow).isEmpty()) {
-            throw new ConflictException("Team schedule conflict: " + team.getName()
-                    + " has a match within " + TEAM_REST_BUFFER_HOURS + " hours of this slot.");
-        }
-    }
-
-    private UserEntity resolveAvailableReferee(Long refereeId, LocalDateTime scheduledTime) {
-        if (refereeId == null) {
-            return null;
-        }
-        UserEntity referee = userRepository.findById(refereeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Referee user not found: " + refereeId));
-        if (!ROLE_REFEREE.equals(referee.getRole().getName())) {
-            throw new BadRequestException("The selected user does not have the referee role");
-        }
-        LocalDateTime startWindow = scheduledTime.minusHours(REFEREE_CONFLICT_BUFFER_HOURS);
-        LocalDateTime endWindow = scheduledTime.plusHours(REFEREE_CONFLICT_BUFFER_HOURS);
-        if (!fixtureRepository.findRefereeConflicts(referee.getId(), startWindow, endWindow).isEmpty()) {
-            throw new ConflictException("Referee conflict: " + referee.getFullName()
-                    + " is already assigned within " + REFEREE_CONFLICT_BUFFER_HOURS + " hours of this slot.");
-        }
-        return referee;
-    }
 }
