@@ -14,10 +14,9 @@ import com.sportx.backend.repository.MatchRepository;
 import com.sportx.backend.repository.TeamRepository;
 import com.sportx.backend.repository.TournamentRepository;
 import com.sportx.backend.repository.VenueRepository;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
